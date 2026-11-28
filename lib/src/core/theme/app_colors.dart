@@ -276,6 +276,44 @@ class AppColors {
   static const Color borderSubtle = Color(0xFF454545);
 
   // ═════════════════════════════════════════════════════════════
+  // ROLES DEL ESQUEMA DE MATERIAL
+  // ═════════════════════════════════════════════════════════════
+  // Valores que el tema cableaba como literales crudos o tomaba de la
+  // paleta de Material y que el catálogo no nombraba. Nacen documentados
+  // y con consumidor en el mismo gesto, el esquema del tema, conforme a
+  // la norma de que superficies y textos salen del esquema y el esquema
+  // sale del catálogo.
+
+  /// Superficie del esquema en oscuro. Valor que el tema cableaba como
+  /// literal y que la superficie heredada de tarjeta no nombraba, causa
+  /// de la divergencia entre lista y formulario.
+  static const Color schemeSurfaceDark = Color(0xFF1A1A2E);
+
+  /// Contenedor de superficie del esquema en oscuro.
+  static const Color schemeSurfaceContainerDark = Color(0xFF161625);
+
+  /// Contenedor de superficie del esquema en claro.
+  ///
+  /// Sustituye el gris de Material que el tema cableaba, cuyo valor
+  /// coincidía con el texto primario oscuro y dejaba las tarjetas casi
+  /// invisibles sobre el fondo, con separación 1.044. Con este valor la
+  /// separación sube a 1.178, medida. Comparte hex con mutedLight, que
+  /// es fondo de control, y se mantiene aparte por rol.
+  static const Color schemeSurfaceContainerLight = Color(0xFFECECF0);
+
+  /// Texto variante sobre superficie en oscuro, blanco al setenta por
+  /// ciento. Valor que el tema tomaba de la paleta de Material.
+  static const Color schemeOnSurfaceVariantDark = Color(0xB3FFFFFF);
+
+  /// Texto variante sobre superficie en claro, negro al ochenta y siete
+  /// por ciento. Valor que el tema tomaba de la paleta de Material.
+  static const Color schemeOnSurfaceVariantLight = Color(0xDE000000);
+
+  /// Borde del esquema en claro. Valor que el tema tomaba de la paleta
+  /// de Material.
+  static const Color schemeOutlineLight = Color(0xFFE0E0E0);
+
+  // ═════════════════════════════════════════════════════════════
   // ROLES (9 tipos)
   // ═════════════════════════════════════════════════════════════
   // Duplicación de valor declarada entre roles y facultades:

@@ -2877,3 +2877,50 @@ Validación. Errores sesenta y tres, avisos cuatro, informaciones quinientas
 ochenta y nueve, documentación pública de la paleta en cero, declaraciones y
 referencias de los doce en cero, citas huérfanas en cero, pruebas ciento uno
 y lista blanca de dos rutas.
+
+## F1.4 subgesto uno, el esquema del tema sale del catalogo
+
+Que se hace. Nacen seis tokens de rol del esquema, documentados y con
+consumidor en el mismo gesto, porque nacer sin consumidor seria crear API
+muerta, que es lo que acabamos de retirar. El esquema del tema deja de
+cablear literales y de tomar valores de la paleta de Material, y referencia
+el catalogo. Guardas medidas: cero literales hex y cero Material en el tema.
+
+Alcance visual exacto, declarado antes del ojo. De los once valores que el
+tema cableaba, nueve conservan el mismo hex y solo cambia la fuente. Los
+dos unicos cambios de valor son el contenedor de superficie en claro, que
+pasa de FAFAFA a ECECF0 por decision del autor y sube la separacion contra
+el fondo de 1.044 a 1.178, y el texto de superficie en oscuro, que pasa de
+blanco puro a FAFAFA con contraste 16.34 frente a 17.06, diferencia
+imperceptible que unifica catalogo y esquema en un solo token.
+
+Decision de rol registrada. El contenedor de superficie en claro comparte
+hex con la superficie tenue de control y se mantiene como token aparte,
+porque reutilizarlo seria desajuste de rol: contenedor elevado frente a
+fondo de control.
+
+Deuda del primario clasificada con el peso medido. La etiqueta grande del
+catalogo tipografico es Manrope a catorce pixeles con peso seiscientos, que
+no es negrita ni tamano grande para WCAG, asi que el umbral es cuatro coma
+cinco y el texto blanco sobre el extremo fucsia del degradado, medido en
+tres coma catorce, reprueba. La deuda deja de estar pendiente de
+clasificacion y pasa a decision de estilo del autor en frente propio.
+
+Medicion del contraste de las vias, para decidir con numero. Texto oscuro
+252525 sobre fucsia da cuatro coma ochenta y nueve y pasa, pero sobre
+violeta da dos coma cincuenta y nueve y reprueba. Blanco pasa en violeta
+con cinco coma noventa y tres y reprueba en fucsia. Ningun color de texto
+unico pasa en los dos extremos, porque el degradado cruza de luminancia
+0.285 a 0.127. Las vias son subir el texto a tamano grande real, oscurecer
+el extremo fucsia de marca, o velar la franja del texto.
+
+Estado de F1.4 declarado sin inflar. Este subgesto cumple la parte del
+tema del primer criterio. Quedan pendientes el Material de shared y de
+core y theme, el borde fucsia del boton elevado a nivel de tema, el
+alineado de relleno y radio de la entrada, la tipografia cruda del selector
+de tema con sus pares duplicados, el cuarenta y cuatro del modo solo icono,
+y el ternario de la tarjeta de seccion.
+
+Validacion. Errores sesenta y tres, avisos cuatro, informaciones quinientas
+ochenta y nueve, pruebas ciento uno, cero literales hex y cero Material en
+el tema, y pase visual del autor aprobado.

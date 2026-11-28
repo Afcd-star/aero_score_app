@@ -18,11 +18,15 @@ class AppTheme {
       primary: isDark ? AppColors.primaryDark : AppColors.primaryLight,
       secondary: isDark ? AppColors.secondaryDark : AppColors.secondaryLight,
       tertiary: AppColors.mint,
-      surface: isDark ? const Color(0xFF1A1A2E) : Colors.white,
-      surfaceContainer: isDark ? const Color(0xFF161625) : Colors.grey.shade50,
-      onSurface: isDark ? Colors.white : const Color(0xFF252525),
-      onSurfaceVariant: isDark ? Colors.white70 : Colors.black87,
-      outline: isDark ? const Color(0xFF454545) : Colors.grey.shade300,
+      surface: isDark ? AppColors.schemeSurfaceDark : AppColors.backgroundLight,
+      surfaceContainer: isDark
+          ? AppColors.schemeSurfaceContainerDark
+          : AppColors.schemeSurfaceContainerLight,
+      onSurface: isDark ? AppColors.foregroundDark : AppColors.foregroundLight,
+      onSurfaceVariant: isDark
+          ? AppColors.schemeOnSurfaceVariantDark
+          : AppColors.schemeOnSurfaceVariantLight,
+      outline: isDark ? AppColors.borderDark : AppColors.schemeOutlineLight,
     );
 
     return ThemeData(

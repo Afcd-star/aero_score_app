@@ -2924,3 +2924,24 @@ y el ternario de la tarjeta de seccion.
 Validacion. Errores sesenta y tres, avisos cuatro, informaciones quinientas
 ochenta y nueve, pruebas ciento uno, cero literales hex y cero Material en
 el tema, y pase visual del autor aprobado.
+
+## G1 AeroMenu nacido con piloto y prueba
+
+Que nace. AeroMenu y AeroMenuItem en el catalogo, con documentacion publica
+completa y dos pruebas, ancho estrecho y apertura con devolucion del valor.
+La pieza delega el anclaje y la accesibilidad en el boton de menu de
+Material y aporta solo la apariencia de la casa, porque los overlays hechos
+a mano fugan su entrada al desmontar, defecto medido en el borrador de
+popover que se descarto.
+
+Piloto en el mismo gesto. La tarjeta de competidor sustituye su boton de
+menu crudo por la pieza, con editar en acento de marca y eliminar en rojo
+de esquema. Es el primer consumidor vivo, y con el se valido el ojo en
+claro y oscuro sobre el menu abierto.
+
+Consumidores pendientes de adopcion masiva. El selector de tema del acceso
+y el de configuracion siguen con boton de menu crudo, y se migran en el
+frente de adopcion, no aqui.
+
+Validacion. Perimetro en cero, pruebas de 101 a 103, globales sin movimiento
+en 58, 3 y 575, y pase visual del autor aprobado.

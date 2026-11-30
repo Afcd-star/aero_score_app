@@ -2945,3 +2945,53 @@ frente de adopcion, no aqui.
 
 Validacion. Perimetro en cero, pruebas de 101 a 103, globales sin movimiento
 en 58, 3 y 575, y pase visual del autor aprobado.
+
+## G2 colapsable, estado sin filtro alcanzable y cura de la trampa de nulidad
+
+Qué nace. AeroCollapsible en el catálogo, controlada y sin superficie
+propia, con animación de tamaño en vez del truco de altura nula que traía
+el borrador. Piloto en el filtro de fecha de eventos con tres pruebas de
+pieza.
+
+Defecto de producto curado. El estado sin filtro de fecha no era
+alcanzable tocando la barra: la ficha Todas le dio un sitio visible y el
+botón de limpiar se retiró porque su rol lo asume esa ficha.
+
+Causa raíz medida en el archivo. El clearDateFilter del notificador
+combinado era una llamada a copyWith sin argumentos, y como ambos
+parámetros caen en el operador de coalescencia sobre el propio campo, el
+método reasignaba una copia idéntica del estado. Los preajustes con rango
+no nulo sí funcionaban, patrón que delataba la trampa. La cura es un
+método de copia con nulidad expresa más una prueba de notificador que
+fija un rango, lo limpia y afirma nulidad.
+
+Atribución cerrada por regla y conteo. La comparación de diagnósticos
+entre la base publicada y el árbol actual se hace por multiconjunto de
+reglas, invariante a desplazamientos de línea. Con ella ninguna regla
+crece y las cuatro informaciones de línea larga del proveedor desaparecen
+por plegado del formateador, que es el menos cuatro real del archivo y
+parte del menos dieciocho global acumulado de todos los gestos.
+
+Corrección de instrumento número doce. Una guarda previa comparaba
+diagnósticos por regla y línea, y bajo cualquier edición que mueve líneas
+eso fabrica retirados y nuevos falsos; toda diferencia de diagnósticos se
+compara desde ahora por regla y conteo, nunca por posición.
+
+Estado duplicado medido y aparcado. El archivo del filtro alberga tres
+fuentes de verdad; el grafo muestra que los seis nombres de las dos
+sobrantes y de sus ayudantes solo aparecen dentro del propio archivo, así
+que están muertos frente a la interfaz y su retiro va al residual de
+piezas muertas con commit aparte.
+
+Errata de historia publicada, registrada y no reescrita. Los dos commits
+de G1 llevan mensaje y registro en ASCII sin tildes aunque el mecanismo
+UTF-8 sin BOM estaba comprobado desde el commit de la paleta. La causa es
+mi disciplina al redactar, no la herramienta. La regla de la casa prohíbe
+reescribir historia publicada, así que queda como errata. Contramedida
+mecánica: todo bloque de commit lee de vuelta el mensaje y bloquea si no
+encuentra ninguna tilde o eñe.
+
+Validación. Errores 58, avisos 3, informaciones 571, ninguna regla de
+análisis crecida frente a la base, perímetro de errores y avisos del
+proveedor en cero, pruebas 108, y pase visual del autor aprobado sobre el
+viaje de la ficha Todas en ambos modos.

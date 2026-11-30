@@ -1,68 +1,118 @@
-// lib/src/features/admin/presentation/widgets/event_list_view.dart
+// lib/src/features/events/presentation/widgets/event_list_view.dart
+import 'dart:async';
+
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
-import 'package:aero_score_app/src/features/events/domain/entities/event_entity.dart';
-import 'package:aero_score_app/src/features/events/presentation/providers/event_filter_provider.dart';
-import 'package:aero_score_app/src/features/events/presentation/widgets/event_status_badge.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_badge.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_button.dart';
+import 'package:aero_score_app/src/features/events/domain/entities/'
+    'event_entity.dart';
+import 'package:aero_score_app/src/features/events/presentation/providers/'
+    'event_filter_provider.dart';
+import 'package:aero_score_app/src/features/events/presentation/widgets/'
+    'event_status_badge.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_badge.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_button.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_card.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_collapsible.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_empty_state.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_filter_bar.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+/// Etiquetas del filtro de estado, en su orden de aparición.
+const List<String> _statusLabels = <String>[
+  'Todos',
+  'Próximos',
+  'En curso',
+  'Finalizados',
+];
+
+/// Valores de estado por posición del filtro.
+const List<String> _statusValues = <String>[
+  'all',
+  'Planificado',
+  'En curso',
+  'Finalizado',
+];
+
+/// Etiquetas del filtro de fecha, con la ausencia de filtro al frente.
+const List<String> _dateLabels = <String>[
+  'Todas',
+  'Hoy',
+  'Esta semana',
+  'Este mes',
+  'Personalizado',
+];
+
+/// Lectura del estado de expansión del filtro de fecha.
 final isDateFilterExpandedProvider = Provider<bool>((ref) {
   return ref.watch(_isDateFilterExpandedStateProvider);
 });
 
-final _isDateFilterExpandedStateProvider = NotifierProvider<DateFilterNotifier, bool>(() {
-  return DateFilterNotifier();
-});
+final _isDateFilterExpandedStateProvider =
+    NotifierProvider<DateFilterNotifier, bool>(DateFilterNotifier.new);
 
+/// Notificador del pliegue del filtro de fecha.
 class DateFilterNotifier extends Notifier<bool> {
   @override
-  bool build() {
-    return false;
-  }
+  bool build() => false;
 
-  void toggleExpanded() {
-    state = !state;
-  }
+  /// Alterna el pliegue.
+  void toggleExpanded() => state = !state;
 
-  void expand() {
-    state = true;
-  }
+  /// Despliega el filtro.
+  void expand() => state = true;
 }
 
+/// Lista de eventos con filtros de estado y fecha, y acciones por evento.
+///
+/// Deuda de pertenencia declarada: el archivo vive bajo admin pero consume
+/// entidades de eventos, y su reubicación va en el frente de pertenencia.
 class EventListView extends ConsumerWidget {
-
+  /// Crea la lista con la acción de crear y las de editar y eliminar.
   const EventListView({
-    required this.onAddEvent, super.key,
+    required this.onAddEvent,
+    super.key,
     this.onEdit,
     this.onDelete,
   });
+
+  /// Acción que abre la creación de un evento.
   final VoidCallback onAddEvent;
-  final Function(EventEntity)? onEdit;
-  final Function(String)? onDelete;
+
+  /// Acción que abre la edición del evento indicado.
+  final void Function(EventEntity)? onEdit;
+
+  /// Acción que solicita el borrado del identificador dado.
+  final void Function(String)? onDelete;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final filteredAsync = ref.watch(filteredEventsProvider);
+    final scheme = Theme.of(context).colorScheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ✅ Header
         Row(
           children: [
             Container(
               width: 48,
               height: 48,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.fuchsia, AppColors.coral],
-                ),
-                borderRadius: BorderRadius.all(Radius.circular(24)),
+              decoration: BoxDecoration(
+                gradient: AppColors.getGlowGradient(),
+                borderRadius: BorderRadius.circular(24),
               ),
+              // Primitiva legítima: el icono vive sobre el degradado de
+              // marca, que no sigue el brillo.
               child: const Icon(Icons.event, color: Colors.white),
             ),
             const SizedBox(width: 12),
@@ -76,11 +126,11 @@ class EventListView extends ConsumerWidget {
                   ),
                   filteredAsync.when(
                     data: (list) => Text(
-                      'Gestión y seguimiento de eventos (${list.length} registrado${list.length == 1 ? '' : 's'})',
-                      style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSurface.withValues(alpha: 0.6),
+                      'Gestión y seguimiento de eventos '
+                      '(${list.length} registrado'
+                      '${list.length == 1 ? '' : 's'})',
+                      style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                     loading: () => const SizedBox.shrink(),
@@ -92,34 +142,23 @@ class EventListView extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 16),
-
-        _buildStatusFilterBar(ref, context),
-        const SizedBox(height: 6),
-
+        _buildStatusFilterBar(ref),
+        const SizedBox(height: 12),
         _buildDateFilterBar(ref, context),
-        const SizedBox(height: 2),
-
-        // ✅ Botón Crear
+        const SizedBox(height: 16),
         AeroButton(
           label: 'Crear Nuevo Evento',
-          onPressed: () {
-            debugPrint(' [UI] Botón "Crear Nuevo Evento" presionado');
-            onAddEvent();
-          },
+          onPressed: onAddEvent,
           icon: const Icon(Icons.add, size: 20),
           gradient: AppColors.getGlowGradient(),
           fullWidth: true,
         ),
         const SizedBox(height: 24),
-
-        // ✅ Lista
         filteredAsync.when(
-          loading: () => const Center(
-            child: CircularProgressIndicator(color: AppColors.fuchsia),
-          ),
-          error: (error, stack) => _buildErrorState(context, error.toString()),
+          loading: _buildSkeleton,
+          error: (error, _) => _buildErrorState(context, error.toString()),
           data: (events) => events.isEmpty
-              ? _buildEmptyState(context)
+              ? _buildEmptyState()
               : ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -128,8 +167,6 @@ class EventListView extends ConsumerWidget {
                   itemBuilder: (context, index) => _buildEventCard(
                     context,
                     events[index],
-                    onEdit: onEdit,
-                    onDelete: onDelete,
                   ),
                 ),
         ),
@@ -137,290 +174,112 @@ class EventListView extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatusFilterBar(WidgetRef ref, BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+  Widget _buildStatusFilterBar(WidgetRef ref) {
     final filter = ref.watch(eventFilterProvider);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Estado', style: AppTextStyles.baseTextTheme.labelMedium),
-        const SizedBox(height: 8),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _buildFilterChip(ref, 'Todos', 'all', isDark, filter.status),
-              const SizedBox(width: 8),
-              _buildFilterChip(
-                ref,
-                'Próximos',
-                'Planificado',
-                isDark,
-                filter.status,
-              ),
-              const SizedBox(width: 8),
-              _buildFilterChip(
-                ref,
-                'En curso',
-                'En curso',
-                isDark,
-                filter.status,
-              ),
-              const SizedBox(width: 8),
-              _buildFilterChip(
-                ref,
-                'Finalizados',
-                'Finalizado',
-                isDark,
-                filter.status,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFilterChip(
-    WidgetRef ref,
-    String label,
-    String value,
-    bool isDark,
-    String currentStatus,
-  ) {
-    final isActive = currentStatus == value;
-
-    return GestureDetector(
-      onTap: () => ref.read(eventFilterProvider.notifier).updateStatus(value),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          gradient: isActive
-              ? const LinearGradient(
-                  colors: [AppColors.fuchsia, Color(0xFF8B00FF)],
-                )
-              : null,
-          color: isActive
-              ? null
-              : (isDark ? AppColors.cardDark : Colors.grey.shade100),
-          borderRadius: BorderRadius.circular(20),
-          border: isActive
-              ? null
-              : Border.all(
-                  color: isDark ? AppColors.borderDark : Colors.grey.shade200,
-                ),
-        ),
-        child: Text(
-          label,
-          style: AppTextStyles.baseTextTheme.labelLarge?.copyWith(
-            fontSize: 13,
-            color: isActive
-                ? Colors.white
-                : (isDark ? AppColors.foregroundDark : Colors.grey.shade700),
-          ),
-        ),
-      ),
+    final i = _statusValues.indexOf(filter.status);
+    return AeroFilterBar(
+      label: 'Estado',
+      options: _statusLabels,
+      selectedIndex: i < 0 ? 0 : i,
+      onChanged: (index) => ref
+          .read(eventFilterProvider.notifier)
+          .updateStatus(_statusValues[index]),
     );
   }
 
   Widget _buildDateFilterBar(WidgetRef ref, BuildContext context) {
     final isExpanded = ref.watch(isDateFilterExpandedProvider);
     final filter = ref.watch(eventFilterProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Fecha', style: AppTextStyles.baseTextTheme.labelMedium),
-            Row(
-              children: [
-                if (filter.dateRange != null)
-                  TextButton.icon(
-                    onPressed: () => ref
-                        .read(eventFilterProvider.notifier)
-                        .clearDateFilter(),
-                    icon: const Icon(Icons.clear, size: 16),
-                    label: const Text(
-                      'Limpiar',
-                      style: TextStyle(fontSize: 12),
-                    ),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.destructiveLight,
-                      padding: EdgeInsets.zero,
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                  ),
-                                IconButton(
-                  onPressed: () =>
-                      ref.read(
-                        _isDateFilterExpandedStateProvider.notifier
-                        ).toggleExpanded(),
-                  icon: Icon(
-                    isExpanded ? Icons.expand_less : Icons.expand_more,
-                    size: 20,
-                    color: AppColors.fuchsia,
-                  ),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-              ],
-            ),
-          ],
-        ),
-        if (isExpanded) ...[
+    return AeroCollapsible(
+      expanded: isExpanded,
+      onToggle: () => ref
+          .read(_isDateFilterExpandedStateProvider.notifier)
+          .toggleExpanded(),
+      header: Text('Fecha', style: AppTextStyles.baseTextTheme.labelMedium),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           const SizedBox(height: 8),
-          // Chips rápidos
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _buildDateChip(
-                  ref,
-                  'Hoy',
-                  _getTodayRange(),
-                  filter.dateRange,
-                  isDark,
-                ),
-                const SizedBox(width: 8),
-                _buildDateChip(
-                  ref,
-                  'Esta semana',
-                  _getWeekRange(),
-                  filter.dateRange,
-                  isDark,
-                ),
-                const SizedBox(width: 8),
-                _buildDateChip(
-                  ref,
-                  'Este mes',
-                  _getMonthRange(),
-                  filter.dateRange,
-                  isDark,
-                ),
-                const SizedBox(width: 8),
-                // Botón para rango personalizado
-                GestureDetector(
-                  onTap: () => _showCustomDateRangePicker(context, ref),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: AppColors.fuchsia.withValues(alpha: 0.5),
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.calendar_today,
-                          size: 14,
-                          color: AppColors.fuchsia,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Personalizado',
-                          style: AppTextStyles.baseTextTheme.labelLarge
-                              ?.copyWith(
-                                fontSize: 12,
-                                color: AppColors.fuchsia,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          AeroFilterBar(
+            options: _dateLabels,
+            selectedIndex: _dateIndex(filter.dateRange),
+            onChanged: (i) => _onDateOption(context, ref, i),
           ),
-          // Mostrar rango seleccionado si existe
           if (filter.dateRange != null) ...[
             const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.fuchsia.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.date_range, size: 14, 
-                    color: AppColors.fuchsia
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${_formatDate(filter.dateRange!.start)} - ${_formatDate(filter.dateRange!.end)}',
-                    style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
-                      color: AppColors.fuchsia,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            _buildSelectedRange(context, filter.dateRange!),
           ],
         ],
-      ],
-    );
-  }
-
-  Widget _buildDateChip(
-    WidgetRef ref,
-    String label,
-    DateTimeRange range,
-    DateTimeRange? selectedRange,
-    bool isDark,
-  ) {
-    final isSelected =
-        selectedRange != null &&
-        selectedRange.start == range.start &&
-        selectedRange.end == range.end;
-
-    return GestureDetector(
-      onTap: () =>
-          ref.read(eventFilterProvider.notifier).updateDateRange(range),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          gradient: isSelected
-              ? const LinearGradient(
-                  colors: [AppColors.fuchsia, AppColors.coral],
-                )
-              : null,
-          color: isSelected
-              ? null
-              : (isDark ? AppColors.cardDark : Colors.grey.shade100),
-          borderRadius: BorderRadius.circular(16),
-          border: isSelected
-              ? null
-              : Border.all(
-                  color: isDark ? AppColors.borderDark : Colors.grey.shade200,
-                ),
-        ),
-        child: Text(
-          label,
-          style: AppTextStyles.baseTextTheme.labelLarge?.copyWith(
-            fontSize: 12,
-            color: isSelected
-                ? Colors.white
-                : (isDark ? AppColors.foregroundDark : Colors.grey.shade700),
-          ),
-        ),
       ),
     );
   }
 
-  Future<void> _showCustomDateRangePicker(
+  /// Índice del rango activo. Cero es el estado sin filtro, alcanzable
+  /// tocando la primera ficha, y cuatro es un rango fuera de preajustes.
+  int _dateIndex(DateTimeRange? range) {
+    if (range == null) {
+      return 0;
+    }
+    if (_sameRange(range, _getTodayRange())) {
+      return 1;
+    }
+    if (_sameRange(range, _getWeekRange())) {
+      return 2;
+    }
+    if (_sameRange(range, _getMonthRange())) {
+      return 3;
+    }
+    return 4;
+  }
+
+  bool _sameRange(DateTimeRange a, DateTimeRange b) =>
+      a.start == b.start && a.end == b.end;
+
+  void _onDateOption(BuildContext context, WidgetRef ref, int index) {
+    final notifier = ref.read(eventFilterProvider.notifier);
+    switch (index) {
+      case 0:
+        notifier.clearDateFilter();
+      case 1:
+        notifier.updateDateRange(_getTodayRange());
+      case 2:
+        notifier.updateDateRange(_getWeekRange());
+      case 3:
+        notifier.updateDateRange(_getMonthRange());
+      case 4:
+        unawaited(_showCustomRangePicker(context, ref));
+    }
+  }
+
+  Widget _buildSelectedRange(BuildContext context, DateTimeRange range) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.fuchsia.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.date_range, size: 14, color: AppColors.fuchsia),
+          const SizedBox(width: 4),
+          Text(
+            '${_formatDate(range.start)} a ${_formatDate(range.end)}',
+            style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
+              color: AppColors.fuchsia,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Abre el selector de rango y guarda la elección.
+  ///
+  /// Deuda declarada: el selector de rango es pieza de Material sin
+  /// equivalente en el catálogo.
+  Future<void> _showCustomRangePicker(
     BuildContext context,
     WidgetRef ref,
   ) async {
@@ -431,25 +290,13 @@ class EventListView extends ConsumerWidget {
       lastDate: DateTime(2030),
       initialDateRange: filter.dateRange,
       locale: const Locale('es', 'ES'),
-      builder: (ctx, child) => Theme(
-        data: Theme.of(ctx).copyWith(
-          colorScheme: Theme.of(ctx).colorScheme.copyWith(
-            primary: AppColors.fuchsia,
-            onPrimary: Colors.white,
-            surface: Theme.of(ctx).colorScheme.surface,
-          ),
-        ),
-        child: child!,
-      ),
     );
     if (picked != null) {
       ref.read(eventFilterProvider.notifier).updateDateRange(picked);
-      // Expandir automáticamente si se selecciona rango personalizado
       ref.read(_isDateFilterExpandedStateProvider.notifier).expand();
     }
   }
 
-  // Helpers para rangos predefinidos
   DateTimeRange _getTodayRange() {
     final now = DateTime.now();
     final start = DateTime(now.year, now.month, now.day);
@@ -476,70 +323,47 @@ class EventListView extends ConsumerWidget {
     return DateTimeRange(start: start, end: end);
   }
 
-  String _formatDate(DateTime date) {
-    return DateFormat('d MMM', 'es_ES').format(date);
-  }
+  String _formatDate(DateTime date) =>
+      DateFormat('d MMM', 'es_ES').format(date);
 
-  Widget _buildEmptyState(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppColors.cardDark
-            : Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark
-              ? AppColors.borderDark
-              : Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
+  Widget _buildSkeleton() {
+    return Column(
+      children: List.generate(
+        3,
+        (index) => const Padding(
+          padding: EdgeInsets.only(bottom: 16),
+          child: AeroSkeleton(height: 220),
         ),
-      ),
-      child: Column(
-        children: [
-          Icon(
-            Icons.event_outlined,
-            size: 64,
-            color: isDark ? Colors.grey.shade500 : Colors.grey.shade400,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            'No hay eventos en esta categoría',
-            style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
-              color: isDark ? AppColors.foregroundDark : Colors.grey.shade500,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Crea tu primer evento para comenzar',
-            style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
-              color: isDark
-                  ? AppColors.mutedForegroundDark
-                  : Colors.grey.shade400,
-            ),
-          ),
-        ],
       ),
     );
   }
 
+  Widget _buildEmptyState() {
+    return const AeroEmptyState(
+      icon: Icons.event_outlined,
+      title: 'No hay eventos en esta categoría',
+      message: 'Crea tu primer evento para comenzar.',
+    );
+  }
+
   Widget _buildErrorState(BuildContext context, String error) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.destructiveLight.withValues(alpha: 0.1),
+        color: scheme.errorContainer,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.destructiveLight),
+        border: Border.all(color: scheme.error),
       ),
       child: Row(
         children: [
-          const Icon(Icons.error_outline, color: AppColors.destructiveLight),
+          Icon(Icons.error_outline, color: scheme.error),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               'Error al cargar eventos: $error',
               style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
-                color: AppColors.destructiveLight,
+                color: scheme.onErrorContainer,
               ),
             ),
           ),
@@ -548,144 +372,75 @@ class EventListView extends ConsumerWidget {
     );
   }
 
-  Widget _buildEventCard(
-    BuildContext context,
-    EventEntity event, {
-    Function(EventEntity)? onEdit,
-    Function(String)? onDelete,
-  }) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+  Widget _buildEventCard(BuildContext context, EventEntity event) {
+    final scheme = Theme.of(context).colorScheme;
+    final id = event.id;
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppColors.cardDark
-            : Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark
-              ? AppColors.borderDark
-              : Theme.of(context).colorScheme.outline.withValues(alpha: 0.3),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
+    return AeroCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ✅ Header: Badges de estado + categoría
           Row(
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        EventStatusBadge(
-                          status: event.status, // ✅ Enum directo
-                          size: BadgeSize.small,
-                        ),
-                        const SizedBox(width: 8),
-                        AeroBadge(
-                          label: event
-                              .category
-                              .value, // ✅ EventCategory.value → String
-                          customBackgroundColor: AppColors.fuchsia.withValues(
-                            alpha: 0.2,
-                          ),
-                          customColor: AppColors.fuchsia,
-                          size: BadgeSize.small,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      event.name,
-                      style: AppTextStyles.baseTextTheme.titleLarge,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
+              EventStatusBadge(status: event.status, size: BadgeSize.small),
+              const SizedBox(width: 8),
+              AeroBadge(
+                label: event.category.value,
+                variant: BadgeVariant.info,
+                size: BadgeSize.small,
               ),
             ],
           ),
+          const SizedBox(height: 8),
+          Text(
+            event.name,
+            style: AppTextStyles.baseTextTheme.titleLarge,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
           const SizedBox(height: 16),
-
-          // ✅ Detalles con iconos
           _buildDetailRow(
             context,
             Icons.calendar_today,
             _formatDateFull(event.date),
           ),
-          
           if (event.time != null && event.time!.isNotEmpty)
             _buildDetailRow(
               context,
               Icons.access_time,
               _formatTime(event.time!),
-            ), // "09:00 AM"
-
-          _buildDetailRow(
-            context, 
-            Icons.category, 
-            event.category.value,
-          ),
-          
-          if (event.location.isNotEmpty)
-            _buildDetailRow(
-              context, 
-              Icons.location_on, 
-              event.location
             ),
-
+          _buildDetailRow(context, Icons.category, event.category.value),
+          if (event.location.isNotEmpty)
+            _buildDetailRow(context, Icons.location_on, event.location),
           if (event.teamIds.isNotEmpty)
-            
             _buildDetailRow(
               context,
               Icons.people,
-              '${event.teamIds.length} equipos participante${event.teamIds.length == 1 ? '' : 's'}',
-            ), 
-
-          //TODO: REVISAR ESTO
-          //if (event.teamIds.isNotEmpty) {
-          //  debugPrint('Equipos ${event.teamIds.length}');
-          //},
-          
+              '${event.teamIds.length} equipos participante'
+              '${event.teamIds.length == 1 ? '' : 's'}',
+            ),
           const SizedBox(height: 16),
-          const Divider(height: 1),
+          Divider(height: 1, color: scheme.outlineVariant),
           const SizedBox(height: 16),
-
-          // ✅ Acciones
           Row(
             children: [
-              // Botón Editar - Gradiente fucsia con label
               Expanded(
                 child: AeroButton(
                   label: 'Editar',
-                  onPressed: onEdit != null ? () => onEdit(event) : null,
+                  onPressed: onEdit != null ? () => onEdit!(event) : null,
                   icon: const Icon(Icons.edit, size: 18),
                   gradient: AppColors.getGlowGradient(),
-                  height: 44,
                 ),
               ),
               const SizedBox(width: 12),
-              // Botón Eliminar - Solo ícono, variante destructive
               AeroButton(
                 icon: const Icon(Icons.delete_outline, size: 20),
-                iconOnly: true, // ✅ Nuevo parámetro
+                iconOnly: true,
                 variant: AeroButtonVariant.destructive,
-                width: 44,
-                height: 44,
-                onPressed: onDelete != null ? () => onDelete(event.id!) : null,
+                onPressed: onDelete != null && id != null
+                    ? () => onDelete!(id)
+                    : null,
               ),
             ],
           ),
@@ -695,7 +450,7 @@ class EventListView extends ConsumerWidget {
   }
 
   Widget _buildDetailRow(BuildContext context, IconData icon, String text) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
@@ -706,9 +461,7 @@ class EventListView extends ConsumerWidget {
             child: Text(
               text,
               style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
-                color: isDark
-                    ? AppColors.foregroundDark.withValues(alpha: 0.8)
-                    : AppColors.foregroundLight.withValues(alpha: 0.8),
+                color: scheme.onSurfaceVariant,
               ),
               overflow: TextOverflow.ellipsis,
             ),
@@ -718,9 +471,8 @@ class EventListView extends ConsumerWidget {
     );
   }
 
-  String _formatDateFull(DateTime date) {
-    return DateFormat("EEEE, d 'de' MMMM 'de' yyyy", 'es_ES').format(date);
-  }
+  String _formatDateFull(DateTime date) =>
+      DateFormat("EEEE, d 'de' MMMM 'de' yyyy", 'es_ES').format(date);
 
   String _formatTime(String time) {
     try {
@@ -730,7 +482,7 @@ class EventListView extends ConsumerWidget {
       final period = hour >= 12 ? 'PM' : 'AM';
       final displayHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
       return '$displayHour:$minute $period';
-    } catch (_) {
+    } on FormatException {
       return time;
     }
   }

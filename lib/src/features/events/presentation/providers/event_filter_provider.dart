@@ -10,9 +10,10 @@ final eventStatusFilterProvider = Provider<String>((ref) {
   return ref.watch(_eventStatusFilterStateProvider);
 });
 
-final _eventStatusFilterStateProvider = NotifierProvider<StatusFilterNotifier, String>(() {
-  return StatusFilterNotifier();
-});
+final _eventStatusFilterStateProvider =
+    NotifierProvider<StatusFilterNotifier, String>(() {
+      return StatusFilterNotifier();
+    });
 
 class StatusFilterNotifier extends Notifier<String> {
   @override
@@ -30,9 +31,10 @@ final eventDateRangeFilterProvider = Provider<DateTimeRange?>((ref) {
   return ref.watch(_eventDateRangeFilterStateProvider);
 });
 
-final _eventDateRangeFilterStateProvider = NotifierProvider<DateRangeFilterNotifier, DateTimeRange?>(() {
-  return DateRangeFilterNotifier();
-});
+final _eventDateRangeFilterStateProvider =
+    NotifierProvider<DateRangeFilterNotifier, DateTimeRange?>(() {
+      return DateRangeFilterNotifier();
+    });
 
 class DateRangeFilterNotifier extends Notifier<DateTimeRange?> {
   @override
@@ -69,10 +71,15 @@ final filteredEventsProvider = Provider<AsyncValue<List<EventEntity>>>((ref) {
       // Filtrar por rango de fechas (inclusive)
       if (filter.dateRange != null) {
         final start = filter.dateRange!.start;
-        final end = filter.dateRange!.end.add(const Duration(days: 1)); // Inclusive end
+        final end = filter.dateRange!.end.add(
+          const Duration(days: 1),
+        ); // Inclusive end
         filtered = filtered
-            .where((e) => e.date.isAtSameMomentAs(start) || 
-                         (e.date.isAfter(start) && e.date.isBefore(end)))
+            .where(
+              (e) =>
+                  e.date.isAtSameMomentAs(start) ||
+                  (e.date.isAfter(start) && e.date.isBefore(end)),
+            )
             .toList();
       }
 
@@ -99,7 +106,6 @@ EventFilter getCurrentFilters(WidgetRef ref) {
 
 /// ✅ Clase simple para representar filtros (opcional, para mejor tipado)
 class EventFilter {
-
   const EventFilter({required this.status, this.dateRange});
   final String status; // 'all' o valor de EventStatus.value
   final DateTimeRange? dateRange;
@@ -109,6 +115,16 @@ class EventFilter {
       status: status ?? this.status,
       dateRange: dateRange ?? this.dateRange,
     );
+  }
+
+  /// Copia el estado con el rango de fecha expresamente ausente.
+  ///
+  /// Existe porque el campo es nulo por diseño y copyWith no puede
+  /// distinguir un argumento omitido de una nulidad expresa. Sin este
+  /// método, limpiar el rango era una operación nula que dejó muertos el
+  /// botón de limpiar y la ficha Todas.
+  EventFilter copyWithDateRangeCleared() {
+    return EventFilter(status: status);
   }
 }
 
@@ -124,7 +140,7 @@ class EventFilterNotifier extends Notifier<EventFilter> {
   }
 
   void clearDateFilter() {
-    state = state.copyWith();
+    state = state.copyWithDateRangeCleared();
   }
 
   void updateStatus(String status) {
@@ -137,6 +153,8 @@ class EventFilterNotifier extends Notifier<EventFilter> {
 }
 
 /// ✅ Provider para el filtro completo con métodos
-final eventFilterProvider = NotifierProvider<EventFilterNotifier, EventFilter>(() {
-  return EventFilterNotifier();
-});
+final eventFilterProvider = NotifierProvider<EventFilterNotifier, EventFilter>(
+  () {
+    return EventFilterNotifier();
+  },
+);

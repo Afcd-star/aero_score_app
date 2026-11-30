@@ -26,7 +26,7 @@ class TeamCompetitorsSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
     final competitorsAsync = ref.watch(competitorSelectionProvider);
     final competitorIds = team.competitorIds;
 
@@ -103,7 +103,7 @@ class TeamCompetitorsSheet extends ConsumerWidget {
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
               final competitor = teamCompetitors[index];
-              return _buildCompetitorTile(competitor, isDark);
+              return _buildCompetitorTile(competitor, scheme);
             },
           );
         },
@@ -111,19 +111,19 @@ class TeamCompetitorsSheet extends ConsumerWidget {
     );
   }
 
-  Widget _buildCompetitorTile(CompetitorSelectionInfo competitor, bool isDark) {
+  Widget _buildCompetitorTile(
+    CompetitorSelectionInfo competitor,
+    ColorScheme scheme,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.cardDark : Colors.grey.shade50,
+        color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isDark ? AppColors.borderDark : Colors.grey.shade200,
-        ),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
         children: [
-          // Avatar
           Container(
             width: 48,
             height: 48,
@@ -143,7 +143,6 @@ class TeamCompetitorsSheet extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 12),
-          // Info
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -158,9 +157,7 @@ class TeamCompetitorsSheet extends ConsumerWidget {
                 Text(
                   'CI: ${competitor.nationalId}',
                   style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
-                    color: isDark
-                        ? AppColors.mutedForegroundDark
-                        : AppColors.mutedForegroundLight,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],

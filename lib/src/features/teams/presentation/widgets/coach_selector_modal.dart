@@ -16,8 +16,10 @@ class CoachSelectorModal extends ConsumerStatefulWidget {
     required this.onConfirm,
     super.key,
   });
+
   /// Identificador del entrenador preseleccionado, nulo si no hay.
   final String? initialCoachId;
+
   /// Función que emite el identificador confirmado al cerrar el modal.
   final void Function(String?) onConfirm;
 
@@ -36,12 +38,12 @@ class _CoachSelectorModalState extends ConsumerState<CoachSelectorModal> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
     final coachesAsync = ref.watch(coachesProvider);
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? AppColors.cardDark : Colors.white,
+        color: scheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       constraints: BoxConstraints(
@@ -50,7 +52,6 @@ class _CoachSelectorModalState extends ConsumerState<CoachSelectorModal> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // ✅ HEADER CON GRADIENTE AEROSCORE
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -67,11 +68,12 @@ class _CoachSelectorModalState extends ConsumerState<CoachSelectorModal> {
                   child: Text(
                     'Seleccionar Entrenador',
                     style: AppTextStyles.baseTextTheme.titleLarge?.copyWith(
+                      // Primitiva legítima: texto sobre degradado de marca.
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
                     ),
-                    maxLines: 2, // ✅ PERMITIR: 2 líneas
-                    overflow: TextOverflow.visible, // ✅ MOSTRAR: completo
+                    maxLines: 2,
+                    overflow: TextOverflow.visible,
                   ),
                 ),
                 Material(
@@ -79,6 +81,7 @@ class _CoachSelectorModalState extends ConsumerState<CoachSelectorModal> {
                   child: IconButton(
                     icon: const Icon(
                       Icons.close,
+                      // Primitiva legítima: cierre sobre degradado de marca.
                       color: Colors.white,
                       size: 24,
                     ),
@@ -90,8 +93,6 @@ class _CoachSelectorModalState extends ConsumerState<CoachSelectorModal> {
               ],
             ),
           ),
-
-          // ✅ BODY - Fondo normal para contraste
           Expanded(
             child: coachesAsync.when(
               loading: () => const Center(
@@ -110,18 +111,16 @@ class _CoachSelectorModalState extends ConsumerState<CoachSelectorModal> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.error_outline,
                         size: 48,
-                        color: AppColors.destructiveLight,
+                        color: scheme.error,
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'Error al cargar',
                         style: AppTextStyles.baseTextTheme.titleMedium
-                            ?.copyWith(
-                              color: AppColors.destructiveLight,
-                            ),
+                            ?.copyWith(color: scheme.error),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -145,17 +144,13 @@ class _CoachSelectorModalState extends ConsumerState<CoachSelectorModal> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.person_outline,
-                          size: 64,
-                          color: Colors.grey,
-                        ),
+                        Icon(Icons.person_outline, size: 64),
                         SizedBox(height: 16),
                         Text('No hay entrenadores disponibles'),
                         SizedBox(height: 8),
                         Text(
                           'Registra un entrenador primero',
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                          style: TextStyle(fontSize: 12),
                         ),
                       ],
                     ),
@@ -174,12 +169,13 @@ class _CoachSelectorModalState extends ConsumerState<CoachSelectorModal> {
 
                     return Card(
                       margin: const EdgeInsets.only(bottom: 8),
-                      color: isDark ? AppColors.cardDark : Colors.grey.shade50,
+                      color: scheme.surfaceContainerHighest,
                       child: ListTile(
                         leading: CircleAvatar(
                           backgroundColor: AppColors.fuchsia,
                           child: Text(
                             coach.initials.isNotEmpty ? coach.initials : '?',
+                            // Primitiva legítima: inicial sobre marca sólida.
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
@@ -190,6 +186,7 @@ class _CoachSelectorModalState extends ConsumerState<CoachSelectorModal> {
                           coach.displayName,
                           style: AppTextStyles.baseTextTheme.bodyLarge
                               ?.copyWith(
+                                color: scheme.onSurface,
                                 fontWeight: isSelected
                                     ? FontWeight.w600
                                     : FontWeight.normal,
@@ -199,7 +196,8 @@ class _CoachSelectorModalState extends ConsumerState<CoachSelectorModal> {
                           coach.username.isNotEmpty
                               ? '@${coach.username}'
                               : 'Sin username',
-                          style: AppTextStyles.baseTextTheme.bodySmall,
+                          style: AppTextStyles.baseTextTheme.bodySmall
+                              ?.copyWith(color: scheme.onSurfaceVariant),
                         ),
                         trailing: isSelected
                             ? const Icon(
@@ -216,19 +214,15 @@ class _CoachSelectorModalState extends ConsumerState<CoachSelectorModal> {
               },
             ),
           ),
-
-          // ✅ FOOTER - Fondo normal con borde superior
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.cardDark : Colors.grey.shade50,
+              color: scheme.surfaceContainerHighest,
               borderRadius: const BorderRadius.vertical(
                 bottom: Radius.circular(24),
               ),
               border: Border(
-                top: BorderSide(
-                  color: isDark ? AppColors.borderDark : Colors.grey.shade200,
-                ),
+                top: BorderSide(color: scheme.outlineVariant),
               ),
             ),
             child: Row(
@@ -239,6 +233,7 @@ class _CoachSelectorModalState extends ConsumerState<CoachSelectorModal> {
                         ? 'Entrenador seleccionado'
                         : 'Sin seleccionar',
                     style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurface,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

@@ -54,7 +54,6 @@ class _CompetitorsSectionState extends ConsumerState<CompetitorsSection> {
   }
 
   @override
-  @override
   Widget build(BuildContext context) {
     if (_showForm) {
       return Padding(
@@ -79,9 +78,6 @@ class _CompetitorsSectionState extends ConsumerState<CompetitorsSection> {
       children: [
         SingleChildScrollView(
           controller: _listScroll,
-          // Colchón inferior de cuarenta y ocho de control, veinticuatro
-          // de margen y dieciséis de respiro, para que la última tarjeta
-          // quede por encima del control y su menú siga alcanzable.
           padding: const EdgeInsets.all(16),
           child: AeroSectionCard(
             padding: const EdgeInsets.all(24),

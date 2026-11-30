@@ -16,8 +16,10 @@ class CompetitorSelectorModal extends ConsumerStatefulWidget {
     required this.onConfirm,
     super.key,
   });
+
   /// Identificadores de competidores ya seleccionados al abrir.
   final List<String> initialSelectedIds;
+
   /// Función que emite la lista confirmada al cerrar el modal.
   final void Function(List<String>) onConfirm;
 
@@ -48,12 +50,12 @@ class _CompetitorSelectorModalState
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
     final competitorsAsync = ref.watch(competitorSelectionProvider);
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? AppColors.cardDark : Colors.white,
+        color: scheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       constraints: BoxConstraints(
@@ -158,17 +160,13 @@ class _CompetitorSelectorModalState
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.people_outline,
-                          size: 64,
-                          color: Colors.grey,
-                        ),
+                        Icon(Icons.people_outline, size: 64),
                         SizedBox(height: 16),
                         Text('No hay competidores disponibles'),
                         SizedBox(height: 8),
                         Text(
                           'Crea un competidor primero',
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                          style: TextStyle(fontSize: 12),
                         ),
                       ],
                     ),
@@ -187,7 +185,7 @@ class _CompetitorSelectorModalState
 
                     return Card(
                       margin: const EdgeInsets.only(bottom: 8),
-                      color: isDark ? AppColors.cardDark : Colors.grey.shade50,
+                      color: scheme.surfaceContainerHighest,
                       child: ListTile(
                         leading: CircleAvatar(
                           backgroundColor: AppColors.fuchsia,
@@ -203,6 +201,7 @@ class _CompetitorSelectorModalState
                           comp.fullName,
                           style: AppTextStyles.baseTextTheme.bodyLarge
                               ?.copyWith(
+                                color: scheme.onSurface,
                                 fontWeight: isSelected
                                     ? FontWeight.w600
                                     : FontWeight.normal,
@@ -210,7 +209,8 @@ class _CompetitorSelectorModalState
                         ),
                         subtitle: Text(
                           'CI: ${comp.nationalId}',
-                          style: AppTextStyles.baseTextTheme.bodySmall,
+                          style: AppTextStyles.baseTextTheme.bodySmall
+                              ?.copyWith(color: scheme.onSurfaceVariant),
                         ),
                         trailing: isSelected
                             ? const Icon(
@@ -231,14 +231,12 @@ class _CompetitorSelectorModalState
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.cardDark : Colors.grey.shade50,
+              color: scheme.surfaceContainerHighest,
               borderRadius: const BorderRadius.vertical(
                 bottom: Radius.circular(24),
               ),
               border: Border(
-                top: BorderSide(
-                  color: isDark ? AppColors.borderDark : Colors.grey.shade200,
-                ),
+                top: BorderSide(color: scheme.outlineVariant),
               ),
             ),
             child: Row(

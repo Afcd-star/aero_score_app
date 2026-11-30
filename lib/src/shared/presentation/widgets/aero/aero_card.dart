@@ -5,6 +5,16 @@ import 'package:flutter/material.dart';
 ///
 /// Solo envuelve un hijo. Si se pasa una accion, la superficie responde
 /// al toque con onda.
+///
+/// Su rol de superficie es el contenedor alto del esquema, no la
+/// superficie base, porque la tarjeta de seccion que la envuelve usa la
+/// base. Separacion medida contra la base: 1.292 en claro y 1.389 en
+/// oscuro. El contenedor bajo no sirve para este papel porque en oscuro
+/// se separa solo 1.047 y la tarjeta desaparece.
+///
+/// Borde y sombra se conservan los dos a proposito: en claro la sombra es
+/// casi invisible y quien separa es el borde, y en oscuro el borde es
+/// sutil y quien da profundidad es la sombra.
 class AeroCard extends StatelessWidget {
   /// Crea la tarjeta con su hijo y su geometria opcionales.
   const AeroCard({
@@ -45,14 +55,16 @@ class AeroCard extends StatelessWidget {
           margin: margin,
           padding: padding ?? const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
+            color: theme.colorScheme.surfaceContainerHighest,
             borderRadius: BorderRadius.circular(16),
             border: bordered
                 ? Border.all(color: theme.colorScheme.outline)
                 : null,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.4 : 0.08),
+                color: theme.shadowColor.withValues(
+                  alpha: isDark ? 0.4 : 0.08,
+                ),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),

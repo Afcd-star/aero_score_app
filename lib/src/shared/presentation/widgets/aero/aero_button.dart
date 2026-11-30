@@ -152,7 +152,9 @@ class AeroButton extends StatelessWidget {
         textStyle: AppTextStyles.baseTextTheme.labelLarge!.copyWith(
           fontSize: fontSize,
         ),
-        shadowColor: hasGradient ? Colors.transparent : Colors.black26,
+        shadowColor: hasGradient
+            ? Colors.transparent
+            : theme.shadowColor.withValues(alpha: 0.15),
         // ✅ Fixed size si se especifica width/height
         minimumSize: Size(
           width ?? (iconOnly ? 44 : 0),

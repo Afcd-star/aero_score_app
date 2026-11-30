@@ -78,10 +78,10 @@ class AeroBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
 
     // Colores por variante, con sobrescritura propia si se proporciona.
-    final colors = _getVariantColors(variant, isDark);
+    final colors = _getVariantColors(variant, scheme);
     final textColor = customColor ?? colors.text;
     final bgColor = customBackgroundColor ?? colors.background;
 
@@ -135,10 +135,17 @@ class AeroBadge extends StatelessWidget {
   /// como enfasis y queda pendiente del frente de tokens de marca.
   /// Secondary conserva el neutro suave; sus grises de Material quedan
   /// como deuda de descableado.
+  /// Mapeo variante a colores, con pares de tinte suave por modo.
+  ///
+  /// Success, info, warning y destructive usan fondo de contenedor
+  /// tenue y texto saturado en ambos modos. Secondary sale del esquema.
+  /// Primary conserva el solido de marca como enfasis y queda pendiente
+  /// del frente de tokens de marca.
   ({Color text, Color background, Color border}) _getVariantColors(
     BadgeVariant variant,
-    bool isDark,
+    ColorScheme scheme,
   ) {
+    final isDark = scheme.brightness == Brightness.dark;
     return switch (variant) {
       BadgeVariant.primary => (
         text: Colors.white,
@@ -146,9 +153,9 @@ class AeroBadge extends StatelessWidget {
         border: AppColors.fuchsia,
       ),
       BadgeVariant.secondary => (
-        text: isDark ? AppColors.foregroundDark : AppColors.foregroundLight,
-        background: isDark ? AppColors.cardDark : Colors.grey.shade100,
-        border: isDark ? AppColors.borderDark : Colors.grey.shade300,
+        text: scheme.onSurface,
+        background: scheme.surfaceContainerHighest,
+        border: scheme.outlineVariant,
       ),
       BadgeVariant.success => (
         text: isDark

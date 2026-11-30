@@ -1,12 +1,13 @@
 // lib/src/shared/presentation/widgets/aero/aero_section_card.dart
-import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Contenedor de seccion, con superficie, radio y sombra de la casa.
 ///
 /// Pieza generica de superficie: no conoce ningun modulo y solo envuelve
-/// un hijo. Su color de superficie sale de un ternario de brillo, que es
-/// deuda de descableado registrada y no se toca aqui.
+/// un hijo. La superficie sale del esquema de tema, no de un ternario de
+/// brillo, conforme a la norma de la casa. Su rol es el de superficie
+/// base, de modo que los elementos de lista, que salen del contenedor
+/// alto, se separan de ella en ambos modos.
 class AeroSectionCard extends StatelessWidget {
   /// Crea el contenedor con su hijo y su geometria opcional.
   const AeroSectionCard({
@@ -27,17 +28,17 @@ class AeroSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final theme = Theme.of(context);
 
     return Container(
       width: double.infinity,
       padding: padding,
       decoration: BoxDecoration(
-        color: isDark ? AppColors.cardDark : Colors.white,
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(borderRadius),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: theme.shadowColor.withValues(alpha: 0.1),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),

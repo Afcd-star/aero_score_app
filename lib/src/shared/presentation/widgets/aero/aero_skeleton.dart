@@ -57,6 +57,7 @@ class _AeroSkeletonState extends State<AeroSkeleton>
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return AnimatedBuilder(
       animation: _animation,
       builder: (context, child) {
@@ -68,15 +69,11 @@ class _AeroSkeletonState extends State<AeroSkeleton>
             borderRadius: widget.borderRadius ?? BorderRadius.circular(8),
             gradient: LinearGradient(
               colors: [
-                Colors.grey.shade300,
-                Colors.grey.shade100,
-                Colors.grey.shade300,
+                scheme.surfaceContainerHighest,
+                scheme.outlineVariant,
+                scheme.surfaceContainerHighest,
               ],
-              stops: [
-                0.0,
-                _animation.value,
-                1.0,
-              ],
+              stops: [0.0, _animation.value, 1.0],
             ),
           ),
         );

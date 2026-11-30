@@ -9,81 +9,68 @@ class ThemeHelper {
 
   static Color getBackground(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
-          ? AppColors.backgroundDark
-          : AppColors.backgroundLight;
+      ? AppColors.backgroundDark
+      : AppColors.backgroundLight;
 
   static Color getForeground(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
-          ? AppColors.foregroundDark
-          : AppColors.foregroundLight;
+      ? AppColors.foregroundDark
+      : AppColors.foregroundLight;
 
   static Color getCard(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
-          ? AppColors.cardDark
-          : AppColors.cardLight;
+      ? AppColors.cardDark
+      : AppColors.cardLight;
 
   static Color getBorder(BuildContext context) =>
       Theme.of(context).colorScheme.outline;
 
   static Color getInputBackground(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
-          ? AppColors.inputDark
-          : AppColors.inputBackgroundLight;
+      ? AppColors.inputDark
+      : AppColors.inputBackgroundLight;
 
   static Color getSuccess(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark
-          ? AppColors.successDark
-          : AppColors.successLight;
+      ? AppColors.successDark
+      : AppColors.successLight;
 
   static Color getRoleColor(UserRole role, BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return switch (role) {
       UserRole.admin =>
-          isDark
-              ? AppColors.roleAdminDark
-              : AppColors.roleAdminLight,
+        isDark ? AppColors.roleAdminDark : AppColors.roleAdminLight,
       UserRole.judgeP =>
-          isDark
-              ? AppColors.roleJudgePrincipalDark
-              : AppColors.roleJudgePrincipalLight,
+        isDark
+            ? AppColors.roleJudgePrincipalDark
+            : AppColors.roleJudgePrincipalLight,
       UserRole.judgeA =>
-          isDark
-              ? AppColors.roleJudgeADark
-              : AppColors.roleJudgeALight,
+        isDark ? AppColors.roleJudgeADark : AppColors.roleJudgeALight,
       UserRole.judgeD =>
-          isDark
-              ? AppColors.roleJudgeDDark
-              : AppColors.roleJudgeDLight,
+        isDark ? AppColors.roleJudgeDDark : AppColors.roleJudgeDLight,
       UserRole.judgeE =>
-          isDark
-              ? AppColors.roleJudgeEDark
-              : AppColors.roleJudgeELight,
+        isDark ? AppColors.roleJudgeEDark : AppColors.roleJudgeELight,
       UserRole.organizer =>
-          isDark
-              ? AppColors.roleOrganizerDark
-              : AppColors.roleOrganizerLight,
+        isDark ? AppColors.roleOrganizerDark : AppColors.roleOrganizerLight,
       UserRole.coach =>
-          isDark
-              ? AppColors.roleCoachDark
-              : AppColors.roleCoachLight,
+        isDark ? AppColors.roleCoachDark : AppColors.roleCoachLight,
       UserRole.viewer =>
-          isDark
-              ? AppColors.roleViewerDark
-              : AppColors.roleViewerLight,
+        isDark ? AppColors.roleViewerDark : AppColors.roleViewerLight,
       UserRole.unknown =>
-          isDark
-              ? AppColors.roleUnknownDark
-              : AppColors.roleUnknownLight,
+        isDark ? AppColors.roleUnknownDark : AppColors.roleUnknownLight,
     };
   }
 
-  static Color getFacultyColor(String faculty) {
+  /// Color de identidad de la facultad, o gris tenue por modo cuando la
+  /// facultad no esta catalogada.
+  static Color getFacultyColor(String faculty, {bool isDark = false}) {
     return switch (faculty.toUpperCase().trim()) {
       'FIO' => AppColors.facultyFIO,
       'FTL' => AppColors.facultyFTL,
       'FTI' => AppColors.facultyFTI,
       'FTE' => AppColors.facultyFTE,
-      _ => Colors.grey.shade400,
+      _ =>
+        isDark ? AppColors.mutedForegroundDark : AppColors.mutedForegroundLight,
     };
   }
 }

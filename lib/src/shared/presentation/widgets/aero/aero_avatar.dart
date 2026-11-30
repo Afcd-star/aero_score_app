@@ -13,6 +13,7 @@ class AeroAvatar extends StatelessWidget {
     required this.fallbackText,
     super.key,
     this.radius = 20,
+    this.maxInitials = 1,
     this.onTap,
   });
 
@@ -21,6 +22,13 @@ class AeroAvatar extends StatelessWidget {
 
   /// Radio del circulo. Por defecto veinte.
   final double radius;
+
+  /// Cuantas letras se pintan como maximo. Por defecto una.
+  ///
+  /// Con dos, un monograma de una sola palabra como `AS` pinta sus dos
+  /// letras, y un nombre compuesto pinta la inicial de sus dos primeras
+  /// palabras. Los consumidores que no lo pasan no cambian de render.
+  final int maxInitials;
 
   /// Accion al tocar el avatar.
   final VoidCallback? onTap;
@@ -32,20 +40,18 @@ class AeroAvatar extends StatelessWidget {
       child: Container(
         width: radius * 2,
         height: radius * 2,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: LinearGradient(
-            colors: [AppColors.fuchsia, AppColors.coral],
-          ),
+          gradient: AppColors.getGlowGradient(),
         ),
         child: Center(
-          child: fallbackText.isNotEmpty
+          child: _initials.isNotEmpty
               ? Text(
-                  fallbackText[0].toUpperCase(),
+                  _initials,
                   style: AppTextStyles.baseTextTheme.labelLarge?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
-                    fontSize: radius * 0.6,
+                    fontSize: radius * (maxInitials > 1 ? 0.5 : 0.6),
                   ),
                 )
               : const Icon(Icons.person, color: Colors.white, size: 20),
@@ -54,5 +60,30 @@ class AeroAvatar extends StatelessWidget {
     );
 
     return widget;
+  }
+
+  String get _initials {
+    final words = fallbackText
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    if (words.isEmpty) {
+      return '';
+    }
+    final letters = <String>[];
+    for (final word in words) {
+      if (letters.length >= maxInitials) {
+        break;
+      }
+      letters.add(word[0]);
+    }
+    if (words.length == 1) {
+      final single = words.first;
+      for (var i = 1; i < single.length && letters.length < maxInitials; i++) {
+        letters.add(single[i]);
+      }
+    }
+    return letters.join().toUpperCase();
   }
 }

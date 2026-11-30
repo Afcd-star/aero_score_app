@@ -70,6 +70,7 @@ class AeroAlertDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final shadow = Theme.of(context).shadowColor;
 
     return AlertDialog(
       semanticLabel: 'Alerta: $title',
@@ -79,7 +80,7 @@ class AeroAlertDialog extends StatelessWidget {
         side: BorderSide(color: scheme.outlineVariant),
       ),
       elevation: 8,
-      shadowColor: Colors.black.withValues(alpha: 0.2),
+      shadowColor: shadow.withValues(alpha: 0.2),
 
       // ✅ Contenido estructurado: icono + título + mensaje
       title: Row(

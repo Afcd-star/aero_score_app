@@ -355,7 +355,7 @@ class _AeroSelectState<T> extends State<AeroSelect<T>> {
 
   // ✅ Modal para selección múltiple con checkboxes
   Future<void> _showMultiSelectModal(BuildContext context) async {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
 
     await showModalBottomSheet<void>(
       context: context,
@@ -363,7 +363,7 @@ class _AeroSelectState<T> extends State<AeroSelect<T>> {
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         decoration: BoxDecoration(
-          color: isDark ? AppColors.cardDark : Colors.white,
+          color: scheme.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         constraints: BoxConstraints(
@@ -440,9 +440,7 @@ class _AeroSelectState<T> extends State<AeroSelect<T>> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 border: Border(
-                  top: BorderSide(
-                    color: isDark ? AppColors.borderDark : Colors.grey.shade200,
-                  ),
+                  top: BorderSide(color: scheme.outlineVariant),
                 ),
               ),
               child: Row(

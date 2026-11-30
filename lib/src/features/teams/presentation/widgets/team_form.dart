@@ -3,20 +3,33 @@ import 'dart:async';
 
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
-import 'package:aero_score_app/src/features/auth/presentation/providers/coach_provider.dart';
-import 'package:aero_score_app/src/features/competitors/presentation/providers/competitor_selector_provider.dart';
+import 'package:aero_score_app/src/features/auth/presentation/providers/'
+    'coach_provider.dart';
+import 'package:aero_score_app/src/features/competitors/presentation/'
+    'providers/competitor_selector_provider.dart';
 import 'package:aero_score_app/src/features/teams/data/di/teams_providers.dart';
-import 'package:aero_score_app/src/features/teams/domain/entities/team_entity.dart';
-import 'package:aero_score_app/src/features/teams/presentation/providers/team_form_notifier.dart';
-import 'package:aero_score_app/src/features/teams/presentation/widgets/coach_selector_modal.dart';
-import 'package:aero_score_app/src/features/teams/presentation/widgets/competitor_selector_sheet.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_avatar.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_button.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_form.dart';
-import 'package:aero_score_app/src/shared/'
-    'presentation/widgets/aero/aero_form_scaffold.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_input.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_skeleton.dart';
+import 'package:aero_score_app/src/features/teams/domain/entities/'
+    'team_entity.dart';
+import 'package:aero_score_app/src/features/teams/presentation/providers/'
+    'team_form_notifier.dart';
+import 'package:aero_score_app/src/features/teams/presentation/widgets/'
+    'coach_selector_modal.dart';
+import 'package:aero_score_app/src/features/teams/presentation/widgets/'
+    'competitor_selector_sheet.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_avatar.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_button.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_form.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_form_scaffold.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_input.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_skeleton.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -142,24 +155,12 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
 
   void _showError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: AppColors.destructiveLight,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    AeroToast.error(context, message: message);
   }
 
   void _showSuccess(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: AppColors.successLight,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    AeroToast.success(context, message: message);
   }
 
   Future<void> _handleSubmit() async {
@@ -237,8 +238,7 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(teamFormProvider);
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
     final coachesAsync = ref.watch(coachesProvider);
     final competitorsAsync = ref.watch(competitorSelectionProvider);
 
@@ -269,9 +269,7 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
                 ? 'Actualice los datos del equipo'
                 : 'Complete los datos del nuevo equipo',
             style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
-              color: isDark
-                  ? AppColors.mutedForegroundDark
-                  : Colors.grey.shade600,
+              color: scheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 24),
@@ -323,7 +321,7 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
               Text(
                 '*',
                 style: AppTextStyles.baseTextTheme.labelLarge?.copyWith(
-                  color: theme.colorScheme.error,
+                  color: scheme.error,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -334,9 +332,7 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
             loading: () => Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                border: Border.all(
-                  color: isDark ? AppColors.borderDark : Colors.grey.shade300,
-                ),
+                border: Border.all(color: scheme.outlineVariant),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Center(child: AeroSkeleton(height: 20)),
@@ -344,14 +340,14 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
             error: (err, _) => Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                border: Border.all(color: AppColors.destructiveLight),
+                border: Border.all(color: scheme.error),
                 borderRadius: BorderRadius.circular(12),
-                color: AppColors.destructiveLight.withValues(alpha: 0.1),
+                color: scheme.errorContainer,
               ),
               child: Text(
                 'Error: $err',
                 style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
-                  color: AppColors.destructiveLight,
+                  color: scheme.onErrorContainer,
                 ),
               ),
             ),
@@ -375,9 +371,7 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
                     border: Border.all(
                       color: _selectedCoachId != null
                           ? AppColors.fuchsia.withValues(alpha: 0.5)
-                          : (isDark
-                                ? AppColors.borderDark
-                                : Colors.grey.shade300),
+                          : scheme.outlineVariant,
                     ),
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -387,7 +381,7 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
                         Icons.person_outline,
                         color: _selectedCoachId != null
                             ? AppColors.fuchsia
-                            : AppColors.mutedForegroundDark,
+                            : scheme.onSurfaceVariant,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -398,18 +392,14 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
                           style: AppTextStyles.baseTextTheme.bodyLarge
                               ?.copyWith(
                                 color: selectedCoach.displayName.isNotEmpty
-                                    ? (isDark
-                                          ? AppColors.foregroundDark
-                                          : AppColors.textOnWhite)
-                                    : AppColors.mutedForegroundDark,
+                                    ? scheme.onSurface
+                                    : scheme.onSurfaceVariant,
                               ),
                         ),
                       ),
                       Icon(
                         Icons.chevron_right,
-                        color: isDark
-                            ? AppColors.borderDark
-                            : Colors.grey.shade400,
+                        color: scheme.outlineVariant,
                       ),
                     ],
                   ),
@@ -441,16 +431,14 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
               Text(
                 'Competidores del equipo',
                 style: AppTextStyles.baseTextTheme.bodyLarge?.copyWith(
-                  color: isDark
-                      ? AppColors.foregroundDark
-                      : AppColors.textOnWhite,
+                  color: scheme.onSurface,
                 ),
               ),
               const SizedBox(width: 4),
               Text(
                 '*',
                 style: AppTextStyles.baseTextTheme.labelLarge?.copyWith(
-                  color: theme.colorScheme.error,
+                  color: scheme.error,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -461,9 +449,7 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
             '${_selectedCompetitorIds.length} '
             'seleccionado${_selectedCompetitorIds.length == 1 ? '' : 's'}',
             style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
-              color: isDark
-                  ? AppColors.mutedForegroundDark
-                  : AppColors.textSecondary,
+              color: scheme.onSurfaceVariant,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -500,19 +486,6 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
             ),
           ],
           const SizedBox(height: 32),
-          if (state.isLoading) ...[
-            const LinearProgressIndicator(color: AppColors.fuchsia),
-            const SizedBox(height: 12),
-            Center(
-              child: Text(
-                'Procesando...',
-                style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
-                  color: AppColors.fuchsia,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
           AeroButton(
             label: state.isLoading
                 ? (state.isEditing ? 'Actualizando...' : 'Creando...')
@@ -537,13 +510,14 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
   }
 
   Widget _buildCompetitorChip(CompetitorSelectionInfo competitor) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.fuchsia.withValues(alpha: 0.1),
+        color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.fuchsia.withValues(alpha: 0.3)),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Row(
         children: [
@@ -560,18 +534,18 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
                 Text(
                   'CI: ${competitor.nationalId}',
                   style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
-                    color: AppColors.mutedForegroundDark,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
           ),
-          IconButton(
-            icon: const Icon(Icons.close, color: Colors.redAccent),
+          AeroButton(
+            icon: const Icon(Icons.close, size: 18),
+            iconOnly: true,
+            variant: AeroButtonVariant.ghost,
             onPressed: () =>
                 setState(() => _selectedCompetitorIds.remove(competitor.id)),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
           ),
         ],
       ),

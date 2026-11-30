@@ -1,41 +1,78 @@
 // lib/src/features/events/presentation/widgets/event_form.dart
-// ✅ EventForm completo: sincronización Riverpod + tipo-seguridad + UX nativa
+import 'dart:async';
+
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
-import 'package:aero_score_app/src/features/auth/domain/entities/user_entity.dart';
+import 'package:aero_score_app/src/features/auth/domain/entities/'
+    'user_entity.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_role.dart';
 import 'package:aero_score_app/src/features/events/data/di/event_providers.dart';
-import 'package:aero_score_app/src/features/events/domain/entities/event_entity.dart';
-import 'package:aero_score_app/src/features/events/presentation/providers/event_data_providers.dart';
-import 'package:aero_score_app/src/features/events/presentation/providers/event_form_state.dart';
-import 'package:aero_score_app/src/features/events/presentation/widgets/judge_selection_sheet.dart';
-import 'package:aero_score_app/src/features/events/presentation/widgets/team_selection_sheet.dart';
-import 'package:aero_score_app/src/features/teams/domain/entities/team_entity.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_avatar.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_button.dart';
+import 'package:aero_score_app/src/features/events/domain/entities/'
+    'event_entity.dart';
+import 'package:aero_score_app/src/features/events/presentation/providers/'
+    'event_data_providers.dart';
+import 'package:aero_score_app/src/features/events/presentation/providers/'
+    'event_form_state.dart';
+import 'package:aero_score_app/src/features/events/presentation/widgets/'
+    'judge_selection_sheet.dart';
+import 'package:aero_score_app/src/features/events/presentation/widgets/'
+    'team_selection_sheet.dart';
+import 'package:aero_score_app/src/features/teams/domain/entities/'
+    'team_entity.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_avatar.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_button.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_date_field.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_form.dart';
-import 'package:aero_score_app/src/shared/'
-    'presentation/widgets/aero/aero_form_scaffold.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_input.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_select.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_textarea.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_form.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_form_scaffold.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_input.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_select.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_skeleton.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_textarea.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_time_field.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_toast.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Formulario de creación y edición de un evento.
+///
+/// Sincroniza el borrador persistido con los controles, delega el envío en
+/// el notificador de formulario y adopta el catálogo: hojas de selección
+/// del catálogo abiertas por el vehículo nativo transparente, campos de
+/// fecha y hora del catálogo, esqueletos durante la carga de jueces y
+/// avisos por `AeroToast`. El indicador lineal de envío se retiró porque
+/// el botón primario ya reporta carga con su propio estado.
+///
+/// Primitiva legítima declarada: el chip de juez adicional usa el
+/// degradado de marca con texto blanco, superficie fija de marca y no
+/// esquema ambiental, igual que los avatares de dos iniciales.
 class AeroEventForm extends ConsumerStatefulWidget {
+  /// Crea el formulario con el evento opcional y las devoluciones.
   const AeroEventForm({
     super.key,
     this.initialEvent,
     this.onSuccess,
     this.onCancel,
   });
+
+  /// Evento en edición, nulo cuando el formulario crea uno nuevo.
   final EventEntity? initialEvent;
+
+  /// Función que se invoca al completarse un guardado exitoso.
   final VoidCallback? onSuccess;
+
+  /// Función que se invoca al cancelar la edición.
   final VoidCallback? onCancel;
 
   @override
@@ -66,14 +103,9 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
   @override
   void initState() {
     super.initState();
-
     _initControllersAndFocus();
     _setupFocusListeners();
-
-    // ✅ Sincronización completa desde el draft
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _syncFromDraft();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncFromDraft());
   }
 
   void _initControllersAndFocus() {
@@ -93,39 +125,37 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
     _time = initialDraft?.time;
   }
 
-  // ✅ NUEVO: Sincronización completa desde el draft
   void _syncFromDraft() {
     final draft = ref.read(eventFormProvider).draft;
-    if (draft == null) return;
+    if (draft == null) {
+      return;
+    }
 
-    // Sincronizar campos de texto
     _updateControllersFromDraft(draft);
 
-    // ✅ Sincronizar equipos
-    final teamsAsync = ref.read(eventTeamsProvider(null));
-    teamsAsync.whenData((allTeams) {
+    ref.read(eventTeamsProvider(null)).whenData((allTeams) {
       final selectedTeams = allTeams
           .where((team) => draft.teamIds.contains(team.id))
           .toList();
       setState(() {
-        _selectedTeams.clear();
-        _selectedTeams.addAll(selectedTeams);
+        _selectedTeams
+          ..clear()
+          ..addAll(selectedTeams);
       });
     });
 
-    // ✅ Sincronizar jueces
     setState(() {
       _principalJudgeId = draft.principalJudgeId;
       _artistryJudgeId = draft.artistryJudgeId;
       _difficultyJudgeId = draft.difficultyJudgeId;
       _executionJudgeId = draft.executionJudgeId;
-      _additionalJudgeIds.clear();
-      _additionalJudgeIds.addAll(draft.additionalJudgeIds);
+      _additionalJudgeIds
+        ..clear()
+        ..addAll(draft.additionalJudgeIds);
     });
   }
 
   void _updateControllersFromDraft(EventEntity? draft) {
-    // Actualizar controllers solo si no tienen foco (evitar perder texto mientras el usuario escribe)
     if (!_nombreFocus.hasFocus) {
       _nombreCtrl.text = draft?.name ?? '';
     }
@@ -136,12 +166,10 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
       _descripcionCtrl.text = draft?.description ?? '';
     }
 
-    // Actualizar campos no controlados por TextEditingController
     setState(() {
       _date = draft?.date;
       _category = draft?.category;
       _time = draft?.time;
-      // ✅ ELIMINADO: TODO - ahora se sincroniza en _syncFromDraft()
     });
   }
 
@@ -164,21 +192,15 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
     super.dispose();
   }
 
-  void _submit() {
-    // ✅ Validaciones UI-only para feedback inmediato
-    if (_formKey.currentState?.validate() != true) return;
-    if (_date == null || _category == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Fecha y categoría son obligatorias'),
-          backgroundColor: AppColors.destructiveDark,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+  Future<void> _submit() async {
+    if (_formKey.currentState?.validate() != true) {
       return;
     }
-    // ✅ CORREGIDO: Usar eventFormProvider.notifier en lugar de eventFormProvider.notifier
-    ref
+    if (_date == null || _category == null) {
+      AeroToast.error(context, message: 'Fecha y categoría son obligatorias');
+      return;
+    }
+    await ref
         .read(eventFormProvider.notifier)
         .submit(
           name: _nombreCtrl.text.trim(),
@@ -214,86 +236,80 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
     });
   }
 
+  /// Abre la hoja de selección de juez para un rol.
+  ///
+  /// Lee el proveedor con `ref.read`, nunca con `ref.watch`, porque vive
+  /// fuera de build. Si los jueces aún cargan, no abre hoja ni muestra
+  /// aviso efímero: el botón disparador ya reporta carga con esqueleto,
+  /// que es feedback persistente y honesto. Si fallaron, avisa por
+  /// `AeroToast`.
   void _showJudgeSelector(
     JudgeRoleFilter roleFilter,
     String? currentId,
     ValueChanged<String?> onSelected,
   ) {
-    final judgesAsync = ref.watch(eventJudgesProvider);
+    ref
+        .read(eventJudgesProvider)
+        .when(
+          loading: () {},
+          error: (err, stack) =>
+              AeroToast.error(context, message: 'Error al cargar jueces: $err'),
+          data: (allJudges) {
+            final excludedIds = <String>{
+              if (_principalJudgeId != null &&
+                  roleFilter != JudgeRoleFilter.principal)
+                _principalJudgeId!,
+              if (_artistryJudgeId != null &&
+                  roleFilter != JudgeRoleFilter.artistry)
+                _artistryJudgeId!,
+              if (_difficultyJudgeId != null &&
+                  roleFilter != JudgeRoleFilter.difficulty)
+                _difficultyJudgeId!,
+              if (_executionJudgeId != null &&
+                  roleFilter != JudgeRoleFilter.execution)
+                _executionJudgeId!,
+              ..._additionalJudgeIds,
+            };
 
-    judgesAsync.when(
-      loading: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Cargando jueces...'),
-            behavior: SnackBarBehavior.floating,
-          ),
+            unawaited(
+              showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (ctx) => JudgeSelectionSheet(
+                  allJudges: allJudges,
+                  roleFilter: roleFilter,
+                  initiallySelectedId: currentId,
+                  excludedJudgeIds: excludedIds,
+                  onConfirm: onSelected,
+                ),
+              ),
+            );
+          },
         );
-      },
-      error: (err, stack) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error al cargar jueces: $err'),
-            backgroundColor: AppColors.destructiveLight,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      },
-      data: (allJudges) {
-        // ✅ Calcular IDs excluidos: todos los jueces seleccionados EXCEPTO el actual de este rol
-        final excludedIds = {
-          if (_principalJudgeId != null &&
-              roleFilter != JudgeRoleFilter.principal)
-            _principalJudgeId!,
-          if (_artistryJudgeId != null &&
-              roleFilter != JudgeRoleFilter.artistry)
-            _artistryJudgeId!,
-          if (_difficultyJudgeId != null &&
-              roleFilter != JudgeRoleFilter.difficulty)
-            _difficultyJudgeId!,
-          if (_executionJudgeId != null &&
-              roleFilter != JudgeRoleFilter.execution)
-            _executionJudgeId!,
-          ..._additionalJudgeIds,
-        };
-
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Theme.of(context).colorScheme.surface,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          builder: (ctx) => JudgeSelectionSheet(
-            allJudges: allJudges,
-            roleFilter: roleFilter,
-            initiallySelectedId: currentId,
-            excludedJudgeIds: excludedIds,
-            onConfirm: onSelected,
-          ),
-        );
-      },
-    );
   }
 
+  /// Pinta el disparador de un rol de juez con su estado de selección.
+  ///
+  /// Recibe el asíncrono de jueces desde build en vez de vigilarlo aquí,
+  /// para que ningún `ref.watch` viva fuera de build.
   Widget _buildJudgeSelector(
     String label,
     JudgeRoleFilter roleFilter,
     String? selectedId,
     ValueChanged<String?> onChanged,
+    AsyncValue<List<UserEntity>> judgesAsync,
   ) {
-    final judgesAsync = ref.watch(eventJudgesProvider);
-
     return judgesAsync.when(
-      loading: () => const SizedBox(
-        height: 48,
-        child: Center(
-          child: CircularProgressIndicator(color: AppColors.fuchsia),
-        ),
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 12),
+        child: AeroSkeleton(height: 48),
       ),
-      error: (_, _) => const Text(
+      error: (_, _) => Text(
         'Error al cargar',
-        style: TextStyle(color: AppColors.destructiveLight),
+        style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
+          color: Theme.of(context).colorScheme.error,
+        ),
       ),
       data: (judges) {
         final selectedJudge = selectedId != null
@@ -319,6 +335,7 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
   }
 
   Widget _buildJudgeChip(String label, VoidCallback onRemove) {
+    // Primitiva legítima: texto blanco sobre degradado de marca fijo.
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
@@ -348,68 +365,53 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
   }
 
   void _showTeamSelector() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => Consumer(
-        builder: (context, ref, child) {
-          final teamsAsync = ref.watch(eventTeamsProvider(null));
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (ctx) => Consumer(
+          builder: (context, ref, child) {
+            final teamsAsync = ref.watch(eventTeamsProvider(null));
 
-          return TeamSelectionSheet(
-            teamsAsync: teamsAsync,
-            initiallySelectedIds: _selectedTeams.map((t) => t.id).toList(),
-            onConfirm: (selectedIds) {
-              setState(() {
-                _selectedTeams.clear();
-                if (teamsAsync is AsyncData) {
-                  _selectedTeams.addAll(
-                    teamsAsync.value!.where(
-                      (team) => selectedIds.contains(team.id),
-                    ),
-                  );
-                }
-              });
-            },
-          );
-        },
+            return TeamSelectionSheet(
+              teamsAsync: teamsAsync,
+              initiallySelectedIds: _selectedTeams.map((t) => t.id).toList(),
+              onConfirm: (selectedIds) {
+                setState(() {
+                  _selectedTeams.clear();
+                  if (teamsAsync is AsyncData) {
+                    _selectedTeams.addAll(
+                      teamsAsync.value!.where(
+                        (team) => selectedIds.contains(team.id),
+                      ),
+                    );
+                  }
+                });
+              },
+            );
+          },
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final formState = ref.watch(eventFormProvider);
     final judgesAsync = ref.watch(eventJudgesProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // ✅ Efecto secundario: feedback post-submit sin rebuilds
-    ref.listen<EventFormState>(eventFormProvider, (
-      previous,
-      next,
-    ) {
+    ref.listen<EventFormState>(eventFormProvider, (previous, next) {
       if (next.errorMessage != null && previous?.errorMessage == null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(next.errorMessage!),
-              backgroundColor: isDark
-                  ? AppColors.destructiveDark
-                  : AppColors.destructiveLight,
-              behavior: SnackBarBehavior.floating,
-              duration: const Duration(seconds: 3),
-              action: SnackBarAction(
-                label: 'Reintentar',
-                textColor: Colors.white,
-                onPressed: _submit,
-              ),
-            ),
-          );
+          if (!mounted) {
+            return;
+          }
+          // Degradación declarada: AeroToast no provee acción, así que el
+          // reintento queda como tocar Crear de nuevo, no como botón del
+          // aviso. Añadir acción a la pieza es crear pieza, fuera de F-AD2.
+          AeroToast.error(context, message: next.errorMessage!);
         });
       }
     });
@@ -426,7 +428,9 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
           const SizedBox(height: 8),
           Text(
             'Complete los datos del evento',
-            style: AppTextStyles.baseTextTheme.bodyMedium,
+            style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 24),
 
@@ -525,7 +529,7 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
               Text(
                 '*',
                 style: AppTextStyles.baseTextTheme.labelLarge?.copyWith(
-                  color: theme.colorScheme.error,
+                  color: scheme.error,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -539,6 +543,7 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
             JudgeRoleFilter.principal,
             _principalJudgeId,
             (id) => setState(() => _principalJudgeId = id),
+            judgesAsync,
           ),
           const SizedBox(height: 12),
           _buildJudgeSelector(
@@ -546,6 +551,7 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
             JudgeRoleFilter.artistry,
             _artistryJudgeId,
             (id) => setState(() => _artistryJudgeId = id),
+            judgesAsync,
           ),
           const SizedBox(height: 12),
           _buildJudgeSelector(
@@ -553,6 +559,7 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
             JudgeRoleFilter.difficulty,
             _difficultyJudgeId,
             (id) => setState(() => _difficultyJudgeId = id),
+            judgesAsync,
           ),
           const SizedBox(height: 12),
           _buildJudgeSelector(
@@ -560,6 +567,7 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
             JudgeRoleFilter.execution,
             _executionJudgeId,
             (id) => setState(() => _executionJudgeId = id),
+            judgesAsync,
           ),
           const SizedBox(height: 24),
 
@@ -571,15 +579,15 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
           ),
           const SizedBox(height: 8),
           judgesAsync.when(
-            loading: () => const SizedBox(
-              height: 40,
-              child: Center(
-                child: CircularProgressIndicator(color: AppColors.fuchsia),
-              ),
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: AeroSkeleton(height: 40),
             ),
-            error: (_, _) => const Text(
+            error: (_, _) => Text(
               'Error al cargar jueces',
-              style: TextStyle(color: AppColors.destructiveLight),
+              style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
+                color: scheme.error,
+              ),
             ),
             data: (judges) => Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -629,7 +637,9 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
                       );
                       return _buildJudgeChip(
                         '${judge.firstName} ${judge.lastName}',
-                        () => setState(() => _additionalJudgeIds.remove(id)),
+                        () => setState(
+                          () => _additionalJudgeIds.remove(id),
+                        ),
                       );
                     }).toList(),
                   ),
@@ -656,11 +666,9 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.fuchsia.withValues(alpha: 0.1),
+                  color: scheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.fuchsia.withValues(alpha: 0.3),
-                  ),
+                  border: Border.all(color: scheme.outlineVariant),
                 ),
                 child: Row(
                   children: [
@@ -676,22 +684,21 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
                           ),
                           Text(
                             team.university,
-                            style: AppTextStyles.baseTextTheme.bodySmall,
+                            style: AppTextStyles.baseTextTheme.bodySmall
+                                ?.copyWith(color: scheme.onSurfaceVariant),
                           ),
                         ],
                       ),
                     ),
-                    IconButton(
+                    AeroButton(
                       icon: const Icon(Icons.close, size: 18),
+                      iconOnly: true,
+                      variant: AeroButtonVariant.ghost,
                       onPressed: () => setState(
-                        () =>
-                            _selectedTeams.removeWhere((t) => t.id == team.id),
+                        () => _selectedTeams.removeWhere(
+                          (t) => t.id == team.id,
+                        ),
                       ),
-                      constraints: const BoxConstraints(
-                        minWidth: 36,
-                        minHeight: 36,
-                      ),
-                      padding: EdgeInsets.zero,
                     ),
                   ],
                 ),
@@ -699,20 +706,6 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
             ),
           ],
           const SizedBox(height: 24),
-
-          if (formState.isLoading) ...[
-            const LinearProgressIndicator(color: AppColors.fuchsia),
-            const SizedBox(height: 12),
-            Center(
-              child: Text(
-                'Procesando...',
-                style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
-                  color: AppColors.fuchsia,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
 
           AeroButton(
             label: formState.isEditing ? 'Actualizar Evento' : 'Crear Evento',

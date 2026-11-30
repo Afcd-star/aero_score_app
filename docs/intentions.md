@@ -3199,3 +3199,44 @@ Validación. Puerta con perímetro en cero, censo impreso en uno, treinta y
 uno y sesenta y tres, pruebas 129 con el booleano en verdadero, y pase
 visual del autor aprobado en claro y oscuro sobre las tres hojas y el
 formulario de equipo.
+
+## F-AD2 formularios de evento y equipo adoptan el catalogo, censo a 45
+
+Que migra. Los dos formularios mas densos del arbol. Nueve familias crudas
+a cero en ambos: Card, ListTile, CircleAvatar, CircularProgressIndicator,
+LinearProgressIndicator, ScaffoldMessenger, ElevatedButton, TextButton e
+IconButton. Adopcion del catalogo: AeroToast en los avisos, AeroSkeleton en
+las cargas de jueces y entrenadores, AeroButton con iconOnly y variante ghost
+en los cierres de chip, y los colores cableados de team_form a roles del
+esquema.
+
+Bug de Riverpod curado, no solo descableado. El formulario de evento usaba
+ref.watch fuera de build en dos metodos, que es un defecto de estado y no un
+olor. Se cura pasando el asincrono de jueces por parametro desde build a
+_buildJudgeSelector y usando ref.read en _showJudgeSelector. La guarda
+estructural corta el archivo por rango de metodo y lee sobre texto unido,
+porque el formateador parte ref y .read en renglones distintos y una lectura
+linea a linea daria falso negativo.
+
+Vehiculo de hoja excluido del censo por regla, no por conveniencia. El
+vehiculo de una hoja no es deuda, lo es su contenido. DraggableScrollableSheet
+nunca conto por esa regla, y showModalBottomSheet se excluye ahora alineando
+el patron con la regla ya implicita. Una hoja abierta por el vehiculo nativo
+que por dentro es AeroSheet no debe contarse como crudo, y una hoja hecha a
+mano sigue cazandose por su Card, ListTile o CircularProgressIndicator
+interno. Salvaguarda medida: cuatro crudos reclasificados, no borrados.
+
+Degradacion declarada. El SnackBar de error post submit llevaba accion
+Reintentar y AeroToast no provee accion, asi que el reintento queda como
+tocar Crear de nuevo. Anadir accion a la pieza es crear pieza, fuera de F-AD2.
+
+Ganancia atribuida. Errores globales de 57 a 52 porque la reescritura limpia
+de los dos formularios se llevo cinco errores heredados de codigo no tocado.
+Informaciones de 517 a 505 por doce documentaciones faltantes que se fueron
+con la reescritura. Los dos formularios quedan en cero errores y cero avisos,
+que es la invariant honesta detras de la caida global.
+
+Validacion. Puerta con guarda estructural de Riverpod en verde, censo impreso
+en uno, veintisiete y cuarenta y cinco, pruebas 129 con booleano verdadero,
+indice coincidente con las tres rutas, y pase visual del autor aprobado en el
+video sobre los dos formularios en claro y oscuro.

@@ -7,16 +7,24 @@ import 'package:flutter_test/flutter_test.dart';
 /// Censo de deuda de descableado y adopción.
 ///
 /// Recorre el árbol con los mismos patrones de la auditoría y afirma que
-/// ninguna familia supera la base medida al cerrar el frente de creación.
-/// Cada frente de adopción actualiza su base al cerrar, de modo que la
-/// deuda solo puede bajar; si alguien la sube, el suite lo caza en verde.
+/// ninguna familia supera la base medida. Cada frente de adopción
+/// actualiza su base al cerrar, de modo que la deuda solo puede bajar; si
+/// alguien la sube, el suite lo caza en verde.
 ///
-/// Base medida: un hex fuera de la paleta, treinta y uno de Material no
-/// primitivo y sesenta y tres crudos de widget, tras el cierre de F-AD1.
+/// Base medida tras cerrar F-AD2: un hex fuera de la paleta, veintisiete
+/// de Material no primitivo y cuarenta y cinco crudos de widget, de los
+/// cuales catorce se borraron de los dos formularios y cuatro se
+/// reclasificaron como vehículo legítimo de hoja.
+///
+/// El vehículo de una hoja no es deuda, lo es su contenido. Por esa regla
+/// `DraggableScrollableSheet` nunca contó y `showModalBottomSheet` se
+/// excluye ahora, alineando el patrón con la regla ya implícita: una hoja
+/// abierta por el vehículo nativo que por dentro es `AeroSheet` no debe
+/// contarse como crudo, y una hoja hecha a mano sigue cazándose por su
+/// `Card`, `ListTile` o `CircularProgressIndicator` interno.
 ///
 /// Las rutas se normalizan a barra normal antes de excluir, porque en
-/// Windows el sistema de archivos devuelve barra invertida y una
-/// exclusión escrita con barra normal no coincide con nada.
+/// Windows el sistema de archivos devuelve barra invertida.
 void main() {
   final archivos = Directory('lib/src')
       .listSync(recursive: true)
@@ -36,7 +44,6 @@ void main() {
   );
   final crudo = RegExp(
     r'(?<![_A-Za-z])Card\s*\(|(?<![_A-Za-z])AlertDialog\s*\(|'
-    r'showModalBottomSheet\s*(<[^>]*>)?\s*\(|'
     r'(?<![_A-Za-z])CircularProgressIndicator\s*\(|'
     r'(?<![_A-Za-z])LinearProgressIndicator\s*\(|ScaffoldMessenger\s*\.|'
     r'(?<![_A-Za-z])PopupMenuButton\s*<|(?<![_A-Za-z])IconButton\s*\(|'
@@ -61,7 +68,7 @@ void main() {
     }
     debugPrint('censo hex=$totalHex material=$totalMat crudo=$totalCrudo');
     expect(totalHex, lessThanOrEqualTo(1));
-    expect(totalMat, lessThanOrEqualTo(31));
-    expect(totalCrudo, lessThanOrEqualTo(63));
+    expect(totalMat, lessThanOrEqualTo(27));
+    expect(totalCrudo, lessThanOrEqualTo(45));
   });
 }

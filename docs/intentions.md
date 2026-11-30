@@ -3078,3 +3078,38 @@ autor hasta terminar la creación de piezas.
 Ganancia medida. Informaciones de 570 a 552, o sea dieciocho diagnósticos
 menos, con errores en 57, avisos en 3 y pruebas en 117 sin cambio, lo que
 prueba que ninguna prueba consumía el archivo.
+
+## G5 conmutador segmentado con variante obligatoria y dos pilotos
+
+Qué nace. AeroSegmentedControl en el catálogo, controlado, con segmentos
+de ancho igual sin desplazamiento, altura de control de cuarenta y ocho,
+borde exterior y divisores entre inactivos. La devolución entrega el
+índice tocado sin alternar a ciegas, y el acceso gana el guard de no
+alternar al tocar la pestaña ya activa.
+
+Variante obligatoria y por qué. El tratamiento neutral solo sirve sobre un
+contenedor de rol alto, porque su activo es la superficie del esquema y
+sobre la tarjeta del acceso se camufla, defecto que el ojo del autor midió
+en pantalla. Un valor por defecto escondería esa precondición, así que la
+variante se exige. Acceso en marca, configuración en neutral.
+
+Texto del activo de marca, con número. Tinta profunda del catálogo sobre
+fucsia da 6.55 y pasa; el blanco da 3.14 y reprueba el umbral de texto
+pequeño. Dos guardas de prueba afirman ambas cosas, así que nadie puede
+volver al blanco sin romper el suite.
+
+Gradiente estudiado y no elegido. El gradiente natural de la casa, fucsia
+a violeta, no admite texto único: la tinta cae a 3.47 en el extremo
+violeta y el blanco a 3.14 en el fucsia. El gradiente fucsia a coral sí
+admite tinta en todo el recorrido, con mínimo 5.34. El autor decidió dejar
+los colores como están.
+
+Correcciones de instrumento. Una puerta imprimía solo el conteo y el
+booleano, así que un bloqueo llegaba sin causa; ahora imprime el nombre y
+el detalle de cada fallo. Y una guarda antigua prohibía la fucsia en
+cualquier segmento, lo que dejó el suite rojo al nacer la variante de
+marca; se sustituyó por las guardas de contraste.
+
+Validación. Errores 57, avisos 3, informaciones 552, perímetro de la pieza
+en cero, pruebas 123 con el booleano en verdadero, y pase visual del autor
+aprobado en claro y oscuro sobre los dos conmutadores.

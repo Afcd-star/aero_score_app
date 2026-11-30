@@ -17,6 +17,8 @@ import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_section_card.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_segmented_control.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -149,7 +151,8 @@ class _AuthViewState extends ConsumerState<AuthView> {
           _errorShown = true;
           AeroToast.success(
             context,
-            message: 'Registro exitoso. Tu cuenta está pendiente '
+            message:
+                'Registro exitoso. Tu cuenta está pendiente '
                 'de aprobación.',
           );
           unawaited(
@@ -157,9 +160,7 @@ class _AuthViewState extends ConsumerState<AuthView> {
               const Duration(seconds: 4),
               () {
                 if (mounted) {
-                  ref
-                      .read(authProvider.notifier)
-                      .clearRegistrationSuccess();
+                  ref.read(authProvider.notifier).clearRegistrationSuccess();
                   _errorShown = false;
                 }
               },
@@ -269,59 +270,16 @@ class _AuthViewState extends ConsumerState<AuthView> {
   }
 
   Widget _buildToggleSwitch(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      height: 44,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Row(
-        children: [
-          _buildTabOption(context, 'Iniciar sesión', true),
-          _buildTabOption(context, 'Registrarse', false),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTabOption(
-    BuildContext context,
-    String label,
-    bool isLoginTab,
-  ) {
-    final scheme = Theme.of(context).colorScheme;
-    final isActive = _isLogin == isLoginTab;
-    final activeShadow = <BoxShadow>[
-      BoxShadow(
-        color: AppColors.fuchsia.withValues(alpha: 0.5),
-        blurRadius: 15,
-      ),
-    ];
-    return Expanded(
-      child: GestureDetector(
-        onTap: _toggleMode,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          margin: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            // Primitiva legítima: la pestaña inactiva no tiene fondo,
-            // deja ver el contenedor del conmutador.
-            color: isActive ? AppColors.fuchsia : Colors.transparent,
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: isActive ? activeShadow : const <BoxShadow>[],
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: AppTextStyles.baseTextTheme.labelLarge?.copyWith(
-                fontSize: 14,
-                color: isActive ? scheme.onPrimary : scheme.onSurface,
-              ),
-            ),
-          ),
-        ),
-      ),
+    return AeroSegmentedControl(
+      options: const ['Iniciar sesión', 'Registrarse'],
+      selectedIndex: _isLogin ? 0 : 1,
+      variant: AeroSegmentedVariant.brand,
+      onChanged: (i) {
+        // Tocar la pestaña ya activa no alterna el modo.
+        if ((i == 0) != _isLogin) {
+          _toggleMode();
+        }
+      },
     );
   }
 
@@ -347,9 +305,7 @@ class _AuthViewState extends ConsumerState<AuthView> {
             obscureText: _obscurePass,
             suffixIcon: IconButton(
               icon: Icon(
-                _obscurePass
-                    ? Icons.visibility_off
-                    : Icons.visibility,
+                _obscurePass ? Icons.visibility_off : Icons.visibility,
               ),
               onPressed: () {
                 setState(
@@ -357,8 +313,7 @@ class _AuthViewState extends ConsumerState<AuthView> {
                 );
               },
             ),
-            validator: (v) =>
-                v?.isEmpty == true ? 'Campo requerido' : null,
+            validator: (v) => v?.isEmpty == true ? 'Campo requerido' : null,
           ),
         ),
         const SizedBox(height: 24),
@@ -366,9 +321,11 @@ class _AuthViewState extends ConsumerState<AuthView> {
           width: double.infinity,
           child: AeroButton(
             label: 'Iniciar sesión',
-            onPressed: isLoading ? null : () => unawaited(
-              _handleSubmit(),
-            ),
+            onPressed: isLoading
+                ? null
+                : () => unawaited(
+                    _handleSubmit(),
+                  ),
             isLoading: isLoading,
           ),
         ),
@@ -385,8 +342,7 @@ class _AuthViewState extends ConsumerState<AuthView> {
           field: AeroInput(
             controller: _fullNameCtrl,
             hintText: 'Escriba su nombre completo',
-            validator: (v) =>
-                v?.isEmpty == true ? 'Campo requerido' : null,
+            validator: (v) => v?.isEmpty == true ? 'Campo requerido' : null,
           ),
         ),
         const SizedBox(height: 16),
@@ -415,8 +371,7 @@ class _AuthViewState extends ConsumerState<AuthView> {
           field: AeroInput(
             controller: _usernameCtrl,
             hintText: 'Inserte su usuario',
-            validator: (v) =>
-                v?.isEmpty == true ? 'Campo requerido' : null,
+            validator: (v) => v?.isEmpty == true ? 'Campo requerido' : null,
           ),
         ),
         const SizedBox(height: 16),
@@ -462,9 +417,11 @@ class _AuthViewState extends ConsumerState<AuthView> {
           width: double.infinity,
           child: AeroButton(
             label: 'Registrarse',
-            onPressed: isLoading ? null : () => unawaited(
-              _handleSubmit(),
-            ),
+            onPressed: isLoading
+                ? null
+                : () => unawaited(
+                    _handleSubmit(),
+                  ),
             isLoading: isLoading,
           ),
         ),

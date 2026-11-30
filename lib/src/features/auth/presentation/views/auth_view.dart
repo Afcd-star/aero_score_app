@@ -6,16 +6,24 @@ import 'package:aero_score_app/src/core/theme/app_dimens.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
 import 'package:aero_score_app/src/core/theme/theme_provider.dart';
 import 'package:aero_score_app/src/features/auth/data/di/auth_providers.dart';
-import 'package:aero_score_app/src/features/auth/presentation/providers/auth_notifier.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_button.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_card.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_form.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_input.dart';
+import 'package:aero_score_app/src/features/auth/presentation/providers/'
+    'auth_notifier.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_button.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_form.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_input.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_section_card.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Fondo de marca del acceso, oscuro en ambos modos por decision de identidad.
+/// Fondo de marca del acceso, oscuro en ambos modos por decision de
+/// identidad.
 const String _kLoginBackgroundAsset = 'assets/images/login_glow.png';
 
 /// Vista de autenticación para iniciar sesión o registrarse.
@@ -60,16 +68,7 @@ class _AuthViewState extends ConsumerState<AuthView> {
       return;
     }
     _errorShown = true;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Theme.of(context).colorScheme.error,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-      ),
-    );
+    AeroToast.error(context, message: message);
     unawaited(
       Future.delayed(const Duration(seconds: 4), () {
         if (mounted) {
@@ -140,8 +139,6 @@ class _AuthViewState extends ConsumerState<AuthView> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     ref.listen<AuthState>(
       authProvider,
       (previous, next) {
@@ -150,38 +147,19 @@ class _AuthViewState extends ConsumerState<AuthView> {
             return;
           }
           _errorShown = true;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: const Row(
-                children: [
-                  Icon(
-                    Icons.check_circle,
-                    color: Colors.white,
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Registro exitoso. Tu cuenta '
-                      'está pendiente de aprobación.',
-                    ),
-                  ),
-                ],
-              ),
-              backgroundColor: isDark
-                  ? AppColors.successDark
-                  : AppColors.successLight,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
+          AeroToast.success(
+            context,
+            message: 'Registro exitoso. Tu cuenta está pendiente '
+                'de aprobación.',
           );
           unawaited(
             Future.delayed(
               const Duration(seconds: 4),
               () {
                 if (mounted) {
-                  ref.read(authProvider.notifier).clearRegistrationSuccess();
+                  ref
+                      .read(authProvider.notifier)
+                      .clearRegistrationSuccess();
                   _errorShown = false;
                 }
               },
@@ -208,6 +186,9 @@ class _AuthViewState extends ConsumerState<AuthView> {
           ),
         ),
         child: Scaffold(
+          // Primitiva legítima: el fondo de marca es una imagen a
+          // sangre, no una superficie del esquema, así que el
+          // andamiaje es transparente.
           backgroundColor: Colors.transparent,
           body: Stack(
             children: [
@@ -222,10 +203,7 @@ class _AuthViewState extends ConsumerState<AuthView> {
                       children: [
                         _buildLogo(),
                         const SizedBox(height: 32),
-                        _buildAuthCard(
-                          isLoading,
-                          isDark,
-                        ),
+                        _buildAuthCard(isLoading),
                       ],
                     ),
                   ),
@@ -270,15 +248,15 @@ class _AuthViewState extends ConsumerState<AuthView> {
     );
   }
 
-  Widget _buildAuthCard(bool isLoading, bool isDark) {
-    return AeroCard(
+  Widget _buildAuthCard(bool isLoading) {
+    return AeroSectionCard(
       padding: const EdgeInsets.all(24),
       child: AeroForm(
         formKey: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _buildToggleSwitch(isDark),
+            _buildToggleSwitch(context),
             const SizedBox(height: 24),
             if (_isLogin)
               _buildLoginForm(isLoading)
@@ -290,35 +268,29 @@ class _AuthViewState extends ConsumerState<AuthView> {
     );
   }
 
-  Widget _buildToggleSwitch(bool isDark) {
+  Widget _buildToggleSwitch(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       height: 44,
       decoration: BoxDecoration(
-        color: isDark ? AppColors.mutedDark : AppColors.mutedLight,
+        color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         children: [
-          _buildTabOption(
-            'Iniciar sesión',
-            true,
-            isDark,
-          ),
-          _buildTabOption(
-            'Registrarse',
-            false,
-            isDark,
-          ),
+          _buildTabOption(context, 'Iniciar sesión', true),
+          _buildTabOption(context, 'Registrarse', false),
         ],
       ),
     );
   }
 
   Widget _buildTabOption(
+    BuildContext context,
     String label,
     bool isLoginTab,
-    bool isDark,
   ) {
+    final scheme = Theme.of(context).colorScheme;
     final isActive = _isLogin == isLoginTab;
     final activeShadow = <BoxShadow>[
       BoxShadow(
@@ -333,6 +305,8 @@ class _AuthViewState extends ConsumerState<AuthView> {
           duration: const Duration(milliseconds: 300),
           margin: const EdgeInsets.all(4),
           decoration: BoxDecoration(
+            // Primitiva legítima: la pestaña inactiva no tiene fondo,
+            // deja ver el contenedor del conmutador.
             color: isActive ? AppColors.fuchsia : Colors.transparent,
             borderRadius: BorderRadius.circular(999),
             boxShadow: isActive ? activeShadow : const <BoxShadow>[],
@@ -342,11 +316,7 @@ class _AuthViewState extends ConsumerState<AuthView> {
               label,
               style: AppTextStyles.baseTextTheme.labelLarge?.copyWith(
                 fontSize: 14,
-                color: isActive
-                    ? Colors.white
-                    : (isDark
-                          ? AppColors.mutedForegroundDark
-                          : AppColors.foregroundLight),
+                color: isActive ? scheme.onPrimary : scheme.onSurface,
               ),
             ),
           ),
@@ -377,7 +347,9 @@ class _AuthViewState extends ConsumerState<AuthView> {
             obscureText: _obscurePass,
             suffixIcon: IconButton(
               icon: Icon(
-                _obscurePass ? Icons.visibility_off : Icons.visibility,
+                _obscurePass
+                    ? Icons.visibility_off
+                    : Icons.visibility,
               ),
               onPressed: () {
                 setState(
@@ -385,7 +357,8 @@ class _AuthViewState extends ConsumerState<AuthView> {
                 );
               },
             ),
-            validator: (v) => v?.isEmpty == true ? 'Campo requerido' : null,
+            validator: (v) =>
+                v?.isEmpty == true ? 'Campo requerido' : null,
           ),
         ),
         const SizedBox(height: 24),
@@ -393,7 +366,9 @@ class _AuthViewState extends ConsumerState<AuthView> {
           width: double.infinity,
           child: AeroButton(
             label: 'Iniciar sesión',
-            onPressed: isLoading ? null : () => unawaited(_handleSubmit()),
+            onPressed: isLoading ? null : () => unawaited(
+              _handleSubmit(),
+            ),
             isLoading: isLoading,
           ),
         ),
@@ -410,7 +385,8 @@ class _AuthViewState extends ConsumerState<AuthView> {
           field: AeroInput(
             controller: _fullNameCtrl,
             hintText: 'Escriba su nombre completo',
-            validator: (v) => v?.isEmpty == true ? 'Campo requerido' : null,
+            validator: (v) =>
+                v?.isEmpty == true ? 'Campo requerido' : null,
           ),
         ),
         const SizedBox(height: 16),
@@ -439,7 +415,8 @@ class _AuthViewState extends ConsumerState<AuthView> {
           field: AeroInput(
             controller: _usernameCtrl,
             hintText: 'Inserte su usuario',
-            validator: (v) => v?.isEmpty == true ? 'Campo requerido' : null,
+            validator: (v) =>
+                v?.isEmpty == true ? 'Campo requerido' : null,
           ),
         ),
         const SizedBox(height: 16),
@@ -474,8 +451,7 @@ class _AuthViewState extends ConsumerState<AuthView> {
                 return 'Campo requerido';
               }
               if (v != _passwordCtrl.text) {
-                return 'Las contraseñas '
-                    'no coinciden';
+                return 'Las contraseñas no coinciden';
               }
               return null;
             },
@@ -486,7 +462,9 @@ class _AuthViewState extends ConsumerState<AuthView> {
           width: double.infinity,
           child: AeroButton(
             label: 'Registrarse',
-            onPressed: isLoading ? null : () => unawaited(_handleSubmit()),
+            onPressed: isLoading ? null : () => unawaited(
+              _handleSubmit(),
+            ),
             isLoading: isLoading,
           ),
         ),
@@ -495,8 +473,7 @@ class _AuthViewState extends ConsumerState<AuthView> {
   }
 }
 
-/// Selector compacto de modo de tema para la
-/// esquina superior derecha.
+/// Selector compacto de modo de tema para la esquina superior derecha.
 class _ThemeModeSelector extends ConsumerWidget {
   const _ThemeModeSelector();
 
@@ -560,11 +537,9 @@ class _ThemeModeSelector extends ConsumerWidget {
           vertical: 6,
         ),
         decoration: BoxDecoration(
-          color: isDark
-              ? scheme.surfaceContainerHighest.withValues(alpha: 0.85)
-              : Colors.white.withValues(
-                  alpha: 0.9,
-                ),
+          color: scheme.surfaceContainerHighest.withValues(
+            alpha: isDark ? 0.85 : 0.9,
+          ),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: scheme.outlineVariant.withValues(alpha: 0.4),

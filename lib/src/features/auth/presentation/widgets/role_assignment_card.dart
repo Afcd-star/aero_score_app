@@ -12,6 +12,8 @@ import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_avatar.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_badge.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_button.dart';
 import 'package:flutter/material.dart';
 
@@ -59,7 +61,7 @@ class RoleAssignmentCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
+        color: scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: scheme.outlineVariant),
       ),
@@ -159,12 +161,10 @@ class RoleAssignmentCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Text(
-                      _statusLabel,
-                      style: text.labelSmall?.copyWith(
-                        color: _statusColor(scheme),
-                        fontWeight: FontWeight.w600,
-                      ),
+                    AeroBadge(
+                      label: _statusLabel,
+                      variant: _statusVariant,
+                      size: BadgeSize.small,
                     ),
                   ],
                 ),
@@ -228,17 +228,17 @@ class RoleAssignmentCard extends StatelessWidget {
     return 'Estado no reconocido';
   }
 
-  Color _statusColor(ColorScheme scheme) {
+  BadgeVariant get _statusVariant {
     if (user.isApproved) {
-      return scheme.primary;
+      return BadgeVariant.success;
     }
     if (user.isPending) {
-      return scheme.tertiary;
+      return BadgeVariant.warning;
     }
     if (user.isInactive) {
-      return scheme.outline;
+      return BadgeVariant.secondary;
     }
-    return scheme.error;
+    return BadgeVariant.destructive;
   }
 
   ({String label, String target, bool destructive})? get _primaryAction {

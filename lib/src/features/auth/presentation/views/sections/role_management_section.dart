@@ -17,10 +17,13 @@ import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_empty_state.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_filter_bar.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_input.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_section_card.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_skeleton.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -111,16 +114,6 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
               options: _roleValues.map((r) => r?.label ?? 'Todos').toList(),
               selectedIndex: _roleIndex(state.roleFilter),
               onChanged: (i) => notifier.updateRoleFilter(_roleValues[i]),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: AeroButton(
-                label: 'Refrescar listado',
-                icon: const Icon(Icons.refresh, size: 18),
-                variant: AeroButtonVariant.outline,
-                onPressed: () => unawaited(notifier.loadUsers()),
-              ),
             ),
             const SizedBox(height: 20),
             if (pendingView) ...[
@@ -258,46 +251,24 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
             ],
           ),
         ),
+        AeroButton(
+          icon: const Icon(Icons.refresh, size: 20),
+          iconOnly: true,
+          size: AeroButtonSize.sm,
+          variant: AeroButtonVariant.outline,
+          onPressed: () => unawaited(
+            ref.read(roleManagementProvider.notifier).loadUsers(),
+          ),
+        ),
       ],
     );
   }
 
   Widget _buildSearchBar() {
-    final scheme = Theme.of(context).colorScheme;
-
-    return TextField(
+    return AeroInput(
       controller: _searchCtrl,
-      style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
-        color: scheme.onSurface,
-      ),
-      decoration: InputDecoration(
-        hintText: 'Buscar por nombre, email o usuario...',
-        hintStyle: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
-          color: scheme.onSurfaceVariant,
-        ),
-        prefixIcon: Icon(Icons.search, color: scheme.onSurfaceVariant),
-        filled: true,
-        fillColor: scheme.surfaceContainerHighest,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(
-            color: AppColors.fuchsia,
-            width: 2,
-          ),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
-      ),
+      hintText: 'Buscar por nombre, email o usuario...',
+      prefixIcon: const Icon(Icons.search),
     );
   }
 
@@ -399,7 +370,6 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
     String verb,
   ) async {
     final destructive = target == 'Inactive';
-    final verb = destructive ? 'Rechazar' : 'Aprobar';
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AeroAlertDialog(
@@ -432,21 +402,18 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
     if (confirmed != true || !context.mounted) {
       return;
     }
-    final messenger = ScaffoldMessenger.of(context);
     final outcome = await notifier.updateUsersStatus(
       targets,
       target,
     );
-    messenger
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            '${outcome.updated} actualizada(s), ${outcome.failed} '
-            'fallida(s), ${outcome.skipped} omitida(s).',
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    if (!context.mounted) {
+      return;
+    }
+    AeroToast.info(
+      context,
+      message:
+          '${outcome.updated} actualizada(s), ${outcome.failed} '
+          'fallida(s), ${outcome.skipped} omitida(s).',
+    );
   }
 }

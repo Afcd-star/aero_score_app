@@ -25,8 +25,11 @@ import 'package:aero_score_app/src/features/events/presentation/views/'
     'events_section.dart';
 import 'package:aero_score_app/src/features/teams/presentation/views/'
     'teams_section.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_avatar.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_background.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -60,8 +63,7 @@ class AdminDashboardView extends ConsumerStatefulWidget {
   const AdminDashboardView({super.key});
 
   @override
-  ConsumerState<AdminDashboardView> createState() =>
-      _AdminDashboardViewState();
+  ConsumerState<AdminDashboardView> createState() => _AdminDashboardViewState();
 }
 
 class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
@@ -134,10 +136,8 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
   Widget _buildHeader() {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [AppColors.fuchsia, AppColors.glowViolet],
-        ),
+      decoration: BoxDecoration(
+        gradient: AppColors.getGlowGradient(),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -194,16 +194,15 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
   }
 
   Widget _buildBottomNavigation(AdminSection activeSection) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(
-          top: BorderSide(color: Color(0xFFEEEEEE)),
-        ),
+        color: scheme.surface,
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: scheme.shadow.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),
@@ -225,8 +224,8 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
     required AdminSection section,
     required bool isActive,
   }) {
-    final color =
-        isActive ? AppColors.fuchsia : Colors.grey.shade600;
+    final scheme = Theme.of(context).colorScheme;
+    final color = isActive ? AppColors.fuchsia : scheme.onSurfaceVariant;
     return GestureDetector(
       onTap: () => _navigateTo(section),
       child: Column(
@@ -247,18 +246,21 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
   }
 
   Widget _buildSideMenu(UserEntity? user, AdminSection activeSection) {
+    final scheme = Theme.of(context).colorScheme;
     return Stack(
       children: [
         GestureDetector(
           onTap: () => setState(() => _showMenu = false),
-          child: Container(color: Colors.black.withValues(alpha: 0.5)),
+          child: Container(
+            color: scheme.scrim.withValues(alpha: 0.5),
+          ),
         ),
         Positioned(
           left: 0,
           top: 0,
           bottom: 0,
           child: Material(
-            color: Colors.white,
+            color: scheme.surface,
             borderRadius: const BorderRadius.horizontal(
               right: Radius.circular(20),
             ),
@@ -271,31 +273,12 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
                     padding: const EdgeInsets.all(20),
                     child: Row(
                       children: [
-                        // Monograma de la aplicacion, no avatar de usuario.
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.fuchsia,
-                                AppColors.coral,
-                              ],
-                            ),
-                            borderRadius: BorderRadius.all(
-                              Radius.circular(24),
-                            ),
-                          ),
-                          child: const Center(
-                            child: Text(
-                              'AS',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                            ),
-                          ),
+                        // Monograma de la aplicacion sobre la pieza de
+                        // avatar, con dos letras y radio de veinticuatro.
+                        AeroAvatar(
+                          fallbackText: user!.fullName,
+                          radius: 25,
+                          maxInitials: 2,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -303,20 +286,21 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                user?.fullName ?? 'Usuario',
+                                user.fullName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.black,
-                                ),
+                                style: AppTextStyles.baseTextTheme.titleSmall
+                                    ?.copyWith(
+                                      color: scheme.onSurface,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                               ),
-                              const Text(
-                                'Administrador',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey,
-                                ),
+                              Text(
+                                user.role.label,
+                                style: AppTextStyles.baseTextTheme.bodySmall
+                                    ?.copyWith(
+                                      color: scheme.onSurfaceVariant,
+                                    ),
                               ),
                             ],
                           ),
@@ -324,7 +308,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
                       ],
                     ),
                   ),
-                  const Divider(height: 1),
+                  Divider(height: 1, color: scheme.outlineVariant),
                   Expanded(
                     child: ListView(
                       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -336,17 +320,17 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
                       }).toList(),
                     ),
                   ),
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(
-                      Icons.logout,
-                      color: Colors.redAccent,
+                  Divider(height: 1, color: scheme.outlineVariant),
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: AeroButton(
+                      label: 'Cerrar sesión',
+                      icon: const Icon(Icons.logout, size: 18),
+                      variant: AeroButtonVariant.destructive,
+                      size: AeroButtonSize.sm,
+                      fullWidth: true,
+                      onPressed: () => unawaited(_signOut()),
                     ),
-                    title: const Text(
-                      'Cerrar sesión',
-                      style: TextStyle(color: Colors.redAccent),
-                    ),
-                    onTap: () => unawaited(_signOut()),
                   ),
                 ],
               ),
@@ -361,17 +345,14 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
     required AdminSection section,
     required bool isActive,
   }) {
+    final scheme = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: () => _navigateTo(section, closeMenu: true),
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          gradient: isActive
-              ? const LinearGradient(
-                  colors: [AppColors.fuchsia, AppColors.glowViolet],
-                )
-              : null,
+          gradient: isActive ? AppColors.getGlowGradient() : null,
           borderRadius: BorderRadius.circular(8),
           color: isActive ? null : Colors.transparent,
         ),
@@ -379,15 +360,17 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
           children: [
             Icon(
               section.iconOutlined,
+              // Primitiva legitima sobre degradado cuando esta activo;
+              // el acento por seccion es identidad de la funcionalidad.
               color: isActive ? Colors.white : section.accentColor,
               size: 20,
             ),
             const SizedBox(width: 12),
             Text(
               section.label,
-              style: TextStyle(
+              style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
-                color: isActive ? Colors.white : Colors.grey.shade700,
+                color: isActive ? Colors.white : scheme.onSurface,
               ),
             ),
           ],

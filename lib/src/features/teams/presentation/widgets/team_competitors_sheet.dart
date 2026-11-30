@@ -1,19 +1,35 @@
 // lib/src/features/teams/presentation/widgets/team_competitors_sheet.dart
-import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
-import 'package:aero_score_app/src/features/competitors/presentation/providers/competitor_selector_provider.dart';
-import 'package:aero_score_app/src/features/teams/domain/entities/team_entity.dart';
-import 'package:aero_score_app/src/shared/'
-    'presentation/widgets/aero/aero_sheet.dart';
+import 'package:aero_score_app/src/features/competitors/presentation/providers/'
+    'competitor_selector_provider.dart';
+import 'package:aero_score_app/src/features/teams/domain/entities/'
+    'team_entity.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_avatar.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_button.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_empty_state.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_sheet.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Hoja modal que muestra el roster de competidores de un equipo.
 ///
-/// Lee el roster desde el proveedor de selección de competidores y
-/// filtra por los identificadores del equipo recibido. Su contenido
-/// visual usa widgets crudos de Material, deuda de catálogo registrada
-/// para el frente de shared.
+/// Lee el roster desde el proveedor de selección de competidores y filtra
+/// por los identificadores del equipo recibido. Superficie de
+/// visualización, no de selección, pero comparte el tratamiento de las
+/// cuatro hojas de selección: `AeroSheet` con encabezado de degradado de
+/// la casa y altura de 0.95, `AeroSkeleton` durante la carga,
+/// `AeroEmptyState` en vacío y error con acción de reintentar, y
+/// `AeroAvatar` de dos iniciales en cada tesela.
+///
+/// El color de error ya no se cablea con la paleta sino con el esquema a
+/// través de la pieza, coherente con las hojas de selección, que tampoco
+/// pintan rojo de marca en sus estados vacíos.
 class TeamCompetitorsSheet extends ConsumerWidget {
   /// Crea la hoja para el equipo indicado.
   const TeamCompetitorsSheet({
@@ -26,7 +42,6 @@ class TeamCompetitorsSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
     final competitorsAsync = ref.watch(competitorSelectionProvider);
     final competitorIds = team.competitorIds;
 
@@ -34,45 +49,29 @@ class TeamCompetitorsSheet extends ConsumerWidget {
       title: 'Competidores del Equipo',
       subtitle: team.name,
       headerGradient: true,
-      maxHeight: MediaQuery.of(context).size.height * 0.8,
+      maxHeight: MediaQuery.of(context).size.height * 0.95,
       onClose: () => Navigator.pop(context),
       child: competitorsAsync.when(
-        loading: () => const Center(
+        loading: () => const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              CircularProgressIndicator(),
-              SizedBox(height: 16),
-              Text('Cargando competidores...'),
+              AeroSkeleton(height: 72),
+              SizedBox(height: 8),
+              AeroSkeleton(height: 72),
+              SizedBox(height: 8),
+              AeroSkeleton(height: 72),
             ],
           ),
         ),
-        error: (err, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.error_outline,
-                  size: 48,
-                  color: AppColors.destructiveLight,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Error al cargar',
-                  style: AppTextStyles.baseTextTheme.titleMedium?.copyWith(
-                    color: AppColors.destructiveLight,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  err.toString(),
-                  style: AppTextStyles.baseTextTheme.bodySmall,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
+        error: (err, _) => AeroEmptyState(
+          icon: Icons.error_outline,
+          title: 'Error al cargar',
+          message: err.toString(),
+          action: AeroButton(
+            label: 'Reintentar',
+            onPressed: () => ref.invalidate(competitorSelectionProvider),
+            variant: AeroButtonVariant.outline,
           ),
         ),
         data: (allCompetitors) {
@@ -81,19 +80,10 @@ class TeamCompetitorsSheet extends ConsumerWidget {
               .toList();
 
           if (teamCompetitors.isEmpty) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.people_outline,
-                    size: 64,
-                    color: Colors.grey,
-                  ),
-                  SizedBox(height: 16),
-                  Text('Este equipo no tiene competidores'),
-                ],
-              ),
+            return const AeroEmptyState(
+              icon: Icons.people_outline,
+              title: 'Este equipo no tiene competidores',
+              message: 'Agrega competidores al equipo primero',
             );
           }
 
@@ -101,10 +91,8 @@ class TeamCompetitorsSheet extends ConsumerWidget {
             padding: const EdgeInsets.all(20),
             itemCount: teamCompetitors.length,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final competitor = teamCompetitors[index];
-              return _buildCompetitorTile(competitor, scheme);
-            },
+            itemBuilder: (context, index) =>
+                _buildCompetitorTile(teamCompetitors[index], context),
           );
         },
       ),
@@ -113,8 +101,9 @@ class TeamCompetitorsSheet extends ConsumerWidget {
 
   Widget _buildCompetitorTile(
     CompetitorSelectionInfo competitor,
-    ColorScheme scheme,
+    BuildContext context,
   ) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -124,23 +113,11 @@ class TeamCompetitorsSheet extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              gradient: AppColors.getGlowGradient(),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Center(
-              child: Text(
-                competitor.initials.isNotEmpty ? competitor.initials : '?',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
-            ),
+          AeroAvatar(
+            fallbackText: competitor.initials.isNotEmpty
+                ? competitor.initials
+                : '?',
+            radius: 24,
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -151,6 +128,7 @@ class TeamCompetitorsSheet extends ConsumerWidget {
                   competitor.fullName,
                   style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
+                    color: scheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),

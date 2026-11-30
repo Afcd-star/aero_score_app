@@ -3284,3 +3284,43 @@ en cero en las ocho familias crudas, el renombrado propagado en cero y uno,
 hojas y consumidor sin errores ni avisos, censo en uno, veintisiete y cuarenta
 exactos, pruebas 129 con booleano verdadero, y pase visual del autor aprobado
 sobre las cuatro hojas en claro y oscuro.
+
+## F-AD1c el roster de competidores del equipo adopta el catalogo, censo a 39
+
+Naturaleza. Superficie de visualizacion, no de seleccion. Comparte el
+tratamiento de las cuatro hojas de seleccion porque el autor unifico su
+cabecera en el gesto previo, pero su cuerpo era deuda y aqui se cura.
+
+Que se hace. El autor dejo el raiz intacto con headerGradient y 0.95. Yo
+migro el cuerpo: la carga pasa de un indicador crudo a tres teselas de
+AeroSkeleton, el vacio y el error pasan a AeroEmptyState con accion de
+reintentar por ref.invalidate, y la tesela de competidor pasa de un
+Container con avatar a mano y degradado cableado a AeroAvatar de dos
+iniciales sobre contenedor alto con borde de esquema. Los colores del
+texto pasan a roles del esquema.
+
+Deudas invisibles para el censo, curadas por consistencia y no por numero.
+El instrumento solo castiga white70 y no white, y no castiga los degradados
+de AppColors, asi que el avatar a mano con getGlowGradient y Colors.white y
+el error cableado con AppColors.destructiveLight no movian el censo. Se
+extirpan por la misma razon que existe el catalogo, matar la segunda fuente
+de verdad del color, y el import de app_colors desaparece porque ya no se
+cablea ningun color de la paleta.
+
+Degradacion declarada. El error del roster pinta con el esquema a traves de
+la pieza y no con rojo de marca, coherente con las cuatro hojas de
+seleccion, que tampoco pintan rojo de marca en sus estados vacios.
+
+Docstring corregido. El archivo prometia deuda de catalogo que ya no tenia
+porque el raiz era AeroSheet. Se reescribe para que la documentacion
+coincida con el codigo.
+
+Base del censo. Baja de 40 a 39 crudos y de 27 a 26 de Material, por el
+indicador de carga y el gris del vacio que si contaba el instrumento.
+
+Validacion. Raiz con gradiente y 0.95 en uno y uno, crudo contado en cero,
+material contado en cero, las tres deudas invisibles en cero, adopcion con
+tres esqueletos, dos vacios, un avatar y un boton, perimetro en cero, censo
+en uno, veintiseis y treinta y nueve, pruebas 129 con booleano verdadero,
+indice con dos rutas y cero extras, y pase visual del autor aprobado sobre
+el roster en claro y oscuro.

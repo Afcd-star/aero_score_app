@@ -11,9 +11,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// actualiza su base al cerrar, de modo que la deuda solo puede bajar; si
 /// alguien la sube, el suite lo caza en verde.
 ///
-/// Base medida tras cerrar F-AD1b: un hex fuera de la paleta, veintisiete
-/// de Material no primitivo y cuarenta crudos de widget, de los cuales
-/// cinco se borraron con el selector de entrenador migrado a AeroSheet.
+/// Base medida tras cerrar F-AD1c: un hex fuera de la paleta, veintiséis
+/// de Material no primitivo y treinta y nueve crudos de widget. El
+/// indicador de carga crudo y el gris del vacío se fueron con la
+/// migración del roster a AeroSkeleton y AeroEmptyState. La tesela de
+/// avatar a mano con degradado y blanco, y el error cableado con la
+/// paleta, se curaron por consistencia de catálogo sin mover el censo,
+/// porque el instrumento no castiga white ni los degradados de AppColors.
 ///
 /// El vehículo de una hoja no es deuda, lo es su contenido. Por esa regla
 /// `DraggableScrollableSheet` nunca contó y `showModalBottomSheet` se
@@ -67,7 +71,7 @@ void main() {
     }
     debugPrint('censo hex=$totalHex material=$totalMat crudo=$totalCrudo');
     expect(totalHex, lessThanOrEqualTo(1));
-    expect(totalMat, lessThanOrEqualTo(27));
-    expect(totalCrudo, lessThanOrEqualTo(40));
+    expect(totalMat, lessThanOrEqualTo(26));
+    expect(totalCrudo, lessThanOrEqualTo(39));
   });
 }

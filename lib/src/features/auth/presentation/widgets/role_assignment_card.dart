@@ -7,6 +7,8 @@ import 'package:aero_score_app/src/features/auth/domain/entities/'
     'user_entity.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/'
     'user_role.dart';
+import 'package:aero_score_app/src/features/auth/presentation/widgets/'
+    'role_badge.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_alert_dialog.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
@@ -54,7 +56,6 @@ class RoleAssignmentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final roleColor = ThemeHelper.getRoleColor(currentRole, context);
     final primary = _primaryAction;
     final secondary = _secondaryAction;
 
@@ -113,26 +114,7 @@ class RoleAssignmentCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: roleColor.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: roleColor.withValues(alpha: 0.3),
-                        ),
-                      ),
-                      child: Text(
-                        currentRole.label,
-                        style: text.labelSmall?.copyWith(
-                          color: roleColor,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+                    RoleBadge(role: currentRole),
                   ],
                 ),
               ),

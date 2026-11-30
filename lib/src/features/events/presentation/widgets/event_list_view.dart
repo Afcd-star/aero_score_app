@@ -1,6 +1,4 @@
 // lib/src/features/events/presentation/widgets/event_list_view.dart
-import 'dart:async';
-
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
 import 'package:aero_score_app/src/features/events/domain/entities/'
@@ -17,6 +15,8 @@ import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_card.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_collapsible.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_date_range_field.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_empty_state.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
@@ -49,7 +49,6 @@ const List<String> _dateLabels = <String>[
   'Hoy',
   'Esta semana',
   'Este mes',
-  'Personalizado',
 ];
 
 /// Lectura del estado de expansión del filtro de fecha.
@@ -204,19 +203,23 @@ class EventListView extends ConsumerWidget {
           AeroFilterBar(
             options: _dateLabels,
             selectedIndex: _dateIndex(filter.dateRange),
-            onChanged: (i) => _onDateOption(context, ref, i),
+            onChanged: (i) => _onDateOption(ref, i),
           ),
-          if (filter.dateRange != null) ...[
-            const SizedBox(height: 8),
-            _buildSelectedRange(context, filter.dateRange!),
-          ],
+          const SizedBox(height: 8),
+          AeroDateRangeField(
+            value: _customRange(filter.dateRange),
+            firstDate: DateTime(2024),
+            lastDate: DateTime(2030),
+            onChanged: (range) =>
+                ref.read(eventFilterProvider.notifier).updateDateRange(range),
+          ),
         ],
       ),
     );
   }
 
-  /// Índice del rango activo. Cero es el estado sin filtro, alcanzable
-  /// tocando la primera ficha, y cuatro es un rango fuera de preajustes.
+  /// Índice del preajuste activo. Cero es sin filtro y menos uno es un
+  /// rango fuera de preajuste, que resume el campo de rango.
   int _dateIndex(DateTimeRange? range) {
     if (range == null) {
       return 0;
@@ -230,13 +233,21 @@ class EventListView extends ConsumerWidget {
     if (_sameRange(range, _getMonthRange())) {
       return 3;
     }
-    return 4;
+    return -1;
+  }
+
+  /// Rango elegido que no coincide con ningún preajuste, o nulo.
+  DateTimeRange? _customRange(DateTimeRange? range) {
+    if (range == null || _dateIndex(range) >= 0) {
+      return null;
+    }
+    return range;
   }
 
   bool _sameRange(DateTimeRange a, DateTimeRange b) =>
       a.start == b.start && a.end == b.end;
 
-  void _onDateOption(BuildContext context, WidgetRef ref, int index) {
+  void _onDateOption(WidgetRef ref, int index) {
     final notifier = ref.read(eventFilterProvider.notifier);
     switch (index) {
       case 0:
@@ -247,53 +258,6 @@ class EventListView extends ConsumerWidget {
         notifier.updateDateRange(_getWeekRange());
       case 3:
         notifier.updateDateRange(_getMonthRange());
-      case 4:
-        unawaited(_showCustomRangePicker(context, ref));
-    }
-  }
-
-  Widget _buildSelectedRange(BuildContext context, DateTimeRange range) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.fuchsia.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.date_range, size: 14, color: AppColors.fuchsia),
-          const SizedBox(width: 4),
-          Text(
-            '${_formatDate(range.start)} a ${_formatDate(range.end)}',
-            style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
-              color: AppColors.fuchsia,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Abre el selector de rango y guarda la elección.
-  ///
-  /// Deuda declarada: el selector de rango es pieza de Material sin
-  /// equivalente en el catálogo.
-  Future<void> _showCustomRangePicker(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
-    final filter = ref.read(eventFilterProvider);
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2024),
-      lastDate: DateTime(2030),
-      initialDateRange: filter.dateRange,
-      locale: const Locale('es', 'ES'),
-    );
-    if (picked != null) {
-      ref.read(eventFilterProvider.notifier).updateDateRange(picked);
-      ref.read(_isDateFilterExpandedStateProvider.notifier).expand();
     }
   }
 
@@ -322,9 +286,6 @@ class EventListView extends ConsumerWidget {
     final end = DateTime(now.year, now.month + 1, 0, 23, 59, 59);
     return DateTimeRange(start: start, end: end);
   }
-
-  String _formatDate(DateTime date) =>
-      DateFormat('d MMM', 'es_ES').format(date);
 
   Widget _buildSkeleton() {
     return Column(

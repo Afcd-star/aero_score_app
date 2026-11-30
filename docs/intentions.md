@@ -3034,3 +3034,27 @@ Validación. Errores 57, avisos 3, informaciones 570, perímetro de las
 piezas en cero diagnósticos de cualquier severidad, formulario con cinco
 errores heredados y cero avisos, pruebas 114 y pase visual del autor
 aprobado.
+
+## G4 campo de rango como pieza y el filtro de eventos sin superficies duplicadas
+
+Qué nace. AeroDateRangeField en el catálogo, disparador y resumen a la
+vez, con presentación de día y mes abreviado en español y valor de rango
+completo con horas, que es lo que el consumidor compara y almacena. Tres
+pruebas que declaran la localidad que la pieza usa, aplicando al revés la
+lección de la prueba ciega de G3.
+
+Qué se retira del piloto. La ficha Personalizado de la barra, el
+contenedor de resumen del rango, el método del selector y el formateo
+suelto, porque el campo asume disparador y resumen y mantener las dos
+superficies era duplicar un mismo dato. La barra queda con cuatro
+preajustes y el campo debajo, siempre visible.
+
+Representación honesta del rango fuera de preajuste. Cuando el rango
+elegido no coincide con ningún preajuste, la barra no marca ninguna ficha,
+con índice menos uno, y el campo lo resume. Antes ese estado se
+representaba con una ficha Personalizado que no era un preajuste.
+
+Validación. Errores 57, avisos 3, informaciones 570, perímetro de la pieza
+en cero diagnósticos, lista sin errores ni avisos, los cinco nombres
+retirados en cero incluido el import asíncrono, pruebas 117 y pase visual
+del autor aprobado en claro y oscuro.

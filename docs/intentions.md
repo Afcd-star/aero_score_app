@@ -3141,3 +3141,30 @@ y cajón lateral con un solo consumidor conocido y sin grafo de patrones.
 Validación. Errores 57, avisos 3, informaciones 552, perímetro de las
 piezas en cero, pruebas 128 con el booleano en verdadero, y pase visual del
 autor aprobado sobre usuarios y competidores en claro y oscuro.
+
+## Censo de deuda como guarda general del descableado y la adopción
+
+Qué nace. Una prueba de censo que recorre todo el árbol con los mismos
+patrones de la auditoría y afirma que ninguna familia de deuda supera la
+base medida al cerrar el frente de creación: un hex fuera de la paleta,
+treinta y uno de Material no primitivo y setenta y cinco crudos de widget.
+Cada frente de adopción actualiza su base al cerrar, de modo que la deuda
+solo puede bajar; si alguien la sube, el suite lo caza en verde.
+
+Exclusiones por naturaleza, no por conveniencia. La paleta queda fuera del
+conteo de hex porque es la casa de los hex, y las piezas del catálogo
+quedan fuera del conteo crudo porque delegan en Material a propósito: el
+menú en el botón de menú, la hoja en el modal nativo, la entrada en el
+campo de texto. Contarlas sería contar arquitectura como deuda.
+
+Corrección de instrumento. La primera versión de la prueba comparaba rutas
+con barra normal mientras Windows devuelve barra invertida, así que la
+exclusión del catálogo no coincidía con nada y las veinte delegaciones
+internas de las piezas entraban al conteo como deuda falsa. La prueba
+normaliza el separador antes de excluir, y funciona igual en Windows y en
+Linux.
+
+Validación. El censo impreso coincide con el desglose por archivo de
+PowerShell en uno, treinta y uno y setenta y cinco; errores 57, avisos 3,
+informaciones 552, perímetro de la prueba en cero y 129 pruebas con el
+booleano en verdadero.

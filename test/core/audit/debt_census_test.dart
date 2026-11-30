@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// deuda solo puede bajar; si alguien la sube, el suite lo caza en verde.
 ///
 /// Base medida: un hex fuera de la paleta, treinta y uno de Material no
-/// primitivo y setenta y cinco crudos de widget.
+/// primitivo y sesenta y tres crudos de widget, tras el cierre de F-AD1.
 ///
 /// Las rutas se normalizan a barra normal antes de excluir, porque en
 /// Windows el sistema de archivos devuelve barra invertida y una
@@ -62,6 +62,6 @@ void main() {
     debugPrint('censo hex=$totalHex material=$totalMat crudo=$totalCrudo');
     expect(totalHex, lessThanOrEqualTo(1));
     expect(totalMat, lessThanOrEqualTo(31));
-    expect(totalCrudo, lessThanOrEqualTo(75));
+    expect(totalCrudo, lessThanOrEqualTo(63));
   });
 }

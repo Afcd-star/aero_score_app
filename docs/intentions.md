@@ -3168,3 +3168,34 @@ Validación. El censo impreso coincide con el desglose por archivo de
 PowerShell en uno, treinta y uno y setenta y cinco; errores 57, avisos 3,
 informaciones 552, perímetro de la prueba en cero y 129 pruebas con el
 booleano en verdadero.
+
+## F-AD1 hojas y selectores adoptan el catálogo, censo a sesenta y tres
+
+Qué migra. Las tres hojas de selección pasan a AeroSheet: el selector de
+competidores, que además se renombra de modal a hoja porque es una hoja y
+el nombre mentía, el selector de juez y el selector de equipos. Veintidós
+adopciones en total: tres AeroSheet, tres AeroAvatar, cinco AeroEmptyState,
+seis AeroSkeleton y cinco AeroButton. Los ocho patrones crudos de esas
+hojas quedan en cero: Card, ListTile, CircleAvatar, DraggableScrollableSheet,
+showModalBottomSheet, CircularProgressIndicator, ElevatedButton y TextButton.
+
+Propagación y ajuste declarado en team_form. El archivo lleva dos
+naturalezas porque el renombrado del selector obliga a actualizar su
+consumidor, y el pase visual pidió que el disparador del selector pase a
+variante contorno sin degradado, ya que en la pieza el degradado tiene
+precedencia sobre la variante y la línea sola no se vería. Los commits por
+ruta son por archivo completo, así que ambas viajan juntas y declaradas en
+vez de partir el archivo por parches.
+
+Base del censo actualizada al cerrar el frente, conforme a la regla de que
+cada frente actualiza su base: de setenta y cinco a sesenta y tres crudos,
+que son exactamente los doce que tenían las tres hojas migradas.
+
+Ganancia medida. Informaciones globales de 552 a 517, porque las hojas
+arrastraban miembros públicos sin documentar que se fueron con la
+reescritura. Errores y avisos clavados en 57 y 3.
+
+Validación. Puerta con perímetro en cero, censo impreso en uno, treinta y
+uno y sesenta y tres, pruebas 129 con el booleano en verdadero, y pase
+visual del autor aprobado en claro y oscuro sobre las tres hojas y el
+formulario de equipo.

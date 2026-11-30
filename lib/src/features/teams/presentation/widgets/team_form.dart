@@ -9,7 +9,7 @@ import 'package:aero_score_app/src/features/teams/data/di/teams_providers.dart';
 import 'package:aero_score_app/src/features/teams/domain/entities/team_entity.dart';
 import 'package:aero_score_app/src/features/teams/presentation/providers/team_form_notifier.dart';
 import 'package:aero_score_app/src/features/teams/presentation/widgets/coach_selector_modal.dart';
-import 'package:aero_score_app/src/features/teams/presentation/widgets/competitor_selector_modal.dart';
+import 'package:aero_score_app/src/features/teams/presentation/widgets/competitor_selector_sheet.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_avatar.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_button.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_form.dart';
@@ -107,7 +107,7 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (context) => CompetitorSelectorModal(
+        builder: (context) => CompetitorSelectorSheet(
           initialSelectedIds: _selectedCompetitorIds,
           onConfirm: (selectedIds) {
             setState(() {
@@ -471,6 +471,7 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
           AeroButton(
             label: 'Agregar Competidores',
             onPressed: _showCompetitorsModal,
+            variant: AeroButtonVariant.outline,
             fullWidth: true,
             icon: const Icon(Icons.add),
           ),

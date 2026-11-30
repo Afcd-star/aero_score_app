@@ -3058,3 +3058,23 @@ Validación. Errores 57, avisos 3, informaciones 570, perímetro de la pieza
 en cero diagnósticos, lista sin errores ni avisos, los cinco nombres
 retirados en cero incluido el import asíncrono, pruebas 117 y pase visual
 del autor aprobado en claro y oscuro.
+
+## Retiro dirigido del selector de fecha viejo de eventos
+
+Qué se retira. El archivo del selector de fecha viejo de eventos, con sus
+tres nombres públicos: la función de ayuda, el campo y el rango. El grafo
+de los tres y de la ruta de import dio cero coincidencias fuera del
+propio archivo, así que estaba muerto frente a la aplicación.
+
+Por qué no era solo código muerto. Construía un esquema de color a mano
+con ocho roles e inyectaba fucsia con blanco, o sea una segunda fuente de
+verdad del tema de los selectores, justo lo que los campos de fecha y de
+rango del catálogo vinieron a sustituir.
+
+Naturaleza del gesto. Retiro dirigido justificado por el reemplazo, no
+parte del barrido residual general, que sigue aparcado por decisión del
+autor hasta terminar la creación de piezas.
+
+Ganancia medida. Informaciones de 570 a 552, o sea dieciocho diagnósticos
+menos, con errores en 57, avisos en 3 y pruebas en 117 sin cambio, lo que
+prueba que ninguna prueba consumía el archivo.

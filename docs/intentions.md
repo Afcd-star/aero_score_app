@@ -2995,3 +2995,42 @@ Validación. Errores 58, avisos 3, informaciones 571, ninguna regla de
 análisis crecida frente a la base, perímetro de errores y avisos del
 proveedor en cero, pruebas 108, y pase visual del autor aprobado sobre el
 viaje de la ficha Todas en ambos modos.
+
+## G3 campos de fecha y hora con piloto en el formulario de eventos
+
+Qué nace. AeroDateField y AeroTimeField en el catálogo, sin estado porque
+el valor lo posee el consumidor, con altura mínima de control, relleno
+horizontal dieciséis y vertical doce, radio diez y el par semántico de
+tokens de relleno de entrada, para que el formulario mixto se vea
+uniforme. Seis pruebas de presentación y ancho estrecho.
+
+Decisión del autor registrada. Los campos y sus selectores se ven con el
+color natural del formulario, sin fucsia de adorno. El icono sale del
+esquema en variante y el selector hereda el tema sin primario de marca
+inyectado, porque el blanco sobre fucsia reprueba el umbral de texto
+pequeño con 3.14 medido y una pieza nueva no arrastra esa deuda.
+
+Deuda declarada con causa medida. La esfera del selector de hora sigue el
+formato de la localidad y en español es de veinticuatro horas. La bandera
+alwaysUse24HourFormat del MediaQuery solo puede forzar veinticuatro,
+nunca doce, así que el envoltorio que probamos era inútil y se retiró en
+vez de dejar código que promete lo que no hace. Forzar doce exige o una
+localización de Material propia que devuelva formato de doce horas
+conservando los textos en español, o un selector de hora del catálogo.
+Se resuelve en la limpieza del formulario de eventos.
+
+Lección de instrumento. La prueba que añadimos para vigilar la esfera
+daba verde porque corría con localizaciones por defecto en inglés, cuyo
+formato ya es de doce horas, o sea validaba una localidad distinta de la
+de producción. Se retiró, y la guarda que resuelva la deuda debe bombear
+con localizaciones en español.
+
+Ganancia atribuida. Al retirar los dos métodos de selección y el formateo
+suelto del formulario se fue con ellos un error heredado y una
+información: globales de 58 a 57 errores y de 571 a 570 informaciones, y
+el formulario de 6 a 5 errores y de 13 a 12 informaciones.
+
+Validación. Errores 57, avisos 3, informaciones 570, perímetro de las
+piezas en cero diagnósticos de cualquier severidad, formulario con cinco
+errores heredados y cero avisos, pruebas 114 y pase visual del autor
+aprobado.

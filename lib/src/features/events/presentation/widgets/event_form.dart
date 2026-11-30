@@ -13,16 +13,19 @@ import 'package:aero_score_app/src/features/events/presentation/widgets/team_sel
 import 'package:aero_score_app/src/features/teams/domain/entities/team_entity.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_avatar.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_button.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_date_field.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_form.dart';
 import 'package:aero_score_app/src/shared/'
     'presentation/widgets/aero/aero_form_scaffold.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_input.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_select.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_textarea.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_time_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 class AeroEventForm extends ConsumerStatefulWidget {
   const AeroEventForm({
@@ -159,66 +162,6 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
     _ubicacionFocus.dispose();
     _descripcionFocus.dispose();
     super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date ?? DateTime.now(),
-      firstDate: DateTime(2024),
-      lastDate: DateTime(2030),
-      builder: (ctx, child) => Theme(
-        data: Theme.of(ctx).copyWith(
-          colorScheme: Theme.of(
-            ctx,
-          ).colorScheme.copyWith(primary: AppColors.fuchsia),
-        ),
-        child: child!,
-      ),
-    );
-    if (picked != null) setState(() => _date = picked);
-  }
-
-  Future<void> _pickTime() async {
-    final currentTime = _time != null
-        ? TimeOfDay(
-            hour: int.parse(_time!.split(':')[0]),
-            minute: int.parse(_time!.split(':')[1]),
-          )
-        : TimeOfDay.now();
-
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: currentTime,
-      builder: (ctx, child) => Theme(
-        data: Theme.of(ctx).copyWith(
-          colorScheme: Theme.of(ctx).colorScheme.copyWith(
-            primary: AppColors.fuchsia,
-          ),
-        ),
-        child: child!,
-      ),
-    );
-
-    if (picked != null) {
-      setState(() {
-        _time =
-            '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
-      });
-    }
-  }
-
-  String _formatTime(String time) {
-    try {
-      final parts = time.split(':');
-      final hour = int.parse(parts[0]);
-      final minute = parts[1];
-      final period = hour >= 12 ? 'PM' : 'AM';
-      final displayHour = hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour);
-      return '$displayHour:$minute $period';
-    } catch (_) {
-      return time;
-    }
   }
 
   void _submit() {
@@ -503,78 +446,20 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
           AeroFormField(
             label: 'Fecha',
             required: true,
-            field: InkWell(
-              onTap: _pickDate,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.calendar_today, color: AppColors.fuchsia),
-                    const SizedBox(width: 8),
-                    Text(
-                      _date != null
-                          ? DateFormat('dd/MM/yyyy').format(_date!)
-                          : 'Seleccione fecha',
-                      style: AppTextStyles.baseTextTheme.bodyLarge?.copyWith(
-                        color: _date != null
-                            ? Theme.of(context).colorScheme.onSurface
-                            : Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            field: AeroDateField(
+              value: _date,
+              onChanged: (v) => setState(() => _date = v),
+              firstDate: DateTime(2024),
+              lastDate: DateTime(2030),
             ),
           ),
           const SizedBox(height: 16),
 
           AeroFormField(
             label: 'Hora',
-            field: InkWell(
-              onTap: _pickTime,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: Theme.of(context).colorScheme.outline,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.access_time, color: AppColors.fuchsia),
-                    const SizedBox(width: 8),
-                    Text(
-                      _time != null
-                          ? _formatTime(_time!)
-                          : 'Seleccione hora (opcional)',
-                      style: AppTextStyles.baseTextTheme.bodyLarge?.copyWith(
-                        color: _time != null
-                            ? Theme.of(context).colorScheme.onSurface
-                            : Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            field: AeroTimeField(
+              value: _time,
+              onChanged: (v) => setState(() => _time = v),
             ),
           ),
           const SizedBox(height: 16),

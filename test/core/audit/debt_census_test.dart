@@ -11,10 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// actualiza su base al cerrar, de modo que la deuda solo puede bajar; si
 /// alguien la sube, el suite lo caza en verde.
 ///
-/// Base medida tras cerrar F-AD2: un hex fuera de la paleta, veintisiete
-/// de Material no primitivo y cuarenta y cinco crudos de widget, de los
-/// cuales catorce se borraron de los dos formularios y cuatro se
-/// reclasificaron como vehículo legítimo de hoja.
+/// Base medida tras cerrar F-AD1b: un hex fuera de la paleta, veintisiete
+/// de Material no primitivo y cuarenta crudos de widget, de los cuales
+/// cinco se borraron con el selector de entrenador migrado a AeroSheet.
 ///
 /// El vehículo de una hoja no es deuda, lo es su contenido. Por esa regla
 /// `DraggableScrollableSheet` nunca contó y `showModalBottomSheet` se
@@ -69,6 +68,6 @@ void main() {
     debugPrint('censo hex=$totalHex material=$totalMat crudo=$totalCrudo');
     expect(totalHex, lessThanOrEqualTo(1));
     expect(totalMat, lessThanOrEqualTo(27));
-    expect(totalCrudo, lessThanOrEqualTo(45));
+    expect(totalCrudo, lessThanOrEqualTo(40));
   });
 }

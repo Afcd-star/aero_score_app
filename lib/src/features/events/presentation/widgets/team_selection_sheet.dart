@@ -41,6 +41,7 @@ class TeamSelectionSheet extends StatelessWidget {
       title: 'Seleccionar Equipos',
       subtitle: 'Equipos registrados',
       maxHeight: MediaQuery.of(context).size.height * 0.95,
+      headerGradient: true,
       onClose: () => Navigator.pop(context),
       child: teamsAsync.when(
         loading: () => const Padding(

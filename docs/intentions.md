@@ -3240,3 +3240,47 @@ Validacion. Puerta con guarda estructural de Riverpod en verde, censo impreso
 en uno, veintisiete y cuarenta y cinco, pruebas 129 con booleano verdadero,
 indice coincidente con las tres rutas, y pase visual del autor aprobado en el
 video sobre los dos formularios en claro y oscuro.
+
+## F-AD1b las cuatro hojas de seleccion se unifican a gradiente y 0.95, censo a 40
+
+Que unifica. Las cuatro hojas de seleccion quedan identicas: competidores,
+entrenador, juez y equipos, todas con headerGradient verdadero y todas con
+maxHeight de 0.95. El entrenador se renombra de modal a hoja con el refactor
+del editor y se migra a AeroSheet con AeroAvatar de dos iniciales,
+AeroSkeleton en carga, AeroEmptyState en vacio y error, y AeroButton en el
+pie, retirando sus cinco crudos. Juez y equipos no se reescriben, cambian dos
+lineas cada uno. Competidores sube su altura de 0.8 a 0.95.
+
+Omisión que este gesto cierra. El selector de entrenador estaba en el plan de
+F-AD1 con cinco crudos y se dejo fuera en el frente original. El encabezado
+plano de juez y equipos se preservó en vez de unificarse al gradiente de la
+casa, incoherencia que el propio AeroSheet declara como el patron de las
+hojas de seleccion. Ambas eran descuido mío, no decision de diseño.
+
+Dato corregido con la linea real. TeamSelectionSheet usa 0.95, no 0.9, porque
+la linea dice size.height * 0.95. Se normalizo a 0.95 y no se invento un 0.9
+que no existia en el arbol.
+
+Hueco de instrumento, quinta falla de las guardas. La puerta de F-AD1b pidio
+el indice impreso pero nunca lo contrasto contra una lista esperada, asi que
+una octava ruta ajena al gesto, team_competitors_sheet.dart, se coló sin
+alarma. Se corrige añadiendo verificacion de presencia de las siete rutas y
+deteccion explicita de la octava, que queda como residuo modificado no
+preparado, fuera del commit por rutas.
+
+Octava pendiente como F-AD1c. team_competitors_sheet es una superficie de
+visualizacion de los competidores de un equipo, naturaleza distinta de
+seleccion. El video la muestra ya unificada con gradiente y avatares de dos
+iniciales, pero el censo no bajo mas alla de 40, o sea que su cambio no
+elimino crudos de las familias contadas y hay que leerlo para saber si cura
+color y material o si esta parcial. El conocimiento base revela que no es un
+caso aislado: competitor_form_sheet, competitor_list_view,
+role_management_section, home_section, rules_section, settings_section y
+admin_dashboard_view siguen hechos a mano, que es el cuerpo de F-AD3 y F-AD5.
+Se trata como hipotesis de planificacion, no como verdad del arbol.
+
+Validacion. Las cuatro hojas con gradiente y 0.95 en uno y uno, el entrenador
+en cero en las ocho familias crudas, el renombrado propagado en cero y uno,
+hojas y consumidor sin errores ni avisos, censo en uno, veintisiete y cuarenta
+exactos, pruebas 129 con booleano verdadero, y pase visual del autor aprobado
+sobre las cuatro hojas en claro y oscuro.

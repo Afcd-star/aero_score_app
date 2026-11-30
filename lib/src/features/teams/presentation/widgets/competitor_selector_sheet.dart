@@ -69,7 +69,7 @@ class _CompetitorSelectorSheetState
     return AeroSheet(
       title: 'Seleccionar Competidores',
       headerGradient: true,
-      maxHeight: MediaQuery.of(context).size.height * 0.8,
+      maxHeight: MediaQuery.of(context).size.height * 0.95,
       onClose: () => Navigator.pop(context),
       actions: [
         Expanded(

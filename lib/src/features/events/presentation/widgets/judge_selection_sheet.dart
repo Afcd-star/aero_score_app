@@ -79,7 +79,8 @@ class _JudgeSelectionSheetState extends State<JudgeSelectionSheet> {
     return AeroSheet(
       title: widget.roleFilter.label,
       subtitle: '$totalDisponibles jueces disponibles',
-      maxHeight: MediaQuery.of(context).size.height * 0.85,
+      headerGradient: true,
+      maxHeight: MediaQuery.of(context).size.height * 0.95,
       onClose: () => Navigator.pop(context),
       actions: [
         if (hasSelection && widget.initiallySelectedId != null) ...[

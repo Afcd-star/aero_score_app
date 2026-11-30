@@ -12,8 +12,7 @@ import 'package:aero_score_app/src/features/teams/domain/entities/'
     'team_entity.dart';
 import 'package:aero_score_app/src/features/teams/presentation/providers/'
     'team_form_notifier.dart';
-import 'package:aero_score_app/src/features/teams/presentation/widgets/'
-    'coach_selector_modal.dart';
+import 'package:aero_score_app/src/features/teams/presentation/widgets/coach_selector_sheet.dart';
 import 'package:aero_score_app/src/features/teams/presentation/widgets/'
     'competitor_selector_sheet.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
@@ -142,7 +141,7 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
-        builder: (context) => CoachSelectorModal(
+        builder: (context) => CoachSelectorSheet(
           initialCoachId: _selectedCoachId,
           onConfirm: (coachId) {
             setState(() => _selectedCoachId = coachId);

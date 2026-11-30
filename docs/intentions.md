@@ -3113,3 +3113,31 @@ marca; se sustituyó por las guardas de contraste.
 Validación. Errores 57, avisos 3, informaciones 552, perímetro de la pieza
 en cero, pruebas 123 con el booleano en verdadero, y pase visual del autor
 aprobado en claro y oscuro sobre los dos conmutadores.
+
+## RoleBadge y la cura del camuflaje de la variante secundaria
+
+Qué nace. RoleBadge en la funcionalidad de autenticación, con derivación
+opaca del par de identidad y tres pruebas que recorren los dieciocho
+acentos de rol en ambos modos. La fuente de verdad de la identidad sigue
+siendo el helper de rol del tema; la pieza solo deriva el par legible.
+
+Defecto curado en pieza compartida. La variante secundaria de la insignia
+rellenaba con el contenedor alto del esquema, que es el rol de las tarjetas
+de usuario y de competidor, así que el estado inactivo se camuflaba sobre
+su propio fondo y su borde al treinta por ciento no lo delimitaba. Ahora
+rellena con la superficie del esquema, separación medida de 1.292 en claro
+y 1.389 en oscuro contra el contenedor alto, y su borde va a opacidad
+plena con el rol de borde. Nace una guarda que afirma que el relleno de la
+secundaria no coincide con el contenedor alto en ningún modo.
+
+Frente de creación cerrado. Con este gesto quedan nacidos y pilotados el
+menú, el colapsable, los campos de fecha, hora y rango, el conmutador
+segmentado y la insignia de rol. Lo que decidimos no crear sigue sin
+crearse con su razón: popover sin consumidor y con fuga de overlay, tabla
+y paginación sin superficie, búsqueda cubierta por la entrada, interruptor
+retirado, calendario que reintroduciría la biblioteca de fuentes retirada,
+y cajón lateral con un solo consumidor conocido y sin grafo de patrones.
+
+Validación. Errores 57, avisos 3, informaciones 552, perímetro de las
+piezas en cero, pruebas 128 con el booleano en verdadero, y pase visual del
+autor aprobado sobre usuarios y competidores en claro y oscuro.

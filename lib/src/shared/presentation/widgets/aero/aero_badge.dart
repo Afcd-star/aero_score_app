@@ -97,7 +97,13 @@ class AeroBadge extends StatelessWidget {
         color: bgColor,
         borderRadius: BorderRadius.circular(dimensions.borderRadius),
         border: Border.all(
-          color: colors.border.withValues(alpha: 0.3),
+          // La secundaria se apoya en el borde porque su relleno puede
+          // coincidir con el rol de algún contenedor; el resto de
+          // variantes ya se separa por relleno y lleva el borde como
+          // tinte suave.
+          color: colors.border.withValues(
+            alpha: variant == BadgeVariant.secondary ? 1.0 : 0.3,
+          ),
         ),
       ),
       child: Row(
@@ -128,18 +134,10 @@ class AeroBadge extends StatelessWidget {
   /// Mapeo variante a colores, con pares de tinte suave por modo.
   ///
   /// Success, info, warning y destructive usan fondo de contenedor
-  /// tenue y texto saturado en ambos modos, lo que corrige el contraste
-  /// roto, la condicion de atencion invertida y el cable de ambar de
-  /// Material, y de paso da a info su matiz informativo en vez del
-  /// fucsia de marca que heredo. Primary conserva el solido de marca
-  /// como enfasis y queda pendiente del frente de tokens de marca.
-  /// Secondary conserva el neutro suave; sus grises de Material quedan
-  /// como deuda de descableado.
-  /// Mapeo variante a colores, con pares de tinte suave por modo.
-  ///
-  /// Success, info, warning y destructive usan fondo de contenedor
-  /// tenue y texto saturado en ambos modos. Secondary sale del esquema.
-  /// Primary conserva el solido de marca como enfasis y queda pendiente
+  /// tenue y texto saturado en ambos modos. Secondary usa la superficie
+  /// del esquema con borde pleno, porque el contenedor alto es el rol de
+  /// las tarjetas y con él de relleno la insignia se camuflaba.
+  /// Primary conserva el sólido de marca como énfasis y queda pendiente
   /// del frente de tokens de marca.
   ({Color text, Color background, Color border}) _getVariantColors(
     BadgeVariant variant,
@@ -154,8 +152,8 @@ class AeroBadge extends StatelessWidget {
       ),
       BadgeVariant.secondary => (
         text: scheme.onSurface,
-        background: scheme.surfaceContainerHighest,
-        border: scheme.outlineVariant,
+        background: scheme.surface,
+        border: scheme.outline,
       ),
       BadgeVariant.success => (
         text: isDark

@@ -3324,3 +3324,43 @@ tres esqueletos, dos vacios, un avatar y un boton, perimetro en cero, censo
 en uno, veintiseis y treinta y nueve, pruebas 129 con booleano verdadero,
 indice con dos rutas y cero extras, y pase visual del autor aprobado sobre
 el roster en claro y oscuro.
+
+## F-CENSO el guarda del censo excluye la capa de tema del crudo, piso a 38
+
+Que corrige. El censo contaba como crudo un ElevatedButton dentro de
+app_theme.dart, la capa de tema. El tema nombra widgets de Material por
+diseno para darles estilo, igual que una pieza del catalogo envuelve Material
+por diseno y que el vehiculo de una hoja llama al modal nativo por diseno.
+Contar lo innombrable falsificaba el piso: la capa de tema jamas podra llegar
+a cero y el guarda caparia el suelo para siempre.
+
+Naturaleza de la exclusion. No es conveniencia para bajar un numero. Es la
+misma regla de delegacion que ya dejaba fuera las piezas del catalogo y el
+vehiculo de hoja. El crudo de la capa de tema se excluye por prefijo de ruta
+core/theme, y el material y el hex se siguen contando en todo el arbol sin
+excepcion.
+
+Piso honesto. Baja de 39 a 38 crudos. El material se queda en 26 y el hex en
+1, porque la exclusion solo toca el crudo. La reconciliacion con el mapa
+corregido confirma que el unico crudo excluido es el ElevatedButton de
+app_theme, y que los dos de material que el diagnostico viejo escondia viven
+en aero_alert_dialog, deuda de color cableado dentro de una pieza, que se
+cura en un micro aparte llamado F-CAT.
+
+Instrumento que este micro cierra. El diagnostico del turno anterior excluia
+la carpeta del catalogo tambien para el color, mientras el censo commiteado
+solo excluye el catalogo del crudo, por eso daba 24 y el censo 26. La
+igualdad 24 mas 2 igual 26 es la prueba aritmetica de que la unica diferencia
+era esa exclusion erronea. El diagnostico corregido imita el censo y
+reproduce 26, 39 y 1.
+
+Defecto de proceso que este bloque repara. El bloque de commit original metia
+la bitacora en la lista de rutas presentes, pero la bitacora solo se escribe
+dentro del if que exige que ya este presente, una circularidad que bloqueaba
+el commit con presentes igual a uno. La correccion deja la lista de presentes
+solo con el codigo, exige un presente, escribe la bitacora dentro del if y la
+anade al commit aparte.
+
+Validacion. Errores 52, avisos 3, informaciones 505, pruebas 129 con booleano
+verdadero, censo impreso en 1, 26 y 38, indice con una ruta de codigo y cero
+extras, y guarda estructural del censo en verde tras la exclusion.

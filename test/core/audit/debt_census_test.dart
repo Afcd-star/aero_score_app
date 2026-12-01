@@ -11,13 +11,12 @@ import 'package:flutter_test/flutter_test.dart';
 /// actualiza su base al cerrar, de modo que la deuda solo puede bajar; si
 /// alguien la sube, el suite lo caza en verde.
 ///
-/// Base medida tras cerrar F-AD1c: un hex fuera de la paleta, veintiséis
-/// de Material no primitivo y treinta y nueve crudos de widget. El
-/// indicador de carga crudo y el gris del vacío se fueron con la
-/// migración del roster a AeroSkeleton y AeroEmptyState. La tesela de
-/// avatar a mano con degradado y blanco, y el error cableado con la
-/// paleta, se curaron por consistencia de catálogo sin mover el censo,
-/// porque el instrumento no castiga white ni los degradados de AppColors.
+/// Base medida tras la correccion F-CENSO: un hex fuera de la paleta,
+/// veintiseis de Material no primitivo y treinta y ocho crudos de widget.
+/// La capa de tema se excluye del crudo por la misma naturaleza de
+/// delegacion que ya excluia las piezas del catalogo: el tema nombra
+/// widgets de Material por diseno para darles estilo y jamas podra llegar
+/// a cero, asi que contarlos falsificaba el piso.
 ///
 /// El vehículo de una hoja no es deuda, lo es su contenido. Por esa regla
 /// `DraggableScrollableSheet` nunca contó y `showModalBottomSheet` se
@@ -65,13 +64,14 @@ void main() {
         totalHex += contar(ruta, hex);
       }
       totalMat += contar(ruta, material);
-      if (!ruta.contains('shared/presentation/widgets/aero')) {
+      if (!ruta.contains('shared/presentation/widgets/aero') &&
+          !ruta.contains('core/theme/')) {
         totalCrudo += contar(ruta, crudo);
       }
     }
     debugPrint('censo hex=$totalHex material=$totalMat crudo=$totalCrudo');
     expect(totalHex, lessThanOrEqualTo(1));
     expect(totalMat, lessThanOrEqualTo(26));
-    expect(totalCrudo, lessThanOrEqualTo(39));
+    expect(totalCrudo, lessThanOrEqualTo(38));
   });
 }

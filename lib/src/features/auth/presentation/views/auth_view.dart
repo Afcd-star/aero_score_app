@@ -15,6 +15,8 @@ import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_input.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_menu.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_section_card.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_segmented_control.dart';
@@ -303,15 +305,15 @@ class _AuthViewState extends ConsumerState<AuthView> {
             controller: _passwordCtrl,
             hintText: 'Inserte su contraseña',
             obscureText: _obscurePass,
-            suffixIcon: IconButton(
+            suffixIcon: AeroButton(
+              iconOnly: true,
+              variant: AeroButtonVariant.ghost,
               icon: Icon(
                 _obscurePass ? Icons.visibility_off : Icons.visibility,
               ),
-              onPressed: () {
-                setState(
-                  () => _obscurePass = !_obscurePass,
-                );
-              },
+              onPressed: () => setState(
+                () => _obscurePass = !_obscurePass,
+              ),
             ),
             validator: (v) => v?.isEmpty == true ? 'Campo requerido' : null,
           ),
@@ -431,6 +433,15 @@ class _AuthViewState extends ConsumerState<AuthView> {
 }
 
 /// Selector compacto de modo de tema para la esquina superior derecha.
+///
+/// El disparador píldora se conserva idéntico y se entrega a `AeroMenu`
+/// como `trigger`, que delega el anclaje y el cierre en el botón de menú
+/// de Material. Como `AeroMenuItem` no tiene campo de selección y crearlo
+/// sería extensión prohibida en adopción, la fila activa se marca con un
+/// icono de check construido dinámicamente, que conserva el estado visible
+/// usando solo capacidades existentes de la pieza. La translucidez de la
+/// píldora es primitiva legítima de cristal sobre la imagen de marca, no
+/// esquema ambiental, y no se toca.
 class _ThemeModeSelector extends ConsumerWidget {
   const _ThemeModeSelector();
 
@@ -441,50 +452,37 @@ class _ThemeModeSelector extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final (icon, label) = switch (themeMode) {
-      ThemeMode.light => (
-        Icons.light_mode_rounded,
-        'Claro',
-      ),
-      ThemeMode.dark => (
-        Icons.dark_mode_rounded,
-        'Oscuro',
-      ),
-      _ => (
-        Icons.brightness_auto_rounded,
-        'Sistema',
-      ),
+      ThemeMode.light => (Icons.light_mode_rounded, 'Claro'),
+      ThemeMode.dark => (Icons.dark_mode_rounded, 'Oscuro'),
+      _ => (Icons.brightness_auto_rounded, 'Sistema'),
     };
 
-    return PopupMenuButton<ThemeMode>(
+    const themeOptions = <(ThemeMode, IconData, String)>[
+      (ThemeMode.system, Icons.brightness_auto_rounded, 'Sistema'),
+      (ThemeMode.light, Icons.light_mode_rounded, 'Claro'),
+      (ThemeMode.dark, Icons.dark_mode_rounded, 'Oscuro'),
+    ];
+
+    return AeroMenu(
       tooltip: 'Cambiar tema: $label',
-      initialValue: themeMode,
-      onSelected: (mode) {
+      onSelected: (selectedValue) {
+        final mode = ThemeMode.values.firstWhere(
+          (e) => e.name == selectedValue,
+        );
         ref.read(themeModeProvider.notifier).setThemeMode(mode);
       },
-      itemBuilder: (ctx) => [
-        const PopupMenuItem<ThemeMode>(
-          value: ThemeMode.system,
-          child: _ThemeOption(
-            icon: Icons.brightness_auto_rounded,
-            label: 'Sistema',
-          ),
-        ),
-        const PopupMenuItem<ThemeMode>(
-          value: ThemeMode.light,
-          child: _ThemeOption(
-            icon: Icons.light_mode_rounded,
-            label: 'Claro',
-          ),
-        ),
-        const PopupMenuItem<ThemeMode>(
-          value: ThemeMode.dark,
-          child: _ThemeOption(
-            icon: Icons.dark_mode_rounded,
-            label: 'Oscuro',
-          ),
-        ),
-      ],
-      child: Container(
+      items: themeOptions
+          .map(
+            (option) => AeroMenuItem(
+              value: option.$1.name,
+              label: option.$3,
+              icon: option.$1 == themeMode
+                  ? Icons.check_circle_rounded
+                  : option.$2,
+            ),
+          )
+          .toList(),
+      trigger: Container(
         constraints: const BoxConstraints(
           minHeight: AppDimens.controlHeight,
         ),
@@ -505,11 +503,7 @@ class _ThemeModeSelector extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 18,
-              color: scheme.onSurface,
-            ),
+            Icon(icon, size: 18, color: scheme.onSurface),
             const SizedBox(width: 6),
             Text(
               label,
@@ -522,35 +516,6 @@ class _ThemeModeSelector extends ConsumerWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Opción individual dentro del menú emergente.
-class _ThemeOption extends StatelessWidget {
-  const _ThemeOption({
-    required this.icon,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Icon(icon, size: 20, color: scheme.primary),
-        const SizedBox(width: 12),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            color: scheme.onSurface,
-          ),
-        ),
-      ],
     );
   }
 }

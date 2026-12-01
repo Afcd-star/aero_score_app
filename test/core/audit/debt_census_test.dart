@@ -11,12 +11,18 @@ import 'package:flutter_test/flutter_test.dart';
 /// actualiza su base al cerrar, de modo que la deuda solo puede bajar; si
 /// alguien la sube, el suite lo caza en verde.
 ///
-/// Base medida tras la correccion F-CENSO: un hex fuera de la paleta,
-/// veintiseis de Material no primitivo y treinta y ocho crudos de widget.
-/// La capa de tema se excluye del crudo por la misma naturaleza de
-/// delegacion que ya excluia las piezas del catalogo: el tema nombra
-/// widgets de Material por diseno para darles estilo y jamas podra llegar
-/// a cero, asi que contarlos falsificaba el piso.
+/// Base medida tras cerrar F-AD3d: un hex fuera de la paleta, diecinueve
+/// de Material no primitivo y treinta y un crudos de widget. La pantalla
+/// de cuenta pendiente dejo de apilar alfas de Material (naranja y azul)
+/// sobre su fondo de marca fijo y adopto contenedores semanticos opacos
+/// de la paleta en variante oscura, con un ambito `AppTheme.dark` que no
+/// altera lo existente porque la pantalla jamas leyó `Theme.of`; sus dos
+/// botones crudos y su mensajeria pasaron al catalogo, y el cierre de
+/// sesion dejo de pintarse de rojo porque es reversible. El acceso retiro
+/// el boton de icono del ojo y el menu emergente del selector de tema,
+/// este ultimo migrado a AeroMenu con un icono de check por fila para
+/// conservar el estado activo sin pieza nueva. La capa de tema sigue
+/// excluida del crudo por delegacion.
 ///
 /// El vehículo de una hoja no es deuda, lo es su contenido. Por esa regla
 /// `DraggableScrollableSheet` nunca contó y `showModalBottomSheet` se

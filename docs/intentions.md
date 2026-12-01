@@ -3364,3 +3364,49 @@ anade al commit aparte.
 Validacion. Errores 52, avisos 3, informaciones 505, pruebas 129 con booleano
 verdadero, censo impreso en 1, 26 y 38, indice con una ruta de codigo y cero
 extras, y guarda estructural del censo en verde tras la exclusion.
+
+## F-AD3d autenticacion y aprobacion adoptan el catalogo, censo a 31 y 19
+
+Que migra. La pantalla de cuenta pendiente y el acceso. En pendiente los
+siete literales de Material, naranja y azul, que apilaban alfas sin medir
+pasan a los pares semanticos de contenedor por modo, opacos; la tarjeta de
+informacion pasa a AeroCard; los dos botones crudos pasan a AeroButton y la
+mensajeria del verificar a AeroToast con semantica por resultado. En el
+acceso el boton de icono del ojo pasa a AeroButton con iconOnly y variante
+fantasma, y el menu emergente del selector de tema pasa a AeroMenu.
+
+Tema seguido, no parcheado. La pantalla de pendiente tenia fondo de marca
+fijo mientras el acceso, que tambien tiene fondo de marca fijo, deja que su
+tarjeta siga el tema. Mi primera cura metio un ambito AppTheme.dark para
+tapar el agujero, y era parche: la variante fantasma lee el esquema y seria
+invisible sobre fondo fijo en modo claro. La cura honesta es que la
+pantalla siga el tema completa, con lo que el ambito desaparece y la
+identidad la cargan el reloj ambar y los paneles semanticos.
+
+Regresion mia curada en el mismo gesto. Al reescribir el verificar retire
+la captura previa del mensajero y llame al aviso con el contexto despues de
+la espera, sin guarda, lo que produjo tres avisos del analizador. Se cura
+con context.mounted tras la espera, unica via posible porque la vista es
+sin estado y no tiene montaje propio.
+
+Correccion semantica. El cierre de sesion estaba pintado de rojo
+destructivo cuando es una accion reversible; pasa a neutro. El verificar
+estado pasa a discreto.
+
+Estado activo sin pieza nueva. AeroMenuItem no tiene campo de seleccion y
+crearlo seria extension prohibida en adopcion, asi que la fila activa del
+menu de tema se marca con un icono de check construido dinamicamente, que
+conserva el affordance usando solo capacidades existentes.
+
+Defecto de pieza destapado por el ojo, que se cura aparte. El acento del
+aviso temporal se elegia siempre con el token de contenedor claro sin mirar
+el modo, y como la superficie del aviso es inversa, en oscuro el acento
+claro cae sobre fondo casi blanco y desaparece. Es deuda previa de la
+pieza, no de este gesto, y se cura en su propio micro de catalogo.
+
+Base del censo. Crudo de 38 a 31 y material de 26 a 19.
+
+Validacion. Guarda de contexto presente, ambito oscuro y fondo fijo en
+cero, crudo y material de pendiente en cero, perimetro de los dos archivos
+en cero, censo en 1, 19 y 31, pruebas 129 con booleano verdadero, indice con
+tres rutas y cero extras, y pase visual del autor aprobado.

@@ -6,10 +6,26 @@ import 'package:aero_score_app/src/core/theme/text_styles.dart';
 import 'package:aero_score_app/src/features/auth/data/di/auth_providers.dart';
 import 'package:aero_score_app/src/features/auth/'
     'presentation/providers/auth_notifier.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_button.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_card.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Vista que informa al usuario que su cuenta está pendiente de aprobación.
+///
+/// Sigue el tema como el resto de la aplicación: fondo, textos y tarjeta
+/// salen del esquema, y los dos paneles usan los pares semánticos de
+/// contenedor por modo, opacos y medidos. La identidad la cargan el reloj
+/// ámbar y los paneles, no un fondo cableado.
+///
+/// El cierre de sesión no se pinta de rojo porque es una acción reversible,
+/// y el verificar estado es discreto. Los avisos del verificar salen por
+/// `AeroToast` con semántica por resultado y solo se emiten si el contexto
+/// sigue montado tras la espera.
 class PendingApprovalView extends ConsumerWidget {
   /// Crea la vista de cuenta pendiente.
   const PendingApprovalView({super.key});
@@ -17,15 +33,29 @@ class PendingApprovalView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authProvider);
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // ✅ EXTRAER USER CON TYPE SAFETY
     final user = switch (authState) {
       AuthSuccess(:final user) => user,
       _ => null,
     };
 
+    final warningBg = isDark
+        ? AppColors.warningContainerDark
+        : AppColors.warningContainerLight;
+    final warningFg = isDark
+        ? AppColors.warningOnContainerDark
+        : AppColors.warningOnContainerLight;
+    final infoBg = isDark
+        ? AppColors.infoContainerDark
+        : AppColors.infoContainerLight;
+    final infoFg = isDark
+        ? AppColors.infoOnContainerDark
+        : AppColors.infoOnContainerLight;
+
     return Scaffold(
-      backgroundColor: AppColors.backgroundBase,
+      backgroundColor: scheme.surface,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -37,100 +67,73 @@ class PendingApprovalView extends ConsumerWidget {
                   width: 120,
                   height: 120,
                   decoration: BoxDecoration(
-                    color: Colors.orange.withValues(alpha: 0.1),
+                    color: warningBg,
                     shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.orange,
-                      width: 3,
-                    ),
+                    border: Border.all(color: warningFg, width: 3),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.hourglass_empty,
                     size: 64,
-                    color: Colors.orange,
+                    color: warningFg,
                   ),
                 ),
                 const SizedBox(height: 32),
-
-                // ✅ TEXTO CON CONTRASTE ALTO
                 Text(
                   'Cuenta Pendiente de Aprobación',
                   style: AppTextStyles.baseTextTheme.titleLarge?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: scheme.onSurface,
                     fontWeight: FontWeight.bold,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
-
                 Text(
                   'Tu cuenta ha sido creada exitosamente, '
                   'pero aún está esperando la aprobación '
                   'de un administrador.',
                   style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(
-                    color: AppColors.textPrimary,
+                    color: scheme.onSurfaceVariant,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-
-                // ✅ MOSTRAR INFO SOLO SI USER NO ES NULL
                 if (user != null) ...[
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.cardDark,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.borderDark),
-                    ),
+                  AeroCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           'Información de la cuenta:',
-                          style: AppTextStyles
-                              .baseTextTheme.labelLarge
-                              ?.copyWith(
-                            color: AppColors.textPrimary,
-                          ),
+                          style: AppTextStyles.baseTextTheme.labelLarge
+                              ?.copyWith(color: scheme.onSurface),
                         ),
                         const SizedBox(height: 8),
-                        _buildInfoRow('Usuario', user.username),
-                        _buildInfoRow('Email', user.email),
-                        _buildInfoRow('Estado', user.status),
+                        _buildInfoRow('Usuario', user.username, scheme),
+                        _buildInfoRow('Email', user.email, scheme),
+                        _buildInfoRow('Estado', user.status, scheme),
                       ],
                     ),
                   ),
                   const SizedBox(height: 24),
                 ],
-
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.blue.withValues(alpha: 0.1),
+                    color: infoBg,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Colors.blue.withValues(alpha: 0.3),
-                    ),
+                    border: Border.all(color: infoFg),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         children: [
-                          Icon(
-                            Icons.info_outline,
-                            color: Colors.blue.shade300,
-                            size: 20,
-                          ),
+                          Icon(Icons.info_outline, color: infoFg, size: 20),
                           const SizedBox(width: 8),
                           Text(
                             '¿Qué debes hacer?',
-                            style: AppTextStyles
-                                .baseTextTheme.labelLarge
-                                ?.copyWith(
-                              color: Colors.blue.shade300,
-                            ),
+                            style: AppTextStyles.baseTextTheme.labelLarge
+                                ?.copyWith(color: infoFg),
                           ),
                         ],
                       ),
@@ -139,47 +142,29 @@ class PendingApprovalView extends ConsumerWidget {
                         '• Un administrador revisará tu solicitud\n'
                         '• Recibirás una notificación cuando sea aprobada\n'
                         '• Esto puede tomar de 24 a 48 horas',
-                        style: AppTextStyles
-                            .baseTextTheme.bodySmall
-                            ?.copyWith(
-                          color: AppColors.textPrimary,
+                        style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
+                          color: infoFg,
                         ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 32),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      unawaited(
-                        ref.read(authProvider.notifier).logout(),
-                      );
-                    },
-                    icon: const Icon(Icons.logout),
-                    label: const Text('Cerrar Sesión'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.destructiveDark,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
+                AeroButton(
+                  label: 'Cerrar Sesión',
+                  icon: const Icon(Icons.logout),
+                  onPressed: () => unawaited(
+                    ref.read(authProvider.notifier).logout(),
                   ),
+                  variant: AeroButtonVariant.secondary,
+                  fullWidth: true,
                 ),
                 const SizedBox(height: 12),
-                TextButton.icon(
-                  onPressed: () {
-                    unawaited(_refreshStatus(context, ref));
-                  },
+                AeroButton(
+                  label: 'Verificar Estado',
                   icon: const Icon(Icons.refresh),
-                  label: const Text('Verificar Estado'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.mint,
-                  ),
+                  onPressed: () => unawaited(_refreshStatus(context, ref)),
+                  variant: AeroButtonVariant.ghost,
                 ),
               ],
             ),
@@ -189,7 +174,7 @@ class PendingApprovalView extends ConsumerWidget {
     );
   }
 
-  Widget _buildInfoRow(String label, String? value) {
+  Widget _buildInfoRow(String label, String? value, ColorScheme scheme) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
@@ -200,7 +185,7 @@ class PendingApprovalView extends ConsumerWidget {
             child: Text(
               '$label:',
               style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
-                color: AppColors.textPrimary,
+                color: scheme.onSurface,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -209,7 +194,7 @@ class PendingApprovalView extends ConsumerWidget {
             child: Text(
               value ?? 'Protegido',
               style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
-                color: AppColors.textPrimary,
+                color: scheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -220,24 +205,25 @@ class PendingApprovalView extends ConsumerWidget {
 }
 
 Future<void> _refreshStatus(BuildContext context, WidgetRef ref) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final outcome = await ref
-      .read(authProvider.notifier)
-      .refreshAccountStatus();
-  final error = outcome.error;
-  final String message;
-  if (error != null) {
-    message = error;
-  } else if (outcome.approved) {
-    message = 'Cuenta aprobada. Entrando al módulo.';
-  } else {
-    message = 'Tu cuenta sigue pendiente de aprobación.';
+  final outcome = await ref.read(authProvider.notifier).refreshAccountStatus();
+  // Guarda obligatoria: el contexto puede desmontarse durante la espera y
+  // emitir un aviso con un contexto muerto es el defecto que el analizador
+  // señala como uso de contexto a través de un hueco asíncrono.
+  if (!context.mounted) {
+    return;
   }
-  messenger..clearSnackBars()
-  ..showSnackBar(
-    SnackBar(
-      content: Text(message),
-      behavior: SnackBarBehavior.floating,
-    ),
-  );
+  final error = outcome.error;
+  if (error != null) {
+    AeroToast.error(context, message: error);
+  } else if (outcome.approved) {
+    AeroToast.success(
+      context,
+      message: 'Cuenta aprobada. Entrando al módulo.',
+    );
+  } else {
+    AeroToast.info(
+      context,
+      message: 'Tu cuenta sigue pendiente de aprobación.',
+    );
+  }
 }

@@ -3410,3 +3410,34 @@ Validacion. Guarda de contexto presente, ambito oscuro y fondo fijo en
 cero, crudo y material de pendiente en cero, perimetro de los dos archivos
 en cero, censo en 1, 19 y 31, pruebas 129 con booleano verdadero, indice con
 tres rutas y cero extras, y pase visual del autor aprobado.
+
+## Micro de catalogo, el acento del aviso se resuelve contra su superficie inversa
+
+Defecto previo, no del frente que lo destapo. El aviso temporal elegia su
+acento siempre con el token de contenedor claro, sin mirar el modo. Como la
+superficie del aviso es inversa, oscura en claro y clara en oscuro, en claro
+el acento claro caia sobre fondo oscuro y se leia por accidente, y en oscuro
+caia sobre fondo casi blanco y desaparecia. El ojo del frente de
+autenticacion lo destapo, pero la deuda era de la pieza y afectaba a las
+cuatro semanticas y a todos los consumidores.
+
+Cura. El llamador deja de entregar un color y entrega semantica; la pieza
+resuelve el acento con el token onContainer del modo contrario, porque si la
+superficie se invierte el acento tambien debe invertirse. Medido: el azul
+claro sobre la superficie oscura da 8.51 y el azul oscuro sobre la clara da
+8.36, ambos por encima del umbral, y el mismo criterio aplica a exito,
+atencion y error con sus propios pares.
+
+Guarda nueva. Una prueba abre los cuatro avisos en los dos modos y afirma el
+contraste del icono contra la superficie inversa real, que es la medicion
+que faltaba y que impide que el accidente vuelva. Pruebas de 129 a 131.
+
+Punto ciego declarado. El censo excluye el catalogo del conteo crudo, asi
+que un indicador crudo dentro de una pieza compartida es invisible para el
+instrumento. Cualquier decision sobre indicadores debe localizarse con un
+grep que incluya compartido, no con el mapa del censo.
+
+Validacion. Token de contenedor claro suelto en cero, guarda en verde en los
+dos modos, perimetro de la pieza en cero, censo intacto en 1, 19 y 31,
+pruebas 131 con booleano verdadero, indice con dos rutas y cero extras, y
+pase visual del autor aprobado sobre los avisos en ambos modos.

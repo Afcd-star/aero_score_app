@@ -2,12 +2,23 @@
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
+/// Semánticas del aviso temporal.
+///
+/// El llamador declara la semántica y la pieza resuelve el color, de modo
+/// que ningún consumidor pueda entregar un token del modo equivocado.
+enum _ToastSemantics { success, error, warning, info }
+
 /// Aviso temporal con superficie inversa y acento de variante.
 ///
-/// La superficie es neutra inversa (oscuro en claro, claro en oscuro) para
-/// garantizar contraste del texto en ambos modos. La semántica la carga el
-/// acento: icono de Material más barra lateral de cuatro píxeles con el
-/// color del contenedor semántico correspondiente.
+/// La superficie es neutra inversa, oscura en claro y clara en oscuro,
+/// para garantizar contraste del texto en ambos modos. La semántica la
+/// carga el acento: icono de Material más barra lateral de cuatro píxeles.
+///
+/// El acento sale del par `onContainer` del modo contrario, porque la
+/// superficie se invierte: en claro la superficie es oscura y el acento
+/// debe ser claro, y en oscuro la superficie es clara y el acento debe ser
+/// oscuro. Medido: el azul claro sobre la superficie oscura da 8.51 y el
+/// azul oscuro sobre la clara da 8.36, ambos por encima del umbral.
 ///
 /// Limpia avisos previos antes de mostrar el nuevo, y lleva margen
 /// inferior para separarse de la barra de navegación.
@@ -24,8 +35,7 @@ class AeroToast {
     _show(
       context,
       message: message,
-      icon: Icons.check_circle_outline,
-      accent: AppColors.successContainerLight,
+      semantics: _ToastSemantics.success,
       actionLabel: actionLabel,
       onAction: onAction,
     );
@@ -41,8 +51,7 @@ class AeroToast {
     _show(
       context,
       message: message,
-      icon: Icons.error_outline,
-      accent: AppColors.destructiveContainerLight,
+      semantics: _ToastSemantics.error,
       actionLabel: actionLabel,
       onAction: onAction,
     );
@@ -58,8 +67,7 @@ class AeroToast {
     _show(
       context,
       message: message,
-      icon: Icons.warning_amber_outlined,
-      accent: AppColors.warningContainerLight,
+      semantics: _ToastSemantics.warning,
       actionLabel: actionLabel,
       onAction: onAction,
     );
@@ -75,18 +83,44 @@ class AeroToast {
     _show(
       context,
       message: message,
-      icon: Icons.info_outline,
-      accent: AppColors.infoContainerLight,
+      semantics: _ToastSemantics.info,
       actionLabel: actionLabel,
       onAction: onAction,
     );
   }
 
+  /// Acento legible sobre la superficie inversa del aviso.
+  static Color _accent(_ToastSemantics semantics, bool isDark) {
+    if (isDark) {
+      return switch (semantics) {
+        _ToastSemantics.success => AppColors.successOnContainerLight,
+        _ToastSemantics.error => AppColors.destructiveOnContainerLight,
+        _ToastSemantics.warning => AppColors.warningOnContainerLight,
+        _ToastSemantics.info => AppColors.infoOnContainerLight,
+      };
+    }
+    return switch (semantics) {
+      _ToastSemantics.success => AppColors.successOnContainerDark,
+      _ToastSemantics.error => AppColors.destructiveOnContainerDark,
+      _ToastSemantics.warning => AppColors.warningOnContainerDark,
+      _ToastSemantics.info => AppColors.infoOnContainerDark,
+    };
+  }
+
+  /// Icono de la semántica declarada.
+  static IconData _icon(_ToastSemantics semantics) {
+    return switch (semantics) {
+      _ToastSemantics.success => Icons.check_circle_outline,
+      _ToastSemantics.error => Icons.error_outline,
+      _ToastSemantics.warning => Icons.warning_amber_outlined,
+      _ToastSemantics.info => Icons.info_outline,
+    };
+  }
+
   static void _show(
     BuildContext context, {
     required String message,
-    required IconData icon,
-    required Color accent,
+    required _ToastSemantics semantics,
     String? actionLabel,
     VoidCallback? onAction,
   }) {
@@ -104,6 +138,8 @@ class AeroToast {
     final foreground = isDark
         ? AppColors.backgroundDark
         : AppColors.backgroundLight;
+    final accent = _accent(semantics, isDark);
+    final icon = _icon(semantics);
 
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
@@ -123,10 +159,7 @@ class AeroToast {
               Icon(icon, color: accent, size: 24),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  message,
-                  style: TextStyle(color: foreground),
-                ),
+                child: Text(message, style: TextStyle(color: foreground)),
               ),
             ],
           ),

@@ -3441,3 +3441,32 @@ Validacion. Token de contenedor claro suelto en cero, guarda en verde en los
 dos modos, perimetro de la pieza en cero, censo intacto en 1, 19 y 31,
 pruebas 131 con booleano verdadero, indice con dos rutas y cero extras, y
 pase visual del autor aprobado sobre los avisos en ambos modos.
+
+## Retiro del lineal redundante en el formulario de competidores
+
+Criterio aplicado. Un segundo indicador se juzga por su alcance, no por si
+parece redundante. La barra del formulario de competidores informaba el
+mismo estado y en el mismo sitio que el giro del boton de envio, que ademas
+deshabilita el boton y evita el doble envio y ya cambia su etiqueta a
+gerundio. Mismo alcance es duplicacion, asi que se retira.
+
+Correccion mia. Afirme que la pieza de progreso no existia y la liste entre
+las piezas ficticias de la guia. Existe, con el indicador lineal dentro, y
+el formulario de competidores era su piloto. El grep con compartido
+incluido lo demostro, y tambien explico por que el censo nunca la conto: la
+barra vivia dentro de una pieza del catalogo, que el instrumento excluye del
+crudo. Por eso este retiro es de coherencia y no de numero, y el censo queda
+intacto en 1, 19 y 31.
+
+Pieza sin consumidor. Tras el retiro, la pieza de progreso solo aparece en
+su propio archivo y en su prueba. Pasa a revision de API sin consumidor en
+su turno, por decision del autor, y no se borra ahora ni a ciegas.
+
+Diferido a F2.1. El texto que dice el boton al cargar es naturaleza de
+catalogo de mensajes, no de adopcion, asi que se difiere al frente de
+coherencia de mensajes. Dato localizado para ese frente: competidores y
+equipos ya usan gerundio y eventos es el unico que no.
+
+Validacion. Lineal e import en cero, perimetro del archivo en cero, censo
+intacto, pruebas 131 con booleano verdadero, indice con una ruta y cero
+extras, y decision del autor aprobada antes de aplicar.

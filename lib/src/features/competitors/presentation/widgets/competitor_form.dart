@@ -15,8 +15,6 @@ import 'package:aero_score_app/src/shared/'
 import 'package:aero_score_app/src/shared/'
     'presentation/widgets/aero/aero_input.dart';
 import 'package:aero_score_app/src/shared/'
-    'presentation/widgets/aero/aero_progress.dart';
-import 'package:aero_score_app/src/shared/'
     'presentation/widgets/aero/aero_select.dart';
 import 'package:aero_score_app/src/shared/'
     'presentation/widgets/aero/aero_toast.dart';
@@ -353,10 +351,7 @@ class _CompetitorFormState extends ConsumerState<CompetitorForm> {
               ),
             ),
             const SizedBox(height: 24),
-            if (state.isLoading) ...[
-              const AeroProgress.linear(),
-              const SizedBox(height: 12),
-            ],
+
             AeroButton(
               label: state.isLoading
                   ? (_isEditing ? 'Guardando...' : 'Creando...')

@@ -9,6 +9,14 @@ import 'package:flutter/material.dart';
 /// son degradados radiales que se desvanecen a transparente, sin bordes
 /// duros ni raster que ampliar.
 ///
+/// Contrato de tamano: el fondo LLENA la caja que le dan, con ajuste
+/// expandido, y no deja que su tamano lo decida el contenido. Con ajuste
+/// suelto y un contenedor sin hijo la pieza se colapsaba a cero, el color
+/// base no se pintaba y el contenido del panel se media en una caja
+/// degenerada, lo que desbordaba su barra inferior y su columna. Por eso
+/// exige restricciones acotadas, que es lo que entregan los tres
+/// consumidores actuales, todos cuerpos de andamiaje o pilas acotadas.
+///
 /// Regla de acoplamiento: como este fondo no sigue el brillo, todo lo
 /// que se pinta encima, texto y barra de estado, usa color claro fijo y
 /// no color de tema.
@@ -29,8 +37,9 @@ class AeroBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Stack(
+      fit: StackFit.expand,
       children: [
-        Container(color: AppColors.backgroundBase),
+        const ColoredBox(color: AppColors.backgroundBase),
         ..._buildGlowWashes(context),
         child,
       ],

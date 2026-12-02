@@ -3470,3 +3470,47 @@ equipos ya usan gerundio y eventos es el unico que no.
 Validacion. Lineal e import en cero, perimetro del archivo en cero, censo
 intacto, pruebas 131 con booleano verdadero, indice con una ruta y cero
 extras, y decision del autor aprobada antes de aplicar.
+
+## Micro de layout, el fondo del catalogo llena su caja y los desbordes del panel mueren
+
+Defecto real. El fondo decorativo usaba ajuste suelto y su primer hijo era
+un contenedor sin hijo, que bajo restricciones sueltas se colapsa a cero.
+La pieza no llenaba la caja que le dan, su tamano lo decidia el contenido,
+el color base no se pintaba y lo tapaba el color del andamiaje. Un fondo
+que no llena es contrato roto.
+
+Consecuencia, no causa. Los dos desbordes del panel, el de la barra inferior
+por la derecha y el de la columna por abajo, eran consecuencia de esa caja
+degenerada: la columna se media con ancho uno y alto casi cero. La cura va
+en quien entrega las restricciones, no en el Row ni en el Column senalados.
+
+Cura. Ajuste expandido en la pila del fondo, con lo que los hijos no
+posicionados reciben restricciones ajustadas del tamano completo, y caja de
+color en vez de contenedor sin hijo, que es mas barata y no tiene el
+colapso del contenedor vacio.
+
+Guardas. Una afirma que el fondo llena la caja recibida con un hijo minimo,
+que es la prueba del defecto y fallaba antes del arreglo. Otra reproduce la
+estructura del panel a 408 por 592 y afirma que no desborda.
+
+Artefacto mio registrado. La primera version de la segunda guarda usaba
+cuatro etiquetas desnudas, y la fuente de pruebas dibuja cada glifo como un
+cuadrado de un em, asi que inflaba su ancho y fabricaba un desborde que no
+existe en la aplicacion: la barra real mide 181 pixeles contra 408
+disponibles. La guarda pasa a geometria medida fija, inmune a esa metrica,
+y la leccion queda escrita en su documentacion.
+
+Propagacion del ojo. El fondo tiene tres consumidores: el panel, el marcador
+de modulo y la vista de rol desconocido. El ojo del autor cubrio el panel en
+ambos modos con el menu abierto y cerrado, y el marcador de modulo. La vista
+de rol desconocido no se vio y queda pendiente de ojo; su forma, mensaje
+centrado, esta cubierta estructuralmente por la guarda de llenado. El
+acceso ya no consume esta pieza porque su fondo es una imagen.
+
+Censo intacto en 1, 19 y 31, porque una caja de color no es crudo contado ni
+color de Material: este gesto es contrato de layout, no deuda contada.
+
+Diferido a F-CAT. El nombre de la bandera del fondo miente, porque ya no
+distingue panel de acceso; sigue viva con dos efectos y tres consumidores,
+asi que su renombre va al lote de deuda del catalogo junto a los dos tokens
+de color del dialogo de alerta.

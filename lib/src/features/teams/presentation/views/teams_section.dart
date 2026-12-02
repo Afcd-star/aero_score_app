@@ -4,13 +4,22 @@ import 'dart:async';
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
 import 'package:aero_score_app/src/features/teams/data/di/teams_providers.dart';
-import 'package:aero_score_app/src/features/teams/domain/entities/team_entity.dart';
-import 'package:aero_score_app/src/features/teams/presentation/providers/team_form_notifier.dart';
-import 'package:aero_score_app/src/features/teams/presentation/widgets/team_competitors_sheet.dart';
-import 'package:aero_score_app/src/features/teams/presentation/widgets/team_form.dart';
-import 'package:aero_score_app/src/features/teams/presentation/widgets/team_list_view.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_button.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_section_card.dart';
+import 'package:aero_score_app/src/features/teams/domain/entities/'
+    'team_entity.dart';
+import 'package:aero_score_app/src/features/teams/presentation/providers/'
+    'team_form_notifier.dart';
+import 'package:aero_score_app/src/features/teams/presentation/widgets/'
+    'team_competitors_sheet.dart';
+import 'package:aero_score_app/src/features/teams/presentation/widgets/'
+    'team_form.dart';
+import 'package:aero_score_app/src/features/teams/presentation/widgets/'
+    'team_list_view.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_alert_dialog.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_button.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_section_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,6 +31,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// así que la sección no pinta navegación y lo devuelve sin envolverlo
 /// en tarjeta ni en desplazamiento propio. El relleno exterior coincide
 /// con el de las demás secciones para que el cambio de vista no salte.
+///
+/// Una sola fuente de aviso de guardado: el formulario. La sección no
+/// notifica, solo limpia estado, porque antes ambos emitían y el usuario
+/// veía dos mensajes para un mismo guardado.
+///
+/// Los textos del encabezado salen del esquema y el borrado se confirma
+/// con el diálogo del catálogo, no con el de Material.
 class TeamsSection extends ConsumerWidget {
   /// Crea la sección sin parámetros propios.
   const TeamsSection({super.key});
@@ -37,21 +53,6 @@ class TeamsSection extends ConsumerWidget {
         child: AeroTeamForm(
           initialTeam: formState.draft,
           onSuccess: () {
-            final isDark = Theme.of(context).brightness == Brightness.dark;
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  formState.isEditing
-                      ? 'Equipo actualizado ✓'
-                      : 'Equipo creado ✓',
-                ),
-                backgroundColor: isDark
-                    ? AppColors.successDark
-                    : AppColors.successLight,
-                behavior: SnackBarBehavior.floating,
-                duration: const Duration(seconds: 3),
-              ),
-            );
             ref.read(teamFormProvider.notifier).cancelEditing();
             ref.invalidate(teamListProvider);
           },
@@ -61,13 +62,7 @@ class TeamsSection extends ConsumerWidget {
     }
 
     final listState = ref.watch(teamListProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark
-        ? AppColors.foregroundDark
-        : AppColors.foregroundLight;
-    final textSecondary = isDark
-        ? AppColors.mutedForegroundDark
-        : AppColors.mutedForegroundLight;
+    final scheme = Theme.of(context).colorScheme;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -76,7 +71,7 @@ class TeamsSection extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildSectionHeader(listState, textPrimary, textSecondary),
+            _buildSectionHeader(listState, scheme),
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
@@ -112,8 +107,7 @@ class TeamsSection extends ConsumerWidget {
 
   Widget _buildSectionHeader(
     AsyncValue<List<TeamEntity>> listState,
-    Color textPrimary,
-    Color textSecondary,
+    ColorScheme scheme,
   ) {
     return Row(
       children: [
@@ -124,6 +118,7 @@ class TeamsSection extends ConsumerWidget {
             gradient: AppColors.getGlowGradient(),
             borderRadius: BorderRadius.circular(12),
           ),
+          // Primitiva legítima: icono blanco sobre degradado de marca fijo.
           child: const Icon(Icons.groups, color: Colors.white, size: 24),
         ),
         const SizedBox(width: 12),
@@ -134,7 +129,7 @@ class TeamsSection extends ConsumerWidget {
               Text(
                 'Equipos',
                 style: AppTextStyles.baseTextTheme.titleLarge?.copyWith(
-                  color: textPrimary,
+                  color: scheme.onSurface,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -142,12 +137,14 @@ class TeamsSection extends ConsumerWidget {
                 data: (list) => Text(
                   '${list.length} equipo(s) registrado(s)',
                   style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
-                    color: textSecondary,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
                 loading: () => Text(
                   'Cargando...',
-                  style: TextStyle(color: textSecondary.withValues(alpha: 0.7)),
+                  style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
                 error: (_, _) => const SizedBox.shrink(),
               ),
@@ -160,47 +157,27 @@ class TeamsSection extends ConsumerWidget {
 
   void _showDeleteConfirmation(BuildContext context, WidgetRef ref, String id) {
     unawaited(
-      showDialog<void>(
+      AeroAlertDialog.show<void>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+        title: 'Eliminar Equipo',
+        content: '¿Estás seguro? Esta acción no se puede deshacer.',
+        icon: Icons.warning_amber_rounded,
+        iconColor: Theme.of(context).colorScheme.error,
+        actions: [
+          AeroButton(
+            label: 'Cancelar',
+            variant: AeroButtonVariant.ghost,
+            onPressed: () => Navigator.pop(context),
           ),
-          title: const Text(
-            'Eliminar Equipo',
-            style: TextStyle(fontWeight: FontWeight.w600),
+          AeroButton(
+            label: 'Eliminar',
+            variant: AeroButtonVariant.destructive,
+            onPressed: () {
+              unawaited(ref.read(teamListProvider.notifier).deleteTeam(id));
+              Navigator.pop(context);
+            },
           ),
-          content: const Text(
-            '¿Estás seguro? Esta acción no se puede deshacer.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-              ),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(
-              onPressed: () {
-                unawaited(ref.read(teamListProvider.notifier).deleteTeam(id));
-                Navigator.pop(dialogContext);
-              },
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.destructiveLight,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-              ),
-              child: const Text('Eliminar'),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }

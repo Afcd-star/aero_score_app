@@ -3514,3 +3514,45 @@ Diferido a F-CAT. El nombre de la bandera del fondo miente, porque ya no
 distingue panel de acceso; sigue viva con dos efectos y tres consumidores,
 asi que su renombre va al lote de deuda del catalogo junto a los dos tokens
 de color del dialogo de alerta.
+
+## F-AD3a la seccion de equipos adopta el catalogo y el aviso de guardado queda en una sola fuente
+
+Que migra. Los seis crudos de la seccion: el mensajero de Material, el
+dialogo de alerta y las cuatro menciones de boton de texto y boton relleno,
+porque el patron cuenta constructor y fabrica de estilo. El borrado se
+confirma con el dialogo del catalogo, con cancelacion en variante fantasma y
+confirmacion en destructiva, y el icono sale del error del esquema.
+
+Defecto real curado, retroalimentacion duplicada. El formulario emite su
+propio aviso de exito y ademas llama a la devolucion de exito, que en la
+seccion emitia un segundo mensaje. El usuario veia dos avisos para un mismo
+guardado. La cura es una sola fuente de aviso, el formulario; la seccion
+solo limpia estado, cancela la edicion e invalida la lista.
+
+Deuda de estado declarada, no parcheada. La devolucion de exito puede
+dispararse dos veces, una desde el envio y otra desde el escuchador del
+notificador. Con la seccion sin avisar ya no es visible, pero sigue siendo
+deuda de estado y va al residual, porque tocar el notificador es otra
+naturaleza.
+
+Descableado adicional. Los dos ternarios de brillo del encabezado pasan a
+roles del esquema, y el subtitulo de carga deja el estilo crudo con alfa sin
+medir y usa la tipografia del catalogo.
+
+Foto explicada con dato. La barra verde que aparecia en la captura era
+estado anterior al reinicio: el grep de mensajeros crudos en todo el arbol
+no encuentra ninguno relacionado con equipos.
+
+Mapa de mensajeros crudos restantes, medido. Tarjeta de rol dos, que es
+F-AD4; configuracion uno, que es F-AD5; eventos uno, que es F-AD3c; y
+puntuacion tres, aparcada. La pieza de aviso del catalogo emite el suyo por
+delegacion legitima.
+
+Base del censo. Crudo de 31 a 25 y material intacto en 19. La suma por
+archivo del mapa reconcilia exacto con el censo.
+
+Validacion. Seccion sin mensajero, sin aviso propio, sin dialogo crudo y sin
+botones crudos; dialogo del catalogo una vez; perimetro en cero; censo en 1,
+19 y 25; pruebas 133 con booleano verdadero; indice con dos rutas y cero
+extras; y pase visual del autor aprobado con reinicio completo, mostrando un
+solo aviso por guardado.

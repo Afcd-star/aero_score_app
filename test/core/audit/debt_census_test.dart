@@ -11,18 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// actualiza su base al cerrar, de modo que la deuda solo puede bajar; si
 /// alguien la sube, el suite lo caza en verde.
 ///
-/// Base medida tras cerrar F-AD3d: un hex fuera de la paleta, diecinueve
-/// de Material no primitivo y treinta y un crudos de widget. La pantalla
-/// de cuenta pendiente dejo de apilar alfas de Material (naranja y azul)
-/// sobre su fondo de marca fijo y adopto contenedores semanticos opacos
-/// de la paleta en variante oscura, con un ambito `AppTheme.dark` que no
-/// altera lo existente porque la pantalla jamas leyó `Theme.of`; sus dos
-/// botones crudos y su mensajeria pasaron al catalogo, y el cierre de
-/// sesion dejo de pintarse de rojo porque es reversible. El acceso retiro
-/// el boton de icono del ojo y el menu emergente del selector de tema,
-/// este ultimo migrado a AeroMenu con un icono de check por fila para
-/// conservar el estado activo sin pieza nueva. La capa de tema sigue
-/// excluida del crudo por delegacion.
+/// Base medida al cerrar F-AD3a: un hex fuera de la paleta, diecinueve de
+/// Material no primitivo y veinticinco crudos de widget. La sección de
+/// equipos dejó de notificar el guardado, que ya emite el formulario, y
+/// su borrado pasó al diálogo del catálogo con botones del catálogo.
 ///
 /// El vehículo de una hoja no es deuda, lo es su contenido. Por esa regla
 /// `DraggableScrollableSheet` nunca contó y `showModalBottomSheet` se
@@ -78,6 +70,6 @@ void main() {
     debugPrint('censo hex=$totalHex material=$totalMat crudo=$totalCrudo');
     expect(totalHex, lessThanOrEqualTo(1));
     expect(totalMat, lessThanOrEqualTo(26));
-    expect(totalCrudo, lessThanOrEqualTo(38));
+    expect(totalCrudo, lessThanOrEqualTo(25));
   });
 }

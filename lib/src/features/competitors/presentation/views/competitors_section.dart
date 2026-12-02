@@ -12,6 +12,8 @@ import 'package:aero_score_app/src/features/'
 import 'package:aero_score_app/src/features/'
     'competitors/presentation/widgets/competitor_list_view.dart';
 import 'package:aero_score_app/src/shared/'
+    'presentation/widgets/aero/aero_alert_dialog.dart';
+import 'package:aero_score_app/src/shared/'
     'presentation/widgets/aero/aero_button.dart';
 import 'package:aero_score_app/src/shared/'
     'presentation/widgets/aero/aero_scroll_to_top.dart';
@@ -25,6 +27,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Alterna entre la lista y el formulario en línea. El formulario monta
 /// su propio botón de volver y gestiona su scroll interno, así que la
 /// sección lo devuelve directo, sin envolverlo en otro scroll.
+///
+/// Los textos del encabezado salen del esquema, no de ternarios de brillo,
+/// y el borrado se confirma con el diálogo del catálogo. El aviso de
+/// guardado lo emite el formulario, no la sección, para no duplicar la
+/// retroalimentación.
 class CompetitorsSection extends ConsumerStatefulWidget {
   /// Crea la sección de competidores.
   const CompetitorsSection({super.key});
@@ -54,6 +61,12 @@ class _CompetitorsSectionState extends ConsumerState<CompetitorsSection> {
   }
 
   @override
+  void dispose() {
+    _listScroll.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (_showForm) {
       return Padding(
@@ -66,13 +79,7 @@ class _CompetitorsSectionState extends ConsumerState<CompetitorsSection> {
     }
 
     final listState = ref.watch(competitorListProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark
-        ? AppColors.foregroundDark
-        : AppColors.foregroundLight;
-    final textSecondary = isDark
-        ? AppColors.mutedForegroundDark
-        : AppColors.mutedForegroundLight;
+    final scheme = Theme.of(context).colorScheme;
 
     return Stack(
       children: [
@@ -93,6 +100,8 @@ class _CompetitorsSectionState extends ConsumerState<CompetitorsSection> {
                         gradient: AppColors.getGlowGradient(),
                         borderRadius: BorderRadius.circular(12),
                       ),
+                      // Primitiva legítima: icono blanco sobre degradado
+                      // de marca fijo.
                       child: const Icon(
                         Icons.people_outline,
                         color: Colors.white,
@@ -108,7 +117,7 @@ class _CompetitorsSectionState extends ConsumerState<CompetitorsSection> {
                             'Competidores',
                             style: AppTextStyles.baseTextTheme.titleLarge
                                 ?.copyWith(
-                                  color: textPrimary,
+                                  color: scheme.onSurface,
                                   fontWeight: FontWeight.w700,
                                 ),
                           ),
@@ -117,13 +126,12 @@ class _CompetitorsSectionState extends ConsumerState<CompetitorsSection> {
                               '${list.length} competidor(es) '
                               'registrado(s)',
                               style: AppTextStyles.baseTextTheme.bodySmall
-                                  ?.copyWith(color: textSecondary),
+                                  ?.copyWith(color: scheme.onSurfaceVariant),
                             ),
                             loading: () => Text(
                               'Cargando...',
-                              style: TextStyle(
-                                color: textSecondary.withValues(alpha: 0.7),
-                              ),
+                              style: AppTextStyles.baseTextTheme.bodySmall
+                                  ?.copyWith(color: scheme.onSurfaceVariant),
                             ),
                             error: (_, _) => const SizedBox.shrink(),
                           ),
@@ -162,53 +170,29 @@ class _CompetitorsSectionState extends ConsumerState<CompetitorsSection> {
     String id,
   ) {
     unawaited(
-      showDialog<void>(
+      AeroAlertDialog.show<void>(
         context: context,
-        builder: (dialogContext) {
-          return AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            title: const Text(
-              'Eliminar Competidor',
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            content: const Text(
-              '¿Estás seguro? Esta acción no se puede deshacer.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                ),
-                child: const Text('Cancelar'),
-              ),
-              FilledButton(
-                onPressed: () {
-                  unawaited(
-                    ref
-                        .read(competitorListProvider.notifier)
-                        .deleteCompetitor(id),
-                  );
-                  Navigator.pop(dialogContext);
-                },
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.destructiveLight,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                ),
-                child: const Text('Eliminar'),
-              ),
-            ],
-          );
-        },
+        title: 'Eliminar Competidor',
+        content: '¿Estás seguro? Esta acción no se puede deshacer.',
+        icon: Icons.warning_amber_rounded,
+        iconColor: Theme.of(context).colorScheme.error,
+        actions: [
+          AeroButton(
+            label: 'Cancelar',
+            variant: AeroButtonVariant.ghost,
+            onPressed: () => Navigator.pop(context),
+          ),
+          AeroButton(
+            label: 'Eliminar',
+            variant: AeroButtonVariant.destructive,
+            onPressed: () {
+              unawaited(
+                ref.read(competitorListProvider.notifier).deleteCompetitor(id),
+              );
+              Navigator.pop(context);
+            },
+          ),
+        ],
       ),
     );
   }

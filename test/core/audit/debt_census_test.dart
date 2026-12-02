@@ -11,10 +11,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// actualiza su base al cerrar, de modo que la deuda solo puede bajar; si
 /// alguien la sube, el suite lo caza en verde.
 ///
-/// Base medida al cerrar F-AD3a: un hex fuera de la paleta, diecinueve de
-/// Material no primitivo y veinticinco crudos de widget. La sección de
-/// equipos dejó de notificar el guardado, que ya emite el formulario, y
-/// su borrado pasó al diálogo del catálogo con botones del catálogo.
+/// Base medida al cerrar F-AD3b y F-AD3c: un hex fuera de la paleta,
+/// diecinueve de Material no primitivo y diecinueve crudos de widget. Las
+/// secciones de competidores y de eventos adoptaron el diálogo y el aviso
+/// del catálogo; el resto del crudo vive en la tarjeta de rol, el panel,
+/// el enrutador y el área de puntuación, aparcada.
 ///
 /// El vehículo de una hoja no es deuda, lo es su contenido. Por esa regla
 /// `DraggableScrollableSheet` nunca contó y `showModalBottomSheet` se
@@ -70,6 +71,6 @@ void main() {
     debugPrint('censo hex=$totalHex material=$totalMat crudo=$totalCrudo');
     expect(totalHex, lessThanOrEqualTo(1));
     expect(totalMat, lessThanOrEqualTo(26));
-    expect(totalCrudo, lessThanOrEqualTo(25));
+    expect(totalCrudo, lessThanOrEqualTo(19));
   });
 }

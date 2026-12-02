@@ -3556,3 +3556,52 @@ botones crudos; dialogo del catalogo una vez; perimetro en cero; censo en 1,
 19 y 25; pruebas 133 con booleano verdadero; indice con dos rutas y cero
 extras; y pase visual del autor aprobado con reinicio completo, mostrando un
 solo aviso por guardado.
+
+## F-AD3b y F-AD3c competidores y eventos adoptan el catalogo, censo a 19, y un bloqueo de datos queda registrado
+
+Que migra. Competidores cura sus cinco crudos: el dialogo de alerta y las
+cuatro menciones de botones crudos, con cancelacion fantasma y confirmacion
+destructiva del catalogo. Eventos cura su unico crudo, el mensajero de la
+devolucion de exito, y retira el ternario de brillo y el import de paleta
+que quedaban sin uso. Ademas, en competidores los dos ternarios de texto
+pasan a roles del esquema y el subtitulo de carga deja el estilo crudo con
+alfa sin medir.
+
+Ganancia atribuida. Informaciones de 505 a 503 por las dos documentaciones
+publicas anadidas a la clase y al constructor de la seccion de eventos, que
+no tenian ninguna. Crudo de 25 a 19. Material intacto en 19.
+
+Hallazgo probado, cableado muerto. La devolucion de exito del formulario de
+evento aparece solo en la declaracion del parametro y del campo, lineas 65 y
+73, y en ninguna invocacion. La devolucion es codigo muerto. Se conserva con
+su limpieza de estado porque si el cableado se arregla hara lo correcto, y
+el cableado mismo va al residual, no se parchea aqui.
+
+DEFECTO BLOQUEANTE REGISTRADO, diferido con frente destino. Al abrir el
+selector de jueces adicionales del formulario de evento la seccion cae en
+pantalla roja con este error de tipos:
+
+    TypeError: Instance of '() => UserEntity':
+    type '() => UserEntity' is not a subtype of type '() => UserModel'
+
+No es problema de conexion con la base: es desajuste de tipos en una firma
+de fabrica, entidad de dominio contra modelo de datos en la frontera del
+repositorio. El error persiste al volver a la seccion. Clasificacion:
+bloqueante de la funcionalidad de eventos, no del resto de la aplicacion.
+Frente destino: datos y notificador de eventos, con lectura previa de los
+proveedores de datos de eventos y del repositorio de usuarios. Prioridad
+subida: se cura antes de afirmar eventos cerrado y antes de publicar.
+
+Punto ciego de la puerta, con costo concreto. El analisis estatico limpio y
+las 133 pruebas verdes no vieron este choque, porque no existe prueba del
+cableado de datos. Es la desviacion ya registrada del cliente de PocketBase
+no inyectable, y este choque es su primer costo medido. La cura del frente
+debe incluir hacer el cliente inyectable para que una prueba cubra ese
+cableado, ademas de alinear el tipo de la fabrica.
+
+Validacion. Competidores sin dialogo crudo, sin botones crudos, sin estilo
+crudo con color y sin ternarios de texto; eventos sin mensajero, sin barra
+cruda, sin tokens de exito, sin ternario y sin import de paleta; perimetro en
+cero; censo en 1, 19 y 19; pruebas 133 con booleano verdadero; indice con
+tres rutas y cero extras; y pase visual del autor aprobado sobre
+competidores, con el bloqueo de eventos declarado y diferido.

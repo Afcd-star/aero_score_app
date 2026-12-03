@@ -3641,3 +3641,34 @@ Validacion. orElse y fabrica de entidad en cero, firstOrNull presente,
 perimetro del formulario en cero errores y avisos, pruebas 133 con booleano
 verdadero, indice con una ruta y cero extras, y pase visual que confirma que
 el primer choque desaparecio y localiza el segundo con su texto exacto.
+
+## F-AD4 la tarjeta de rol adopta el catalogo y su selector pasa a hoja
+
+Que migra. Los nueve crudos de la tarjeta: el dialogo de alerta con su lista
+de teselas, la tarjeta y la tesela de Material, las tres menciones de boton
+de texto y la de boton relleno, y los dos mensajeros. El selector de rol pasa
+a hoja del catalogo con el mismo patron de tesela que los otros selectores,
+radio de seleccion, identidad por RoleBadge medido en vez del contenedor con
+alfa cableado sobre el color del rol, y confirmacion que devuelve el rol por
+el cierre de la hoja. Los avisos de rol y de estado pasan a AeroToast con
+guarda de montaje tras la espera.
+
+Decision del autor registrada. Se probo primero la hoja porque es cambio de
+superficie visible y solo el ojo lo juzga. El ojo aprobo y ademas registro
+que la hoja respira mejor que el dialogo anterior, que se veia apretado.
+
+Cierre del crudo de autenticacion. Con este gesto la tarjeta queda en cero
+crudo y el censo baja de 19 a 10; lo restante vive en el panel, el
+enrutador, inicio y puntuacion aparcada.
+
+Defecto de instrumento corregido en la misma puerta. Los greps de la puerta
+usaban coincidencia de subcadena, y Card( coincide dentro de
+RoleAssignmentCard( igual que AlertDialog( dentro de AeroAlertDialog(, asi
+que la puerta conto como crudo los nombres de las clases que lo curan. Se
+corrige a patrones con frontera de palabra, identicos a los del censo, que
+siempre dijo la verdad con diez.
+
+Validacion. Crudo con frontera de palabra en cero, catalogo presente,
+perimetro en cero, censo en 1, 19 y 10, pruebas 133 con booleano verdadero,
+indice con dos rutas y cero extras, y pase visual del autor aprobado en
+claro y oscuro sobre la tarjeta y la hoja de rol.

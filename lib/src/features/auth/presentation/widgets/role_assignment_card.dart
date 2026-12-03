@@ -2,7 +2,7 @@
 import 'dart:async';
 
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
-import 'package:aero_score_app/src/core/theme/theme_helpers.dart';
+import 'package:aero_score_app/src/core/theme/text_styles.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/'
     'user_entity.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/'
@@ -17,12 +17,21 @@ import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_badge.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_button.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_sheet.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_toast.dart';
 import 'package:flutter/material.dart';
 
 /// Tarjeta de un usuario con su rol actual y la accion de cambiarlo.
 ///
 /// Las superficies y los textos salen del esquema de tema, no de
 /// constantes cableadas, para que sea legible en claro y en oscuro.
+///
+/// El selector de rol es una hoja del catalogo con el mismo patron de
+/// tesela que los otros selectores, radio de seleccion, identidad por
+/// `RoleBadge` medido y confirmacion que devuelve el rol elegido. Los
+/// avisos de resultado salen por `AeroToast`, no por el mensajero crudo.
 class RoleAssignmentCard extends StatelessWidget {
   /// Crea la tarjeta con el usuario, su rol y el catalogo disponible.
   const RoleAssignmentCard({
@@ -49,7 +58,7 @@ class RoleAssignmentCard extends StatelessWidget {
   /// fallo en lugar de descartarlo en silencio.
   final Future<bool> Function(String userId, UserRole newRole) onRoleChanged;
 
-  /// Accion solicitada al aprobar la cuenta pendiente.
+  /// Accion solicitada al aprobar o mover el estado de la cuenta.
   final Future<bool> Function(String userId, String newStatus) onStatusChanged;
 
   @override
@@ -118,13 +127,12 @@ class RoleAssignmentCard extends StatelessWidget {
                   ],
                 ),
               ),
-              TextButton.icon(
-                onPressed: () => _showRoleDialog(context),
+              AeroButton(
+                label: 'Cambiar Rol',
                 icon: const Icon(Icons.edit_outlined, size: 16),
-                label: const Text('Cambiar Rol'),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.fuchsia,
-                ),
+                variant: AeroButtonVariant.brandSoft,
+                size: AeroButtonSize.sm,
+                onPressed: () => unawaited(_pickRole(context)),
               ),
             ],
           ),
@@ -281,150 +289,179 @@ class RoleAssignmentCard extends StatelessWidget {
     if (!context.mounted) {
       return;
     }
-    final messenger = ScaffoldMessenger.of(context);
     final ok = await onStatusChanged(user.id, action.target);
-    messenger
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            ok ? 'Cuenta actualizada.' : 'No se pudo actualizar la cuenta.',
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-  }
-
-  Future<void> _assignRole(
-    BuildContext dialogContext,
-    UserRole selectedRole,
-  ) async {
-    if (selectedRole == currentRole) {
-      Navigator.pop(dialogContext);
+    if (!context.mounted) {
       return;
     }
-    final messenger = ScaffoldMessenger.of(dialogContext);
-    Navigator.pop(dialogContext);
-    final ok = await onRoleChanged(user.id, selectedRole);
-    messenger
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            ok ? 'Rol actualizado.' : 'No se pudo actualizar el rol.',
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    if (ok) {
+      AeroToast.success(context, message: 'Cuenta actualizada.');
+    } else {
+      AeroToast.error(context, message: 'No se pudo actualizar la cuenta.');
+    }
   }
 
-  void _showRoleDialog(BuildContext context) {
-    var selectedRole = currentRole;
+  /// Abre la hoja de seleccion de rol y aplica el rol devuelto.
+  ///
+  /// Si la hoja se cierra sin elegir, o se elige el rol actual, no se
+  /// escribe nada y no se avisa nada, porque no hubo cambio.
+  Future<void> _pickRole(BuildContext context) async {
+    final selected = await showModalBottomSheet<UserRole>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _RolePickerSheet(
+        userName: user.fullName,
+        availableRoles: availableRoles,
+        initialRole: currentRole,
+      ),
+    );
+    if (selected == null || selected == currentRole || !context.mounted) {
+      return;
+    }
+    final ok = await onRoleChanged(user.id, selected);
+    if (!context.mounted) {
+      return;
+    }
+    if (ok) {
+      AeroToast.success(context, message: 'Rol actualizado.');
+    } else {
+      AeroToast.error(context, message: 'No se pudo actualizar el rol.');
+    }
+  }
+}
+
+/// Hoja de seleccion de rol con estado temporal.
+///
+/// Mismo patron de tesela que los otros selectores del catalogo: radio de
+/// seleccion, tinte de marca al elegir, y la identidad del rol pintada por
+/// `RoleBadge`, que es el par medido, en vez de un contenedor con alfa
+/// cableado sobre el color del rol.
+class _RolePickerSheet extends StatefulWidget {
+  const _RolePickerSheet({
+    required this.userName,
+    required this.availableRoles,
+    required this.initialRole,
+  });
+
+  final String userName;
+  final List<UserRole> availableRoles;
+  final UserRole initialRole;
+
+  @override
+  State<_RolePickerSheet> createState() => _RolePickerSheetState();
+}
+
+class _RolePickerSheetState extends State<_RolePickerSheet> {
+  late UserRole _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = widget.initialRole;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-
-    unawaited(
-      showDialog<void>(
-        context: context,
-        builder: (dialogContext) => StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              backgroundColor: scheme.surface,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+    return AeroSheet(
+      title: 'Asignar Rol',
+      subtitle: widget.userName,
+      headerGradient: true,
+      maxHeight: MediaQuery.of(context).size.height * 0.95,
+      onClose: () => Navigator.pop(context),
+      actions: [
+        Expanded(
+          child: AeroButton(
+            label: 'Asignar',
+            fullWidth: true,
+            onPressed: () => Navigator.pop(context, _selected),
+          ),
+        ),
+      ],
+      child: ListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        itemCount: widget.availableRoles.length,
+        itemBuilder: (ctx, i) {
+          final role = widget.availableRoles[i];
+          final isSelected = role == _selected;
+          return Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? AppColors.fuchsia.withValues(alpha: 0.08)
+                  : scheme.surfaceContainerHighest.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isSelected
+                    ? AppColors.fuchsia.withValues(alpha: 0.5)
+                    : Colors.transparent,
+                width: 2,
               ),
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Asignar Rol',
-                    style: text.titleMedium?.copyWith(
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    user.fullName,
-                    style: text.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              content: SizedBox(
-                width: double.maxFinite,
-                child: ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: availableRoles.length,
-                  itemBuilder: (context, index) {
-                    final role = availableRoles[index];
-                    final isSelected = selectedRole == role;
-                    final roleColor = ThemeHelper.getRoleColor(role, context);
-
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      color: isSelected
-                          ? roleColor.withValues(alpha: 0.1)
-                          : scheme.surfaceContainerHighest,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(
-                          color: isSelected ? roleColor : scheme.outlineVariant,
-                          width: isSelected ? 1.5 : 1,
-                        ),
-                      ),
-                      child: ListTile(
-                        onTap: () => setDialogState(() => selectedRole = role),
-                        leading: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: roleColor.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(8),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () => setState(() => _selected = role),
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: isSelected
+                                ? AppColors.fuchsia
+                                : scheme.outline,
+                            width: 2,
                           ),
-                          child: Icon(Icons.badge, color: roleColor),
+                          color: isSelected
+                              ? AppColors.fuchsia
+                              : Colors.transparent,
                         ),
-                        title: Text(
-                          role.label,
-                          style: text.bodyMedium?.copyWith(
-                            color: scheme.onSurface,
-                            fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.normal,
-                          ),
-                        ),
-                        subtitle: Text(
-                          role.description,
-                          style: text.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                        trailing: isSelected
-                            ? Icon(Icons.check_circle, color: roleColor)
+                        child: isSelected
+                            ? const Icon(
+                                Icons.check,
+                                color: Colors.white,
+                                size: 16,
+                              )
                             : null,
                       ),
-                    );
-                  },
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: Text(
-                    'Cancelar',
-                    style: TextStyle(color: scheme.onSurfaceVariant),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              role.label,
+                              style: AppTextStyles.baseTextTheme.bodyLarge
+                                  ?.copyWith(
+                                    color: scheme.onSurface,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
+                                  ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              role.description,
+                              style: AppTextStyles.baseTextTheme.bodySmall
+                                  ?.copyWith(color: scheme.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
+                      ),
+                      RoleBadge(role: role),
+                    ],
                   ),
                 ),
-                FilledButton(
-                  onPressed: () {
-                    unawaited(_assignRole(dialogContext, selectedRole));
-                  },
-                  child: const Text('Asignar'),
-                ),
-              ],
-            );
-          },
-        ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

@@ -3605,3 +3605,39 @@ cruda, sin tokens de exito, sin ternario y sin import de paleta; perimetro en
 cero; censo en 1, 19 y 19; pruebas 133 con booleano verdadero; indice con
 tres rutas y cero extras; y pase visual del autor aprobado sobre
 competidores, con el bloqueo de eventos declarado y diferido.
+
+## Micro de choque, covarianza curada en el formulario de evento y asercion del selector registrada
+
+Defecto uno, curado aqui. El mapa de jueces adicionales usaba firstWhere con
+un orElse que devolvia UserEntity sobre una lista que en tiempo de ejecucion
+es covariante, y como el tipo del parametro aparece en posicion
+contravariante, el chequeo reventaba con TypeError en la linea 626 del
+formulario. La traza completa lo localizo. Cura: busqueda segura con where mas
+firstOrNull, que no depende del tipo runtime de la lista, y sin fabricar una
+entidad falsa con usuario y correo vacios solo para pintar una etiqueta; si
+el juez no esta, la etiqueta dice que no esta disponible. El import de rol
+queda sin uso y se retira.
+
+Honestidad sobre el origen. El bloque inseguro era previo a F-AD2, pero lo
+preserve verbatim en ese frente sin marcarlo, asi que paso por mis manos y no
+lo cace. Queda declarado.
+
+Defecto dos, latente y ahora registrado. Al curar el primero quedo al
+descubierto una asercion de Material en dropdown.dart linea 1079: debe haber
+exactamente un item con el valor del campo. Revienta al reconstruir el
+selector de jueces adicionales tras elegir uno. La causa vive dentro de
+AeroSelect, pieza no leida en este hilo y precondicion de lectura de F2.2: la
+pieza recuerda internamente el valor elegido mientras el consumidor filtra
+los items para excluirlo, y valor recordado mas item ausente es la asercion.
+Clasificacion: defecto de catalogo, no de datos ni de presentacion. Frente
+destino: F-CAT y F2.2, con lectura previa de aero_select.dart. No se parchea
+en el consumidor cambiando el filtrado, porque seria esconder el defecto de la
+pieza donde no vive.
+
+Censo intacto en 1, 19 y 19: nada de esto es crudo contado ni color de
+Material, es seguridad de tipos y contrato de una pieza.
+
+Validacion. orElse y fabrica de entidad en cero, firstOrNull presente,
+perimetro del formulario en cero errores y avisos, pruebas 133 con booleano
+verdadero, indice con una ruta y cero extras, y pase visual que confirma que
+el primer choque desaparecio y localiza el segundo con su texto exacto.

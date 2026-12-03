@@ -5,7 +5,6 @@ import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/'
     'user_entity.dart';
-import 'package:aero_score_app/src/features/auth/domain/entities/user_role.dart';
 import 'package:aero_score_app/src/features/events/data/di/event_providers.dart';
 import 'package:aero_score_app/src/features/events/domain/entities/'
     'event_entity.dart';
@@ -623,20 +622,16 @@ class _AeroEventFormState extends ConsumerState<AeroEventForm> {
                     spacing: 8,
                     runSpacing: 8,
                     children: _additionalJudgeIds.map((id) {
-                      final judge = judges.firstWhere(
-                        (j) => j.id == id,
-                        orElse: () => UserEntity(
-                          id: id,
-                          username: '',
-                          email: '',
-                          firstName: 'Desconocido',
-                          lastName: '',
-                          role: UserRole.viewer,
-                          status: 'active',
-                        ),
-                      );
+                      // Búsqueda segura: la lista del proveedor puede ser
+                      // covariante en tiempo de ejecución, y un orElse que
+                      // devuelva el supertipo revienta al invocarse. No se
+                      // fabrica una entidad falsa para pintar una etiqueta.
+                      final judge = judges.where((j) => j.id == id).firstOrNull;
+                      final label = judge == null
+                          ? 'Juez no disponible'
+                          : '${judge.firstName} ${judge.lastName}';
                       return _buildJudgeChip(
-                        '${judge.firstName} ${judge.lastName}',
+                        label,
                         () => setState(
                           () => _additionalJudgeIds.remove(id),
                         ),

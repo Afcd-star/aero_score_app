@@ -142,8 +142,14 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          IconButton(
-            icon: const Icon(Icons.menu_rounded, color: Colors.white),
+          AeroButton(
+            iconOnly: true,
+            variant: AeroButtonVariant.ghost,
+            icon: const Icon(
+              Icons.menu_rounded,
+              color: Colors.white,
+              size: 24,
+            ),
             onPressed: () => setState(() => _showMenu = true),
           ),
           Expanded(
@@ -172,8 +178,14 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
               ],
             ),
           ),
-          IconButton(
-            icon: const Icon(Icons.logout_rounded, color: Colors.white),
+          AeroButton(
+            iconOnly: true,
+            variant: AeroButtonVariant.ghost,
+            icon: const Icon(
+              Icons.logout_rounded,
+              color: Colors.white,
+              size: 24,
+            ),
             onPressed: () => unawaited(_signOut()),
           ),
         ],
@@ -360,9 +372,10 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
           children: [
             Icon(
               section.iconOutlined,
-              // Primitiva legitima sobre degradado cuando esta activo;
-              // el acento por seccion es identidad de la funcionalidad.
-              color: isActive ? Colors.white : section.accentColor,
+              // Primitiva legitima sobre degradado cuando esta activo.
+              // Inactivo usa el texto variante del esquema, igual que la
+              // barra inferior, por decision del autor.
+              color: isActive ? Colors.white : scheme.onSurfaceVariant,
               size: 20,
             ),
             const SizedBox(width: 12),

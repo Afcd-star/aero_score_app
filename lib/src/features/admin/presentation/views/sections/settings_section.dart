@@ -1,12 +1,16 @@
 // lib/src/features/admin/presentation/views/sections/settings_section.dart
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/theme_provider.dart';
-import 'package:aero_score_app/src/features/auth/data/di/auth_providers.dart';
+import 'package:aero_score_app/src/features/auth/data/di/'
+    'auth_providers.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_button.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_section_card.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_section_card.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_segmented_control.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -54,7 +58,6 @@ class SettingsSection extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 16),
                 const SizedBox(height: 16),
                 _buildThemeRow(context, ref),
                 _buildSettingItem(
@@ -196,9 +199,12 @@ class SettingsSection extends ConsumerWidget {
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: Colors.grey,
+            gradient: AppColors.getGlowGradient(),
             borderRadius: BorderRadius.circular(24),
           ),
+          // Primitiva legítima: icono blanco sobre degradado de marca
+          // fijo, igual que las cabeceras de equipos, competidores,
+          // eventos y reglamento.
           child: const Icon(Icons.settings_outlined, color: Colors.white),
         ),
         const SizedBox(width: 12),
@@ -253,10 +259,9 @@ class SettingsSection extends ConsumerWidget {
               Container(
                 width: 48,
                 height: 48,
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppColors.fuchsia, AppColors.coral],
-                  ),
+                decoration: BoxDecoration(
+                  gradient: AppColors.getGlowGradient(),
+                  
                   shape: BoxShape.circle,
                 ),
                 child: Icon(icon, color: Colors.white, size: 22),
@@ -296,15 +301,9 @@ class SettingsSection extends ConsumerWidget {
   }
 
   void _showComingSoon(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature (Próximamente)'),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-        duration: const Duration(seconds: 1),
-      ),
+    AeroToast.info(
+      context,
+      message: '$feature (Próximamente)',
     );
   }
 }

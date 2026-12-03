@@ -1,12 +1,20 @@
 // lib/src/features/admin/presentation/views/sections/home_section.dart
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
-import 'package:aero_score_app/src/features/admin/data/di/admin_providers.dart';
-import 'package:aero_score_app/src/features/admin/domain/entities/activity_item_entity.dart';
-import 'package:aero_score_app/src/features/admin/domain/entities/admin_stats_entity.dart';
-import 'package:aero_score_app/src/features/admin/presentation/widgets/admin_quick_action.dart';
-import 'package:aero_score_app/src/features/admin/presentation/widgets/admin_stats_card.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_section_card.dart';
+import 'package:aero_score_app/src/features/admin/data/di/'
+    'admin_providers.dart';
+import 'package:aero_score_app/src/features/admin/domain/entities/'
+    'activity_item_entity.dart';
+import 'package:aero_score_app/src/features/admin/domain/entities/'
+    'admin_stats_entity.dart';
+import 'package:aero_score_app/src/features/admin/presentation/widgets/'
+    'admin_quick_action.dart';
+import 'package:aero_score_app/src/features/admin/presentation/widgets/'
+    'admin_stats_card.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_section_card.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +31,6 @@ class HomeSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     const headerTextPrimary = AppColors.textPrimary;
     final headerTextSecondary = AppColors.textPrimary.withValues(alpha: 0.7);
@@ -56,9 +63,9 @@ class HomeSection extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
-          
+
           statsAsync.when(
-            loading: () => _buildStatsSkeleton(cardBg, borderColor),
+            loading: _buildStatsSkeleton,
             error: (err, _) =>
                 _buildStatsError(err.toString(), theme.colorScheme.error),
             data: (stats) => _buildStatsGrid(context, stats),
@@ -95,14 +102,17 @@ class HomeSection extends ConsumerWidget {
                       child: AdminQuickAction(
                         label: 'Ver Eventos',
                         icon: Icons.event_outlined,
-                        gradientColor: isDark
-                            ? AppColors.successDark
-                            : AppColors.successLight,
-                        gradientColorEnd:
-                            (isDark
-                                    ? AppColors.roleCoachDark
-                                    : AppColors.roleCoachLight)
-                                .withValues(alpha: 0.7),
+                        // Inicio verde oscuro en ambos modos para que la
+                        // etiqueta blanca pase el umbral, tres coma tres
+                        // cero, paridad con el azulejo de marca.
+                        gradientColor: AppColors.successDark,
+                        // Extremo verde profundo opaco por modo, siete coma
+                        // cero cuatro en claro y catorce coma nueve en
+                        // oscuro con etiqueta blanca. Sin alfas: un extremo
+                        // translúcido sobre tarjeta clara lava el conjunto.
+                        gradientColorEnd: theme.brightness == Brightness.dark
+                            ? AppColors.successContainerDark
+                            : AppColors.successOnContainerLight,
                         onTap: () => context.go('/admin/events'),
                       ),
                     ),
@@ -127,58 +137,21 @@ class HomeSection extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatsSkeleton(Color cardBg, Color borderColor) {
-    return Column(
+  /// Esqueleto de las cuatro metricas mientras cargan.
+  ///
+  /// Usa la pieza del catalogo en vez de contenedores con alfas sin medir,
+  /// que era la misma deuda de placeholder que ya se curo en las listas.
+  Widget _buildStatsSkeleton() {
+    return const Column(
       children: [
-        _buildStatCardSkeleton(cardBg, borderColor),
-        const SizedBox(height: 12),
-        _buildStatCardSkeleton(cardBg, borderColor),
-        const SizedBox(height: 12),
-        _buildStatCardSkeleton(cardBg, borderColor),
-        const SizedBox(height: 12),
-        _buildStatCardSkeleton(cardBg, borderColor),
+        AeroSkeleton(height: 96),
+        SizedBox(height: 12),
+        AeroSkeleton(height: 96),
+        SizedBox(height: 12),
+        AeroSkeleton(height: 96),
+        SizedBox(height: 12),
+        AeroSkeleton(height: 96),
       ],
-    );
-  }
-
-  // ✅ SIN glow, solo fondo sólido
-  Widget _buildStatCardSkeleton(Color cardBg, Color borderColor) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: borderColor),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 80,
-                height: 12,
-                color: borderColor.withValues(alpha: 0.5),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                width: 40,
-                height: 28,
-                color: borderColor.withValues(alpha: 0.5),
-              ),
-            ],
-          ),
-          Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              color: borderColor.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -279,11 +252,14 @@ class HomeSection extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           activityAsync.when(
-            loading: () => const Center(
-              child: Padding(
-                padding: EdgeInsets.all(20),
-                child: CircularProgressIndicator(color: AppColors.fuchsia),
-              ),
+            loading: () => const Column(
+              children: [
+                AeroSkeleton(height: 52),
+                SizedBox(height: 12),
+                AeroSkeleton(height: 52),
+                SizedBox(height: 12),
+                AeroSkeleton(height: 52),
+              ],
             ),
             error: (err, _) => Center(
               child: Padding(

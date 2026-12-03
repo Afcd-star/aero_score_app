@@ -1,14 +1,20 @@
 // lib/src/features/admin/presentation/admin_section_ui.dart
-import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/features/admin/domain/admin_section.dart';
 import 'package:flutter/material.dart';
 
 /// Proyecciones visuales de las secciones del panel.
 ///
-/// Vive en presentacion porque IconData y Color son tipos de Flutter.
+/// Vive en presentacion porque IconData es un tipo de Flutter.
 /// Se conservan dos familias de iconos para no alterar el aspecto
 /// actual: linea solida en el menu lateral y redondeada en la barra
 /// inferior.
+///
+/// El acento por seccion se retiro por decision del autor: el color del
+/// catalogo carga significado, rol, facultad o estado semantico, y siete
+/// tonos arbitrarios para siete entradas de menu eran decoracion que
+/// colisionaba con los tonos de rol. El menu lateral usa ahora el mismo
+/// criterio que la barra inferior, texto variante del esquema en inactivo
+/// y degradado de marca en activo.
 extension AdminSectionUi on AdminSection {
   /// Icono de linea solida para el menu lateral.
   IconData get iconOutlined => switch (this) {
@@ -30,16 +36,5 @@ extension AdminSectionUi on AdminSection {
     AdminSection.users => Icons.manage_accounts_rounded,
     AdminSection.rules => Icons.description_rounded,
     AdminSection.settings => Icons.settings_rounded,
-  };
-
-  /// Color de acento de la seccion en el menu lateral.
-  Color get accentColor => switch (this) {
-    AdminSection.home => AppColors.fuchsia,
-    AdminSection.teams => Colors.blue,
-    AdminSection.events => Colors.green,
-    AdminSection.competitors => Colors.pink,
-    AdminSection.users => Colors.teal,
-    AdminSection.rules => Colors.orange,
-    AdminSection.settings => Colors.grey,
   };
 }

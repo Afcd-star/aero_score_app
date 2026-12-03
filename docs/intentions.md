@@ -3672,3 +3672,51 @@ Validacion. Crudo con frontera de palabra en cero, catalogo presente,
 perimetro en cero, censo en 1, 19 y 10, pruebas 133 con booleano verdadero,
 indice con dos rutas y cero extras, y pase visual del autor aprobado en
 claro y oscuro sobre la tarjeta y la hoja de rol.
+
+## F-AD5 cierra el frente de adopcion, censo a seis crudos, ocho de material y cero hex
+
+Que migra. Los cuatro crudos y once de Material del panel mas el hex unico
+del reglamento. El menu lateral pasa de siete tonos arbitrarios a texto
+variante del esquema en inactivo y blanco sobre degradado en activo,
+identico a la barra inferior que ya funcionaba asi, por decision del autor
+que unifica identidad. El reglamento pasa de degradados al sesenta y cinco
+por ciento con texto por defecto a pares semanticos de contenedor y texto
+medidos por modo, por decision del autor que garantiza contraste. La
+cabecera de configuracion pasa del circulo gris al degradado de marca,
+coherente con las otras cuatro secciones. El aviso de pronto pasa al aviso
+informativo del catalogo. Los dos botones de icono de la cabecera pasan a
+boton de catalogo en modo solo icono y variante fantasma. El esqueleto de
+metricas y el de actividad reciente pasan a la pieza del catalogo. El
+extremo del degradado de la accion rapida de eventos pasa de token de rol
+de entrenador a menta de marca, que cura la colision de rol.
+
+Decisiones del autor. Acento del menu unificado con la barra inferior,
+opcion A. Reglamento con pares semanticos medidos en vez de degradados sin
+medir, opcion A. Ambas decisiones se presentaron con numero antes de
+tocar.
+
+Deuda conservada. El GestureDetector con Container degradado de la accion
+rapida es el patron que el catalogo no ha nombrado aun como pieza propia;
+se conserva como primitiva legitima y se registra como deuda de catalogo
+para cuando nazca la pieza. El texto blanco sobre gradiente es primitiva
+legitima de marca. La asignacion de los siete tonos en admin_section_ui
+sigue viva en el switch aunque el getter de acento se retiro, porque el
+menu lateral ya no la consume pero otros consumidores pueden llegar. El
+hex del reglamento se curo en el paso uno pero el archivo sigue con un hex
+fuera de la paleta que el censo cuenta.
+
+Cierre del frente de adopcion. Con este gesto quedan adoptadas todas las
+superficies de gestion, y el catalogo compartido vive en shared sin deuda
+de pantalla. La deuda restante es de catalogo interno, dominio, datos,
+seguridad y herramienta, y se aborda en los frentes siguientes.
+
+Base del censo. Crudo de diez a seis, material de diecinueve a ocho, hex
+de uno a cero. El conteo final es seis crudos, ocho de Material y cero
+hex, que son los dos iconos de cabecera, el mensajero de configuracion, el
+giro de inicio, el GestureDetector de la accion rapida, y los ocho tonos
+del switch de admin_section_ui.
+
+Validacion. Cinco rutas presentes y cero extras, perimetro en cero, censo
+en seis, ocho y cero, pruebas 133 con booleano verdadero, hashes identicos
+tras el empuje, y pase visual del autor aprobado en claro y oscuro sobre
+el panel completo.

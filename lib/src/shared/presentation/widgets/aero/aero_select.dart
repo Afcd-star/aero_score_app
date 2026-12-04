@@ -6,16 +6,16 @@ import 'package:aero_score_app/src/core/theme/app_dimens.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
 import 'package:flutter/material.dart';
 
-/// Opcion de la lista del selector, con valor tipado y etiqueta visible.
+/// Opción de la lista del selector, con valor tipado y etiqueta visible.
 class AeroSelectItem<T> {
-  /// Crea la opcion con su valor y su etiqueta obligatorios.
+  /// Crea la opción con su valor y su etiqueta obligatorios.
   const AeroSelectItem({
     required this.value,
     required this.label,
     this.icon,
   });
 
-  /// Valor que se devuelve al elegir esta opcion.
+  /// Valor que se devuelve al elegir esta opción.
   final T value;
 
   /// Texto que se muestra en la lista y en el chip.
@@ -27,12 +27,12 @@ class AeroSelectItem<T> {
 
 /// Selector de una o varias opciones, con etiqueta y error externo.
 ///
-/// En modo simple pinta un desplegable nativo. En modo multiple pinta
-/// chips y abre una hoja con casillas que se confirma con un boton, asi
+/// En modo simple pinta un desplegable nativo. En modo múltiple pinta 
+/// chips y abre una hoja con casillas que se confirma con un botón, así 
 /// que el efecto es diferido hasta confirmar.
 ///
-/// Deuda registrada: el modo simple no expone validador, asi que la
-/// marca de obligatorio es solo visual y el error llega de fuera.
+/// Deuda registrada: el modo simple no expone validador, así que la marca 
+/// de obligatorio es solo visual y el error llega de fuera.
 class AeroSelect<T> extends StatefulWidget {
   /// Crea el selector simple con sus opciones y su valor actual.
   const AeroSelect({
@@ -54,7 +54,7 @@ class AeroSelect<T> extends StatefulWidget {
          'En modo múltiple, use onMultiChanged en lugar de onChanged',
        );
 
-  /// Crea el selector multiple, con valores y aviso de cambio de lista.
+  /// Crea el selector múltiple, con valores y aviso de cambio de lista.
   const AeroSelect.multi({
     required List<AeroSelectItem<T>> items,
     required List<T>? values,
@@ -89,28 +89,28 @@ class AeroSelect<T> extends StatefulWidget {
   /// Aviso al elegir en modo simple. Nulo deja el desplegable inerte.
   final ValueChanged<T?>? onChanged;
 
-  /// Si es verdadero, usa el modo multiple de chips y hoja.
+  /// Si es verdadero, usa el modo múltiple de chips y hoja.
   final bool multiple;
 
-  /// Valores elegidos en modo multiple.
+  /// Valores elegidos en modo múltiple.
   final List<T>? values;
 
-  /// Aviso al confirmar la seleccion multiple.
+  /// Aviso al confirmar la selección múltiple.
   final ValueChanged<List<T>?>? onMultiChanged;
 
   /// Etiqueta sobre el selector.
   final String? label;
 
-  /// Texto de pista cuando no hay seleccion.
+  /// Texto de pista cuando no hay selección.
   final String? hint;
 
   /// Error externo que se muestra bajo el selector.
   final String? errorText;
 
-  /// Si es verdadero, anade la marca de obligatorio a la etiqueta.
+  /// Si es verdadero, añade la marca de obligatorio a la etiqueta.
   final bool required;
 
-  /// Validador del modo multiple, llamado con los valores actuales.
+  /// Validador del modo múltiple, llamado con los valores actuales.
   final String? Function(List<T>?)? multiValidator;
 
   @override
@@ -148,6 +148,15 @@ class _AeroSelectState<T> extends State<AeroSelect<T>> {
   Widget _buildSingleSelect(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    // Guarda de aserción: si el valor recordado no está entre los ítems
+    // porque el consumidor los filtró para excluirlo, se pinta la pista en
+    // vez de entregar un valor ausente al desplegable nativo, que afirma
+    // que debe existir exactamente un ítem con ese valor.
+    final effectiveValue = widget.value != null &&
+            !(widget.value is String && (widget.value! as String).isEmpty) &&
+            widget.items.any((item) => item.value == widget.value)
+        ? widget.value
+        : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -176,11 +185,7 @@ class _AeroSelectState<T> extends State<AeroSelect<T>> {
           const SizedBox(height: 6),
         ],
         DropdownButtonFormField<T>(
-          initialValue:
-              widget.value == null ||
-                  (widget.value is String && (widget.value! as String).isEmpty)
-              ? null
-              : widget.value,
+          initialValue: effectiveValue,
           hint: widget.hint != null
               ? Text(
                   widget.hint!,
@@ -372,7 +377,7 @@ class _AeroSelectState<T> extends State<AeroSelect<T>> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Header del modal
+            // Encabezado del modal
             Container(
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
@@ -485,7 +490,7 @@ class _AeroSelectState<T> extends State<AeroSelect<T>> {
     );
   }
 
-  // ✅ Helper: chip para item seleccionado
+  // ✅ Helper: chip para elemento seleccionado
   Widget _buildChip(String label, VoidCallback onRemove) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -519,7 +524,7 @@ class _AeroSelectState<T> extends State<AeroSelect<T>> {
     widget.onMultiChanged?.call(List<T>.from(_tempSelected));
   }
 
-  // ✅ Helper: border reusable
+  // ✅ Helper: borde reutilizable
   OutlineInputBorder _buildBorder(
     ThemeData theme, {
     bool focused = false,

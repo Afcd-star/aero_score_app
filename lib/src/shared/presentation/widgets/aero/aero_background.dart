@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 
 /// Fondo decorativo de nivel trabajo, con lavados radiales de brillo.
 ///
-/// La base es oscura fija en ambos modos por decision de marca: el modo
+/// La base es oscura fija en ambos modos por decisión de marca: el modo
 /// claro aclara tarjetas, campos y controles, nunca el casco. Los lavados
 /// son degradados radiales que se desvanecen a transparente, sin bordes
 /// duros ni raster que ampliar.
 ///
-/// Contrato de tamano: el fondo LLENA la caja que le dan, con ajuste
-/// expandido, y no deja que su tamano lo decida el contenido. Con ajuste
+/// Contrato de tamaño: el fondo LLENA la caja que le dan, con ajuste
+/// expandido, y no deja que su tamaño lo decida el contenido. Con ajuste
 /// suelto y un contenedor sin hijo la pieza se colapsaba a cero, el color
 /// base no se pintaba y el contenido del panel se media en una caja
 /// degenerada, lo que desbordaba su barra inferior y su columna. Por eso

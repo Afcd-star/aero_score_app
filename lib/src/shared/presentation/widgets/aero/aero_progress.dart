@@ -20,10 +20,10 @@ class AeroProgress extends StatelessWidget {
 
   final bool _isLinear;
 
-  /// Tamano del indicador circular en pixeles.
+  /// Tamaño del indicador circular en pixeles.
   final double? size;
 
-  /// Proporcion del indicador lineal entre cero y uno. Nulo significa
+  /// Proporción del indicador lineal entre cero y uno. Nulo significa
   /// indeterminado.
   final double? value;
 

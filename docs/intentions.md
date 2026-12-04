@@ -3720,3 +3720,48 @@ Validacion. Cinco rutas presentes y cero extras, perimetro en cero, censo
 en seis, ocho y cero, pruebas 133 con booleano verdadero, hashes identicos
 tras el empuje, y pase visual del autor aprobado en claro y oscuro sobre
 el panel completo.
+
+## F-CAT cierra la deuda interna del catálogo y tensa los pisos del censo
+
+Qué migra. Los dos tokens de Material del diálogo de alerta, que vivían
+en las dos fábricas muertas destructive y success, cableando rojo y verde
+de la paleta dentro de una pieza compartida. El grafo de consumidores de
+ambas devolvió cero en todo el árbol, con las siete coincidencias del grep
+gordo resultando ser AeroToast.success, pieza ajena. La cura honesta es el
+retiro, no repintar color muerto. El selector simple gana una guarda que
+anula el valor efectivo cuando el valor recordado fue filtrado de los ítems
+por el consumidor, evitando la aserción interna de DropdownButtonFormField
+de exactamente un ítem con ese valor; la prueba nueva fija los dos casos,
+valor ausente pinta pista sin reventar y valor presente pinta la etiqueta.
+Se normalizan las tildes heredadas en ASCII de los cuatro archivos del
+catálogo tocado y se corrige la fidelidad documental del diálogo, que
+afirmaba que la hoja, el aviso y el menú no existían cuando ya existen con
+consumidores.
+
+Decisión del autor y hallazgo de lectura. Al leer el selector destapé deuda
+nueva que el plan no declaraba: el modo múltiple construye a mano una hoja
+con showModalBottomSheet, Container, IconButton, TextButton, ElevatedButton
+y CheckboxListTile, duplicando el patrón que AeroSheet existe para absorber,
+y su firstWhere con orElse pinta la mentira Desconocido para un valor válido
+pero filtrado. No se toca en este gesto para no inflar el frente; se
+registra como punto de decisión del autor. El renombre de la bandera
+isDashboard del fondo, cuyo nombre miente porque ya no distingue panel de
+acceso, se difiere a un micro aparte con lectura previa de sus tres
+consumidores, que no tengo leídos.
+
+Tensado de pisos, con falta de proceso declarada. La regla de la casa manda
+actualizar la base del censo al cerrar cada frente. El cierre de adopción
+bajó el árbol a cero hex, ocho de Material y seis crudos, pero dejó los
+pisos del guarda en uno, veintiséis y diez, o sea no bloqueó la ganancia de
+adopción. Y el docstring del guarda afirmaba diecinueve de Material mientras
+su propio piso decía veintiséis, dos inconsistencias latentes. Este gesto
+tensa los pisos a cero, seis y seis, lo que bloquea a la vez la ganancia de
+adopción y la de F-CAT, y reescribe el docstring con la medida real. El test
+sigue verde porque el árbol iguala el piso.
+
+Validación. Seis rutas de código y prueba presentes y cero extras, perímetro
+en cero, fábricas y tokens del diálogo en cero, guarda del selector presente
+y valor crudo ausente, ASCII vencido en cero, fidelidad corregida, pisos del
+censo en cero, seis y seis, análisis clavado en 52 errores y 3 avisos con
+503 informaciones, pruebas en 135 con booleano verdadero, y censo impreso en
+cero, seis y seis.

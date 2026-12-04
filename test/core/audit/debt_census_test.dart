@@ -11,11 +11,17 @@ import 'package:flutter_test/flutter_test.dart';
 /// actualiza su base al cerrar, de modo que la deuda solo puede bajar; si
 /// alguien la sube, el suite lo caza en verde.
 ///
-/// Base medida al cerrar F-AD4: un hex fuera de la paleta, diecinueve de
-/// Material no primitivo y diez crudos de widget. La tarjeta de rol paso
-/// su selector a hoja del catalogo y sus avisos al catalogo, y quedo en
-/// cero crudo; el resto vive en el panel, el enrutador, inicio y
-/// puntuacion, aparcada.
+/// Base medida al cerrar F-CAT, tras tensar los pisos que el frente de
+/// adopción dejó flojos: cero hex fuera de la paleta, seis de Material no
+/// primitivo y seis crudos de widget. El cierre de adopción bajó el crudo
+/// de diez a seis, el Material de diecinueve a ocho y el hex de uno a
+/// cero, pero los pisos del guarda se quedaron en uno, veintiséis y diez,
+/// o sea no bloquearon esa ganancia. F-CAT retira además los dos tokens de
+/// Material del diálogo de alerta, las dos fábricas muertas que cableaban
+/// rojo y verde, y tensa los pisos a la medida real del árbol. Los seis de
+/// Material viven en puntuación y en el enrutador, y los seis crudos igual.
+/// La tarjeta de rol pasó su selector a hoja y quedó en cero crudo; el
+/// resto aparcado es puntuación y enrutador.
 ///
 /// El vehículo de una hoja no es deuda, lo es su contenido. Por esa regla
 /// `DraggableScrollableSheet` nunca contó y `showModalBottomSheet` se
@@ -69,8 +75,8 @@ void main() {
       }
     }
     debugPrint('censo hex=$totalHex material=$totalMat crudo=$totalCrudo');
-    expect(totalHex, lessThanOrEqualTo(1));
-    expect(totalMat, lessThanOrEqualTo(26));
-    expect(totalCrudo, lessThanOrEqualTo(10));
+    expect(totalHex, lessThanOrEqualTo(0));
+    expect(totalMat, lessThanOrEqualTo(6));
+    expect(totalCrudo, lessThanOrEqualTo(6));
   });
 }

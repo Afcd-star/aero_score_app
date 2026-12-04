@@ -10,13 +10,14 @@ import 'package:flutter/material.dart';
 ///
 /// ## Cuándo usarlo:
 /// Sirve para confirmar acciones destructivas como eliminar o cancelar,
-/// para mostrar errores criticos que exigen atencion inmediata, y para
-/// alertas de seguridad o de validacion de negocio.
+/// para mostrar errores críticos que exigen atención inmediata, y para
+/// alertas de seguridad o de validación de negocio.
 ///
 /// No usarlo para formularios complejos, para información que no exige
-/// una decisión, ni para menús de opciones. Esas responsabilidades
-/// pertenecen a piezas de catálogo aún no creadas, registradas como
-/// deuda de shared. Mientras no existan no se improvisan en la vista.
+/// una decisión, ni para menús de opciones. Esas responsabilidades pertenecen 
+/// a piezas del catálogo: la hoja modal para formularios complejos, el aviso 
+/// temporal para información que no exige decisión, y el menú para listas 
+/// opciones. Se usan esas piezas, no se improvisa en la vista.
 ///
 /// ## Ejemplo básico:
 /// ```dart
@@ -58,13 +59,13 @@ class AeroAlertDialog extends StatelessWidget {
   /// Icono opcional a la izquierda del título para refuerzo visual
   final IconData? icon;
 
-  /// Color del icono (por defecto: fucsia para alerts, rojo para destructivo)
+  /// Color del icono (por defecto: fucsia para alertas, rojo para destructivo)
   final Color? iconColor;
 
   /// Callback opcional cuando el diálogo se cierra sin acción
   final VoidCallback? onDismissed;
 
-  /// Si true, el diálogo se puede cerrar tocando fuera o con retroceso.
+  /// Si es verdadero, el diálogo se puede cerrar tocando fuera o con retroceso.
   final bool barrierDismissible;
 
   @override
@@ -148,63 +149,6 @@ class AeroAlertDialog extends StatelessWidget {
         onDismissed: onDismissed,
         barrierDismissible: barrierDismissible,
       ),
-    );
-  }
-
-  /// ✅ Factory preconfigurado para alertas de confirmación destructiva
-  /// Importante: este metodo solo crea el widget. Quien lo llama debe
-  /// cerrar el dialogo con Navigator.pop.
-  AeroAlertDialog destructive({
-    required String title,
-    required String content,
-    required VoidCallback onConfirm,
-    VoidCallback? onCancel,
-  }) {
-    return AeroAlertDialog(
-      title: title,
-      content: content,
-      icon: Icons.warning_amber_rounded,
-      iconColor: Colors.red,
-      actions: [
-        TextButton(
-          onPressed: onCancel,
-          child: const Text(
-            'Cancelar',
-            style: TextStyle(color: AppColors.textSecondary),
-          ),
-        ),
-        FilledButton(
-          onPressed: onConfirm,
-          style: FilledButton.styleFrom(
-            backgroundColor: AppColors.destructiveLight,
-            foregroundColor: Colors.white,
-          ),
-          child: const Text('Eliminar'),
-        ),
-      ],
-    );
-  }
-
-  /// ✅ Factory preconfigurado para alertas de éxito/información
-  /// Importante: este metodo solo crea el widget. Quien lo llama debe
-  /// cerrar el dialogo con Navigator.pop.
-  AeroAlertDialog success({
-    required String title,
-    required String content,
-    String? confirmLabel,
-    VoidCallback? onConfirm,
-  }) {
-    return AeroAlertDialog(
-      title: title,
-      content: content,
-      icon: Icons.check_circle_outline,
-      iconColor: Colors.green,
-      actions: [
-        FilledButton(
-          onPressed: onConfirm,
-          child: Text(confirmLabel ?? 'Aceptar'),
-        ),
-      ],
     );
   }
 }

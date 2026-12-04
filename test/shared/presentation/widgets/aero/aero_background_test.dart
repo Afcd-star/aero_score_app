@@ -53,7 +53,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: AeroBackground(
-            isDashboard: true,
+            reducedGlow: true,
             child: SafeArea(
               bottom: false,
               child: Column(

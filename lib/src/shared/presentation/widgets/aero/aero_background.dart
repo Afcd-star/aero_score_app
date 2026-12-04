@@ -12,10 +12,14 @@ import 'package:flutter/material.dart';
 /// Contrato de tamaño: el fondo LLENA la caja que le dan, con ajuste
 /// expandido, y no deja que su tamaño lo decida el contenido. Con ajuste
 /// suelto y un contenedor sin hijo la pieza se colapsaba a cero, el color
-/// base no se pintaba y el contenido del panel se media en una caja
+/// base no se pintaba y el contenido del panel se medía en una caja
 /// degenerada, lo que desbordaba su barra inferior y su columna. Por eso
 /// exige restricciones acotadas, que es lo que entregan los tres
 /// consumidores actuales, todos cuerpos de andamiaje o pilas acotadas.
+///
+/// El parámetro reducedGlow reduce la fuerza de los lavados de 0.3 a 0.2
+/// y suprime el tercer lavado violeta, para superficies que necesitan
+/// menos intensidad visual.
 ///
 /// Regla de acoplamiento: como este fondo no sigue el brillo, todo lo
 /// que se pinta encima, texto y barra de estado, usa color claro fijo y
@@ -25,14 +29,14 @@ class AeroBackground extends StatelessWidget {
   const AeroBackground({
     required this.child,
     super.key,
-    this.isDashboard = false,
+    this.reducedGlow = false,
   });
 
   /// Contenido que se pinta sobre el fondo.
   final Widget child;
 
-  /// Si es verdadero, usa la variante de panel, con menos brillo.
-  final bool isDashboard;
+  /// Si es verdadero, reduce la fuerza de los lavados y suprime el tercero.
+  final bool reducedGlow;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +56,7 @@ class AeroBackground extends StatelessWidget {
   /// brillo difuso que un circulo desenfocado, sin imagen ni filtro, y
   /// por tanto sin costo de raster ni bordes duros.
   List<Widget> _buildGlowWashes(BuildContext context) {
-    final strength = isDashboard ? 0.2 : 0.3;
+    final strength = reducedGlow ? 0.2 : 0.3;
 
     return [
       Positioned(
@@ -73,7 +77,7 @@ class AeroBackground extends StatelessWidget {
           inner: AppColors.glowFuchsia,
         ),
       ),
-      if (!isDashboard)
+      if (!reducedGlow)
         Positioned(
           right: -140,
           top: MediaQuery.of(context).size.height * 0.30,

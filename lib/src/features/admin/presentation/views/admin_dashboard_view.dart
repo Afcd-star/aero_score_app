@@ -115,7 +115,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
       body: Stack(
         children: [
           AeroBackground(
-            isDashboard: true,
+            reducedGlow: true,
             child: SafeArea(
               bottom: false,
               child: Column(

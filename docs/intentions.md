@@ -3806,3 +3806,36 @@ Deuda nueva registrada. La hoja hecha a mano del modo multiple del
 selector duplica lo que la hoja del catalogo absorbe, y pinta Desconocido
 para un valor valido pero filtrado. Migrarla es cambio grande y queda como
 punto de decision del autor, no como parche silencioso.
+
+## F-CAT-R renombre de la bandera del fondo, de isDashboard a reducedGlow
+
+Que se hace. El parametro isDashboard de AeroBackground se renombra a
+reducedGlow, que describe su efecto real: reducir la fuerza de los lavados
+de 0.3 a 0.2 y suprimir el tercer lavado violeta. El nombre viejo sugeria
+identidad de rol cuando en realidad describe intensidad de efecto visual,
+y ya no distinguia panel de acceso porque el acceso usa imagen.
+
+Consumidores, con correccion de conteo mia. Declare que solo el panel
+pasaba la bandera explicita, cuando son dos: la prueba de contrato del
+fondo tambien la pasa, y por eso el editor la renombro en el mismo gesto.
+Mi grafo de consumidores miro las vistas y olvido que una prueba que
+construye la pieza con el parametro nombrado es un consumidor tan real
+como una vista. La guarda de rutas extras del bloque anterior cazo la
+omision haciendo su trabajo, y este gesto la incorpora como tercera ruta
+en vez de dejarla como residuo. Los otros dos consumidores, el marcador
+de modulo y la vista de rol desconocido, usan el valor por defecto y
+quedan intactos.
+
+Cambio mecanico, sin alteracion de render. El efecto es identico antes y
+despues del renombre, asi que el pase visual del panel en F-AD5 sigue
+valido y no se pide ojo nuevo.
+
+Entrada de changelog pendiente. Conforme a la practica establecida con los
+micros, la entrada de changelog de este frente viaja al proximo gesto
+documental. Queda registrada aqui como pendiente para que no se evapore,
+que es el hueco que el frente documental vino a cerrar.
+
+Validacion. isDashboard en cero en todo el arbol incluida la carpeta de
+pruebas, reducedGlow presente en pieza, panel y prueba, consumidores por
+defecto intactos, perimetro en cero, analisis y pruebas sin movimiento en
+52, 3, 503 y 135, e indice con tres rutas y cero extras.

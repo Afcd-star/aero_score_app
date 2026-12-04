@@ -1,21 +1,21 @@
 # Plan de frentes restantes, con criterios de aceptación
 
 Estado medido al reescribir este plan.
-* HEAD al redactar: 678b895, cierre del frente de adopción.
+* HEAD al redactar: 44ec04b, cierre de la deuda interna del catálogo.
 * Analizador del CLI con alcance del config: 52 errores, 3 avisos, 503
-  informaciones. Pruebas verdes: 133.
-* Censo de deuda: 0 hex fuera de la paleta, 8 de Material no primitivo,
-  6 crudos de widget.
+  informaciones. Pruebas verdes: 135.
+* Censo de deuda: 0 hex, 6 de Material no primitivo y 6 crudos de widget.
 * Reparto medido de los 6 crudos: puntuación 5 y enrutador 1.
-* Reparto medido de los 8 de Material: puntuación 5, diálogo de alerta del
-  catálogo 2 y enrutador 1.
-* Los 52 errores viven todos en puntuación, hipótesis coherente con el
-  reparto histórico y verificable por área en F-DOC-3 antes de afirmarse
-  como hecho en README e informe.
-* Este plan sustituye al anterior, cuya base quedó vencida por quince
-  commits de catálogo, adopción y micros. El HEAD y las cifras que este
-  plan reemplaza viven en el historial de git, que es su fuente de
-  procedencia, no este documento.
+* Reparto medido de los 6 de Material: puntuación 5 y enrutador 1.
+
+Los 52 errores viven todos en puntuación, hipótesis coherente con el
+reparto histórico y verificable por área en F-DOC-3 antes de afirmarse
+como hecho en README e informe.
+
+Este plan sustituye al anterior, cuya base quedó vencida por quince
+commits de catálogo, adopción y micros. El HEAD y las cifras que este
+plan reemplaza viven en el historial de git, que es su fuente de
+procedencia, no este documento.
 
 ## Principios de orden
 
@@ -66,25 +66,27 @@ Estado medido al reescribir este plan.
 
 | Orden | Frente | Naturaleza | Puerta | Precondición de lectura | Base esperada al cerrar | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | F-DOC | documental | número y grep | esta guía personal, la bitácora viva y los textos del repo desde disco | documentos iguales al árbol | en curso, subgesto 1 de 4 |
-| 2 | F-CAT | catálogo interno | grep, prueba y ojo propagado | aero_alert_dialog, aero_select, aero_background, aero_progress | material 6 | pendiente |
-| 3 | F-REG | dominio y datos | prueba y ojo | entidades de equipo y competidor, selector, medidor con datos reales | reglas en tres fronteras | pendiente |
-| 4 | F-EVT-DATOS | datos, bloqueante | prueba de repositorio | repositorio de eventos, proveedores de datos, cliente | eventos crean y leen | pendiente |
-| 5 | F-AUDIT | backend y datos | prueba de repositorio y ojo | proveedor de actividad, entidad, migraciones | auditoría real, inferencia retirada | pendiente, depende de backend |
-| 6 | F-ROLES-SEED | backend y datos | prueba de lectura y ojo del guard | esquema de Roles, sembrado, consumidor del permiso | roles con permisos reales | pendiente, depende de backend |
-| 7 | F3.3 | dominio | prueba numérica de contraste | entidad y modelo de usuario, enrutador, filtro, tarjeta | cero literales de estado | pendiente |
-| 8 | F-SEC | seguridad de datos | prueba con casos escritos | repositorios y escapador de filtros | cero interpolación sin escapar | pendiente |
-| 9 | F-RES | residual | grep y prueba | grafo de consumidores de cada pieza muerta | crudo 5, material 5 | pendiente |
-| 10 | F2.1 | dominio y presentación | grep y ojo | vistas con validadores, decisión de códigos o cadenas | mensajes desde catálogo | pendiente |
-| 11 | F2.2 | superficie | prueba de widget y ojo | aero_select y aero_textarea | validación al primer desenfoque | pendiente |
-| 12 | F4.1 | herramienta | gate global y pub outdated | versiones objetivo verificadas | cero aviso de cadena | pendiente |
-| 13 | F5.1 | construcción | prueba y esquema vivo | esquema de PocketBase y modelos de puntuación | errores 0, crudo 0, material 0 | pendiente |
-| 14 | F5.2 | construcción | ojo con datos reales | salida de puntuación construida | visitante con destino propio | pendiente |
-| 15 | F5.3 | backend, datos y presentación | ojo y prueba de subida | migraciones de Teams reconciliadas | planilla real | pendiente |
-| 16 | F0.2 | superficie y nativo | parada completa y ojo | main y paleta | corte de capa invisible | pendiente |
-| 17 | F6.1 | nativo y seguridad | dispositivo y release | manifiestos y F-ROLES-SEED cerrado | release con red y guard dinámico | pendiente |
-| 18 | F6.2 | backend y dominio | ciclo offline completo | colección de cola en migración | ciclo reconcilia | pendiente |
-| 19 | F7.1 | documental y versión | número | estado final del árbol | versión, changelog, informe y etiqueta atados | pendiente |
+| 1 | F-DOC | documental | número y grep | textos vivos del repo | documentos iguales al árbol | (Frente completado) ca834f8 |
+| 2 | F-CAT | catálogo interno | grep, prueba y ojo propagado | diálogo, selector, fondo y progreso | material 6 | (Frente completado) 44ec04b |
+| 3 | F-CAT-R | catálogo interno | grep y prueba | los tres consumidores del fondo | cero referencias al nombre viejo | pendiente |
+| 4 | F3.3 | dominio | prueba numérica | entidad y modelo de usuario, enrutador, filtro, tarjeta | cero literales de estado | pendiente |
+| 5 | F-USERS | presentación de autenticación | grep, prueba y ojo | sección de usuarios, su proveedor, entrada de menú, regla de creación del servidor | crear usuario activo, filtros colapsables, sección renombrada | pendiente |
+| 6 | F-REG | dominio y datos | prueba y ojo | entidades de equipo y competidor, selector, medidor con datos reales | reglas en tres fronteras | pendiente |
+| 7 | F-EVT-DATOS | datos, bloqueante | prueba de repositorio | repositorio de eventos, proveedores de datos, cliente | eventos crean y leen | pendiente |
+| 8 | F-AUDIT | backend y datos | prueba de repositorio y ojo | proveedor de actividad, entidad, migraciones | auditoría real, inferencia retirada | pendiente, depende de backend |
+| 9 | F-ROLES-SEED | backend y datos | prueba de lectura y ojo del guard | esquema de Roles, sembrado, consumidor del permiso | roles con permisos reales | pendiente, depende de backend |
+| 10 | F-SEC | seguridad de datos | prueba con casos escritos | repositorios y escapador de filtros | cero interpolación sin escapar | pendiente |
+| 11 | F-RES | residual | grep y prueba | grafo de consumidores de cada pieza muerta | crudo 5, material 5 | pendiente |
+| 12 | F2.1 | dominio y presentación | grep y ojo | vistas con validadores, decisión de códigos o cadenas | mensajes desde catálogo | pendiente |
+| 13 | F2.2 | superficie | prueba de widget y ojo | aero_select y aero_textarea | validación al primer desenfoque | pendiente |
+| 14 | F4.1 | herramienta | gate global y pub outdated | versiones objetivo verificadas | cero aviso de cadena | pendiente |
+| 15 | F5.1 | construcción | prueba y esquema vivo | esquema de PocketBase y modelos de puntuación | errores 0, crudo 0, material 0 | pendiente |
+| 16 | F5.2 | construcción | ojo con datos reales | salida de puntuación construida | visitante con destino propio | pendiente |
+| 17 | F5.3 | backend, datos y presentación | ojo y prueba de subida | migraciones de Teams reconciliadas | planilla real | pendiente |
+| 18 | F0.2 | superficie y nativo | parada completa y ojo | main y paleta | corte de capa invisible | pendiente |
+| 19 | F6.1 | nativo y seguridad | dispositivo y release | manifiestos y F-ROLES-SEED cerrado | release con red y guard dinámico | pendiente |
+| 20 | F6.2 | backend y dominio | ciclo offline completo | colección de cola en migración | ciclo reconcilia | pendiente |
+| 21 | F7.1 | documental y versión | número | estado final del árbol | versión, changelog, informe y etiqueta atados | pendiente |
 
 ## Subgestos de F-DOC, en orden
 
@@ -129,6 +131,37 @@ Estado medido al reescribir este plan.
 * F-AD5 panel, identidad del menú y reglamento unificados (Frente
   completado) 678b895
 * F3.1 y F3.2 cerrados en lo medido, con residuo reasignado a F-SEC y F-RES
+* F-DOC-1 plan de frentes reescrito con orden vigente (Frente completado)
+  f38c862
+* F-DOC-2 guía del catálogo contra el árbol (Frente completado) f277352
+* F-DOC-3 README e informe reconciliados (Frente completado) 8e98297
+* F-DOC-4 changelog con hash por entrada (Frente completado) ca834f8
+* F-CAT fábricas muertas fuera, aserción del selector curada y pisos del
+  censo tensados a cero, seis y seis (Frente completado) 44ec04b
+
+## Criterios de los frentes nuevos
+
+### F-CAT-R renombre de la bandera del fondo
+* El nombre isDashboard miente: ya no distingue panel de acceso, porque el
+  acceso usa imagen. Su efecto real es reducir la fuerza del lavado y
+  suprimir el tercero.
+* Precondición de lectura: los tres consumidores, el tablero del panel, la
+  vista del marcador de módulo y la vista de rol desconocido.
+* Puerta: cero referencias al nombre viejo en todo el árbol, análisis y
+  pruebas sin movimiento, y ojo de no regresión en los tres consumidores.
+
+### F-USERS presentación de usuarios
+* Botón de crear usuario en la sección, con el usuario naciendo activo por
+  decisión del autor.
+* Filtros de estado y de rol dentro de un colapsable del catálogo, con la
+  barra de búsqueda conservada.
+* Renombre de la sección, del proveedor y de la entrada de menú, que hoy
+  dicen gestión de roles y gestionan usuarios, roles y estados.
+* Precondición de seguridad: leer la regla de creación de la colección en
+  el servidor. Si el usuario nace activo y la creación no está restringida
+  a administrador, cualquiera podría saltarse la cola de aprobación.
+* Decisión pendiente del autor: si el administrador fija la contraseña
+  inicial o el usuario la define después. No se asume.
 
 ## Absorciones y reasignaciones, con razón
 
@@ -163,6 +196,13 @@ Estado medido al reescribir este plan.
 * Punto ciego de la puerta: sin prueba del cableado de datos, un choque de
   tipos pasó con 133 pruebas verdes. Su cura, cliente inyectable más prueba
   de repositorio, vive en F-EVT-DATOS.
+* Creación de usuario activo sin verificar la regla del servidor: si la
+  creación no exige administrador, nacer activo es una puerta trasera a la
+  cola de aprobación. Destino F-USERS, como precondición de seguridad.
+* Hoja hecha a mano en el modo múltiple del selector, con casillas y
+  botones crudos que duplican lo que la hoja del catálogo absorbe, y un
+  valor válido pero filtrado que se pinta como Desconocido. Destino: punto
+  de decisión del autor, migrarla es cambio grande y no se parchea.
 
 ## Notas de riesgo del plan
 

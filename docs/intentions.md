@@ -3765,3 +3765,44 @@ y valor crudo ausente, ASCII vencido en cero, fidelidad corregida, pisos del
 censo en cero, seis y seis, análisis clavado en 52 errores y 3 avisos con
 503 informaciones, pruebas en 135 con booleano verdadero, y censo impreso en
 cero, seis y seis.
+
+## F-DOC-5 registro de frentes nuevos y decision de usuario creado activo
+
+Falta de proceso propia, declarada. Cerre F-DOC en sus cuatro subgestos y
+F-CAT sin marcar su cierre en el plan del repo, que siguio diciendo en
+curso y pendiente, y su cabecera siguio declarando 133 pruebas y 8 de
+Material cuando el arbol tiene 135 y 6. La regla de marcar el cierre la
+escribi yo y la incumpli cinco veces seguidas. Este gesto la paga.
+
+Que se hace. El plan refresca su cabecera con la medida viva, marca F-DOC
+y F-CAT como completados con sus hashes, e inserta F-CAT-R y F-USERS con
+sus criterios. El changelog gana las dos entradas que faltaban, la del
+cierre documental y la del catalogo. El anexo historico del cierre de
+adopcion no se muta, igual que la seccion cinco del informe.
+
+Reordenamiento propuesto con razon de dependencia. F3.3 y F-USERS suben
+por delante de F-REG. El formulario de crear usuario escribe el estado de
+la cuenta, y escribirlo antes del enumerado de F3.3 cablea el literal que
+ese frente va a reescribir, o sea trabajo doble. Y el autor pidio usuarios
+antes de eventos.
+
+Decision de producto del autor. El usuario creado por el administrador
+nace activo. La cola de aprobacion existe para que un desconocido no entre
+solo, no para hacerle doble trabajo a quien ya esta autenticado y
+autorizado. Crearlo pendiente obligaria al administrador a aprobar lo que
+acaba de crear.
+
+Consecuencia de seguridad, precondicion de F-USERS. Si el usuario nace
+activo, la regla de creacion de la coleccion en el servidor tiene que
+exigir administrador. Si no lo exige, cualquier cliente podria crear
+cuentas activas y saltarse la cola entera, y nacer activo se convierte en
+puerta trasera. Se lee la regla antes de escribir el boton, no despues.
+
+Decision pendiente del autor, no asumida. Si el administrador fija la
+contrasena inicial o el usuario la define despues. Cambia el formulario y
+el contrato, asi que se pregunta.
+
+Deuda nueva registrada. La hoja hecha a mano del modo multiple del
+selector duplica lo que la hoja del catalogo absorbe, y pinta Desconocido
+para un valor valido pero filtrado. Migrarla es cambio grande y queda como
+punto de decision del autor, no como parche silencioso.

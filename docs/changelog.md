@@ -22,6 +22,8 @@ mezclar naturalezas en este gesto.
   con sus citas reconciliadas. Sin hash individual trazado, misma nota.
 * G1 a G5 y RoleBadge, frente de creación del catálogo (244a03d).
 * F-CENSO guarda del censo y exclusión de la capa de tema (163856e).
+* F-CAT retira las fábricas muertas del diálogo, cura la aserción del
+  selector y tensa los pisos del censo a cero, seis y seis (44ec04b).
 
 ### Adopción de superficies de gestión
 
@@ -52,6 +54,7 @@ mezclar naturalezas en este gesto.
 * F-DOC-1 reescribe el plan de frentes con el orden vigente (f38c862).
 * F-DOC-2 reescribe la guía del catálogo contra el árbol (f277352).
 * F-DOC-3 reconcilia README e informe con la medición fresca (8e98297).
+* F-DOC-4 rellena la traza de frentes con hash por entrada (ca834f8).
 
 ## 0.3.0 - Gestion de usuarios y aprobacion cerradas
 

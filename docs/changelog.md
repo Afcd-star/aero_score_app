@@ -48,6 +48,8 @@ mezclar naturalezas en este gesto.
   (e033e3e).
 * Micro contrato de llenado del fondo y desbordes del panel (c1d08d4).
 * Micro covarianza del firstWhere de jueces adicionales (e80b607).
+* F-CAT-R renombra la bandera del fondo a reducedGlow, que describe su
+  efecto real, con la prueba del fondo como tercer consumidor (b900c22).
 
 ### Documental
 
@@ -55,6 +57,18 @@ mezclar naturalezas en este gesto.
 * F-DOC-2 reescribe la guía del catálogo contra el árbol (f277352).
 * F-DOC-3 reconcilia README e informe con la medición fresca (8e98297).
 * F-DOC-4 rellena la traza de frentes con hash por entrada (ca834f8).
+* F-DOC-5 registra los frentes nuevos, marca los cierres pendientes y fija
+  la decisión de que el usuario creado por el administrador nace activo
+  (48ac509).
+
+### Dominio y datos
+
+* F3.3 enumera el estado de cuenta y retira los literales sueltos de
+  entidad, modelo, enrutador, repositorios, notificadores, sección,
+  tarjeta y vista pendiente, más sus tres pruebas. La conversión al
+  backend vive en storageValue y la lectura en fromStorage con caso
+  desconocido. El registro escribe storageValue y no el objeto enumerado
+  (ec24908).
 
 ## 0.3.0 - Gestion de usuarios y aprobacion cerradas
 

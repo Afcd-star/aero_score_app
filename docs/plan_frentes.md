@@ -1,8 +1,8 @@
 # Plan de frentes restantes, con criterios de aceptación
 
 Estado medido al reescribir este plan.
-* HEAD al redactar: 44ec04b, cierre de la deuda interna del catálogo.
-* Analizador del CLI con alcance del config: 52 errores, 3 avisos, 503
+* HEAD al redactar: ec24908, cierre del enumerado de estado de cuenta.
+* Analizador del CLI con alcance del config: 52 errores, 3 avisos, 501
   informaciones. Pruebas verdes: 135.
 * Censo de deuda: 0 hex, 6 de Material no primitivo y 6 crudos de widget.
 * Reparto medido de los 6 crudos: puntuación 5 y enrutador 1.
@@ -68,8 +68,8 @@ procedencia, no este documento.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | F-DOC | documental | número y grep | textos vivos del repo | documentos iguales al árbol | (Frente completado) ca834f8 |
 | 2 | F-CAT | catálogo interno | grep, prueba y ojo propagado | diálogo, selector, fondo y progreso | material 6 | (Frente completado) 44ec04b |
-| 3 | F-CAT-R | catálogo interno | grep y prueba | los tres consumidores del fondo | cero referencias al nombre viejo | pendiente |
-| 4 | F3.3 | dominio | prueba numérica | entidad y modelo de usuario, enrutador, filtro, tarjeta | cero literales de estado | pendiente |
+| 3 | F-CAT-R | catálogo interno | grep y prueba | los tres consumidores del fondo | cero referencias al nombre viejo | (Frente completado) b900c22 |
+| 4 | F3.3 | dominio | prueba numérica | entidad y modelo de usuario, enrutador, filtro, tarjeta | cero literales de estado | (Frente completado) ec24908 |
 | 5 | F-USERS | presentación de autenticación | grep, prueba y ojo | sección de usuarios, su proveedor, entrada de menú, regla de creación del servidor | crear usuario activo, filtros colapsables, sección renombrada | pendiente |
 | 6 | F-REG | dominio y datos | prueba y ojo | entidades de equipo y competidor, selector, medidor con datos reales | reglas en tres fronteras | pendiente |
 | 7 | F-EVT-DATOS | datos, bloqueante | prueba de repositorio | repositorio de eventos, proveedores de datos, cliente | eventos crean y leen | pendiente |
@@ -138,6 +138,12 @@ procedencia, no este documento.
 * F-DOC-4 changelog con hash por entrada (Frente completado) ca834f8
 * F-CAT fábricas muertas fuera, aserción del selector curada y pisos del
   censo tensados a cero, seis y seis (Frente completado) 44ec04b
+* F-DOC-5 registro de frentes nuevos y decisión de usuario activo
+  (Frente completado) 48ac509
+* F-CAT-R renombre de la bandera del fondo a reducedGlow, con su prueba
+  como tercer consumidor (Frente completado) b900c22
+* F3.3 enumerado de estado de cuenta con storageValue en la frontera de
+  datos, quince rutas (Frente completado) ec24908
 
 ## Criterios de los frentes nuevos
 

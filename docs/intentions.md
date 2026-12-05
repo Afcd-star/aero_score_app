@@ -3890,3 +3890,40 @@ positivo, frontera de datos con storageValue, perimetro en cero en las
 quince rutas, analisis en 52 y 3 con 501 informaciones, pruebas en 135
 con booleano verdadero, censo intacto en 0, 6 y 6, e indice con quince
 rutas y cero extras.
+
+## Marcado de cierre atrasado, y la regla pasa de disciplina a mecanica
+
+Tercera violacion de la regla propia. El plan exige marcar el titulo de
+cada frente con Frente completado y su hash al cerrarlo, y anadir su
+entrada al changelog. Cerre F-DOC-5, F-CAT-R y F3.3 sin hacerlo, asi que
+el plan siguio diciendo pendientes y su cabecera siguio declarando
+44ec04b con 503 informaciones cuando el arbol va por ec24908 con 501. La
+regla quedo en disciplina del lead en vez de en guarda del bloque, y la
+disciplina fallo tres veces seguidas.
+
+Contramedida mecanica adoptada. Desde el frente siguiente, todo commit de
+cierre de frente lleva su marca en el plan y su entrada de changelog en
+el mismo gesto, como rutas del commit, no diferidas a un gesto documental
+posterior. El precio son dos rutas documentales mas por cierre y es el
+precio correcto, porque el autor pidio traza de retroceso explicitamente
+y una traza que se paga despues es una traza que se evapora.
+
+Que paga este gesto. La cabecera del plan pasa a ec24908 con 52 errores,
+3 avisos, 501 informaciones y 135 pruebas. Las filas de F-CAT-R y F3.3
+pasan a completadas con b900c22 y ec24908. La lista de cerrados gana las
+tres entradas. El changelog gana las tres entradas que faltaban, con
+seccion nueva de Dominio y datos para el enumerado, que no es catalogo ni
+adopcion ni documental. El anexo historico del cierre de adopcion no se
+muta, igual que la seccion cinco del informe.
+
+Precondiciones de F-USERS declaradas, no asumidas. Falta leer la regla de
+creacion de la coleccion de usuarios en el servidor, que decide si nacer
+activo es seguro o puerta trasera a la cola de aprobacion. Falta la firma
+del colapsable del catalogo y el catalogo de secciones para el renombre.
+Y falta la decision del autor sobre la contrasena inicial del usuario
+creado por el administrador.
+
+Validacion. Cabecera viva presente y vencida ausente, anexo intacto,
+marcas de cierre presentes, tres hashes verificados como commit real por
+git, seccion nueva del changelog presente, analisis y pruebas sin
+movimiento, e indice con dos rutas y cero extras.

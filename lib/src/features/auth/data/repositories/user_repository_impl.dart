@@ -3,6 +3,7 @@ import 'package:aero_score_app/src/core/error/failures.dart';
 import 'package:aero_score_app/src/core/utils/pocketbase_filter.dart';
 import 'package:aero_score_app/src/features/auth/'
     'data/models/user_model.dart';
+import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
 import 'package:aero_score_app/src/features/auth/'
     'domain/entities/user_entity.dart';
 import 'package:aero_score_app/src/features/auth/'
@@ -20,26 +21,29 @@ class UserRepositoryImpl implements UserRepository {
 
   @override
   Future<Either<Failure, List<UserEntity>>> getAllUsers({
-    String? search}) async {
+    String? search,
+  }) async {
     try {
       String? filter;
       if (search != null && search.isNotEmpty) {
         final s = escapeFilterValue(search);
-        filter = '(username ~ "$s") || (email ~ "$s") || '
+        filter =
+            '(username ~ "$s") || (email ~ "$s") || '
             '(firstName ~ "$s") || (lastName ~ "$s")';
       }
 
-      final records = await _client.collection('users').getFullList(
-        sort: '-created',
-        filter: filter,
-      );
+      final records = await _client
+          .collection('users')
+          .getFullList(
+            sort: '-created',
+            filter: filter,
+          );
 
       final users = records
           .map((record) => UserModel.fromPocketBase(record).toEntity())
           .toList();
 
       return Right(users);
-      
     } on ClientException catch (e) {
       final responseData = e.response;
       final errorMessage = responseData['message'] as String? ?? e.toString();
@@ -55,12 +59,16 @@ class UserRepositoryImpl implements UserRepository {
     required UserRole newRole,
   }) async {
     try {
-      await _client.collection('users').update(userId, body: {
-        'role': newRole.value,
-      });
+      await _client
+          .collection('users')
+          .update(
+            userId,
+            body: {
+              'role': newRole.value,
+            },
+          );
 
       return const Right(null);
-      
     } on ClientException catch (e) {
       final responseData = e.response;
       final errorMessage = responseData['message'] as String? ?? e.toString();
@@ -73,12 +81,17 @@ class UserRepositoryImpl implements UserRepository {
   @override
   Future<Either<Failure, void>> updateUserStatus({
     required String userId,
-    required String newStatus,
+    required AccountStatus newStatus,
   }) async {
     try {
-      await _client.collection('users').update(userId, body: {
-        'status': newStatus,
-      });
+      await _client
+          .collection('users')
+          .update(
+            userId,
+            body: {
+              'status': newStatus.storageValue,
+            },
+          );
       return const Right(null);
     } on ClientException catch (e) {
       final responseData = e.response;

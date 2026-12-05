@@ -1,5 +1,6 @@
 // test/features/auth/support/fake_user_repository.dart
 import 'package:aero_score_app/src/core/error/failures.dart';
+import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_entity.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_role.dart';
 import 'package:aero_score_app/src/features/auth/domain/repositories/user_repository.dart';
@@ -43,7 +44,7 @@ class FakeUserRepository implements UserRepository {
   @override
   Future<Either<Failure, void>> updateUserStatus({
     required String userId,
-    required String newStatus,
+    required AccountStatus newStatus,
   }) async {
     if (failIds.contains(userId)) {
       return const Left<Failure, void>(ServerFailure(message: 'fallo'));

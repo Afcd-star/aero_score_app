@@ -110,7 +110,7 @@ class PendingApprovalView extends ConsumerWidget {
                         const SizedBox(height: 8),
                         _buildInfoRow('Usuario', user.username, scheme),
                         _buildInfoRow('Email', user.email, scheme),
-                        _buildInfoRow('Estado', user.status, scheme),
+                        _buildInfoRow('Estado', user.status.label, scheme),
                       ],
                     ),
                   ),

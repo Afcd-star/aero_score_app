@@ -2,6 +2,7 @@
 import 'package:aero_score_app/src/core/error/failures.dart';
 import 'package:aero_score_app/src/features/auth/'
     'data/models/user_model.dart';
+import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
 import 'package:aero_score_app/src/features/auth/'
     'domain/entities/user_entity.dart';
 import 'package:aero_score_app/src/features/auth/'
@@ -102,7 +103,7 @@ class AuthRepositoryImpl implements AuthRepository {
           'firstName': firstName,
           'lastName': lastName,
           'role': 'Viewer',
-          'status': 'Pending Approval',
+          'status': AccountStatus.pendingApproval.storageValue,
         },
       );
       return const Right(null);
@@ -256,7 +257,7 @@ class AuthRepositoryImpl implements AuthRepository {
           await _client.collection('users').getOne(userId);
       final user = UserModel.fromPocketBase(record).toEntity();
 
-      if (user.status != 'Active') {
+      if (user.status != AccountStatus.active) {
         await _clearSession();
         return const Left(
           AuthFailure.sessionExpired(

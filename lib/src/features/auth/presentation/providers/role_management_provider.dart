@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:aero_score_app/src/features/auth/data/di/auth_providers.dart';
+import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_entity.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_role.dart';
 import 'package:aero_score_app/src/features/auth/domain/repositories/user_repository.dart';
@@ -28,7 +29,7 @@ class RoleManagementState {
   final bool isUpdating;
 
   /// Estado de cuenta por el que filtrar. Nulo significa todos.
-  final String? statusFilter;
+  final AccountStatus? statusFilter;
 
   /// Rol por el que filtrar. Nulo significa todos.
   final UserRole? roleFilter;
@@ -42,7 +43,7 @@ class RoleManagementState {
     AsyncValue<List<UserEntity>>? users,
     String? searchQuery,
     bool? isUpdating,
-    String? statusFilter,
+    AccountStatus? statusFilter,
     UserRole? roleFilter,
   }) {
     return RoleManagementState(
@@ -124,7 +125,7 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
   ///
   /// Construye estado nuevo en lugar de copiar, porque la copia no
   /// puede devolver el filtro a nulo y limpiarlo quedaria imposible.
-  void updateStatusFilter(String? value) {
+  void updateStatusFilter(AccountStatus? value) {
     state = RoleManagementState(
       users: state.users,
       searchQuery: state.searchQuery,
@@ -173,7 +174,7 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
   }
 
   /// Cambia el estado de un usuario y recarga si es correcta.
-  Future<bool> updateUserStatus(String userId, String newStatus) async {
+  Future<bool> updateUserStatus(String userId, AccountStatus newStatus) async {
     state = state.copyWith(isUpdating: true);
 
     final result = await _repository.updateUserStatus(
@@ -206,7 +207,7 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
   /// recarga al final para no reconstruir la lista en cada escritura.
   Future<BulkStatusOutcome> updateUsersStatus(
     List<UserEntity> targets,
-    String newStatus,
+    AccountStatus newStatus,
   ) async {
     state = state.copyWith(isUpdating: true);
     final outcome = await applyBulkStatus(
@@ -236,8 +237,8 @@ typedef BulkStatusOutcome = ({int updated, int failed, int skipped});
 /// que las reglas se prueban sin red ni proveedor.
 Future<BulkStatusOutcome> applyBulkStatus({
   required List<UserEntity> users,
-  required String target,
-  required Future<bool> Function(String userId, String status) write,
+  required AccountStatus target,
+  required Future<bool> Function(String userId, AccountStatus status) write,
 }) async {
   var updated = 0;
   var failed = 0;

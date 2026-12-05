@@ -1,4 +1,5 @@
-// test/features/auth/presentation/providers/role_management_state_test.dart
+// test/features/auth/presentation/providers/
+import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_entity.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_role.dart';
 import 'package:aero_score_app/src/features/auth/presentation/providers/'
@@ -8,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 UserEntity _user(
   String id, {
-  String status = 'Active',
+  AccountStatus status = AccountStatus.active,
   UserRole role = UserRole.coach,
 }) => UserEntity(
   id: id,
@@ -22,7 +23,7 @@ UserEntity _user(
 
 RoleManagementState _state(
   List<UserEntity> users, {
-  String? statusFilter,
+  AccountStatus? statusFilter,
   UserRole? roleFilter,
 }) => RoleManagementState(
   users: AsyncValue<List<UserEntity>>.data(users),
@@ -35,10 +36,10 @@ void main() {
   group('RoleManagementState.filteredUsers', () {
     final loaded = <UserEntity>[
       _user('a'),
-      _user('b', status: 'Pending Approval'),
-      _user('c', status: 'Inactive'),
+      _user('b', status: AccountStatus.pendingApproval),
+      _user('c', status: AccountStatus.inactive),
       _user('d', role: UserRole.judgeD),
-      _user('e', status: 'Pending Approval', role: UserRole.viewer),
+      _user('e', status: AccountStatus.pendingApproval, role: UserRole.viewer),
     ];
 
     test('sin filtros devuelve todos en el orden cargado', () {
@@ -50,7 +51,7 @@ void main() {
     });
 
     test('filtra por estado pendiente', () {
-      final state = _state(loaded, statusFilter: 'Pending Approval');
+      final state = _state(loaded, statusFilter: AccountStatus.pendingApproval);
       expect(
         state.filteredUsers.map((u) => u.id).toList(),
         <String>['b', 'e'],
@@ -58,7 +59,7 @@ void main() {
     });
 
     test('filtra por estado inactivo, que el dominio si declara', () {
-      final state = _state(loaded, statusFilter: 'Inactive');
+      final state = _state(loaded, statusFilter: AccountStatus.inactive);
       expect(
         state.filteredUsers.map((u) => u.id).toList(),
         <String>['c'],
@@ -76,7 +77,7 @@ void main() {
     test('combina estado y rol por interseccion', () {
       final state = _state(
         loaded,
-        statusFilter: 'Pending Approval',
+        statusFilter: AccountStatus.pendingApproval,
         roleFilter: UserRole.viewer,
       );
       expect(
@@ -88,7 +89,7 @@ void main() {
     test('combinacion sin coincidencias devuelve vacio', () {
       final state = _state(
         loaded,
-        statusFilter: 'Active',
+        statusFilter: AccountStatus.active,
         roleFilter: UserRole.viewer,
       );
       expect(state.filteredUsers, isEmpty);

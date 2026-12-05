@@ -3839,3 +3839,54 @@ Validacion. isDashboard en cero en todo el arbol incluida la carpeta de
 pruebas, reducedGlow presente en pieza, panel y prueba, consumidores por
 defecto intactos, perimetro en cero, analisis y pruebas sin movimiento en
 52, 3, 503 y 135, e indice con tres rutas y cero extras.
+
+## F3.3 enumerado de estado de cuenta, cirugia de tipos tras revertir el intento roto
+
+Costo del intento roto, declarado sin maquillaje. La primera propuesta de
+este frente invento campos que no existen en el esquema, cambio la firma
+de fromPocketBase de RecordModel a Map, reescribio el notificador con otra
+API y dejo un parametro muerto en la fila Estado de la vista pendiente.
+El pico real fue de alrededor de 101 errores; el autor redujo parte a mano
+antes de mi captura, que mostro el residuo. La reparacion fue revertir a
+b900c22 conservando solo account_status.dart, y rehacer el frente como
+cirugia de tipos.
+
+Que migra. El estado de cuenta pasa de cadena suelta a AccountStatus en
+entidad, modelo, enrutador, contrato e implementacion del repositorio de
+usuarios, repositorio de auth, notificador de gestion, seccion, tarjeta,
+notificador de auth y vista pendiente, mas la prueba de filtrado, la
+prueba de lote y el doble a mano. La conversion al almacenamiento vive en
+la frontera de datos con storageValue, y la lectura usa fromStorage con
+caso desconocido. La fila Estado de la vista pendiente imprime la etiqueta
+en espanol en vez de la cadena cruda del backend.
+
+Defecto cazado en la edicion del autor. El registro escribia el objeto
+enumerado dentro del cuerpo de PocketBase en lugar de su storageValue,
+lo que romperia el registro en runtime con analisis verde. Se cura en
+este mismo gesto y la puerta lo verifica.
+
+Correccion de instrumento, decimoquinta falla. Select-String de PowerShell
+es insensible a mayusculas por defecto, asi que el descubrimiento de
+literales casaba con las minusculas active e inactive de
+role_config_entity, que son el contrato de almacenamiento de otro
+enumerado, el de configuracion de roles de la coleccion Roles, y no deuda
+de estado de cuenta. Acotar a la feature no lo curaba porque ese archivo
+vive dentro de auth. La cura es descubrimiento sensible a mayusculas,
+exclusion por nombre de los dos enums legitimos y control positivo que
+afirma que el enum de cuenta si contiene Active con mayuscula, para que
+el cero sea evidencia y no accidente.
+
+Cobertura del ojo. El video cubrio claro con filtros, acciones
+individuales de desactivar y reactivar con su dialogo y su aviso, y el
+flujo de cuenta pendiente con verificar estado hasta entrar al modulo.
+Quedan como pase de regresion previo al frente de usuarios el modo oscuro
+de la seccion y de la vista pendiente, y la fila de lote con sus dos
+dialogos y su resumen. El unico delta de render, la etiqueta en espanol,
+se vio en claro y su variante oscura usa el mismo par de esquema ya
+aprobado.
+
+Validacion. Descubrimiento sensible a mayusculas en cero con control
+positivo, frontera de datos con storageValue, perimetro en cero en las
+quince rutas, analisis en 52 y 3 con 501 informaciones, pruebas en 135
+con booleano verdadero, censo intacto en 0, 6 y 6, e indice con quince
+rutas y cero extras.

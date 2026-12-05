@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
 import 'package:aero_score_app/src/features/auth/data/di/auth_providers.dart';
+import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_entity.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_role.dart';
 import 'package:aero_score_app/src/features/auth/presentation/providers/'
@@ -36,11 +37,11 @@ const List<String> _statusLabels = <String>[
 ];
 
 /// Valores de estado por posicion del filtro. Nulo significa todos.
-const List<String?> _statusValues = <String?>[
+const List<AccountStatus?> _statusValues = <AccountStatus?>[
   null,
-  'Pending Approval',
-  'Active',
-  'Inactive',
+  AccountStatus.pendingApproval,
+  AccountStatus.active,
+  AccountStatus.inactive,
 ];
 
 /// Roles filtrables, con todos al frente representado por nulo.
@@ -88,8 +89,8 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
     final state = ref.watch(roleManagementProvider);
     final notifier = ref.read(roleManagementProvider.notifier);
     final visible = state.filteredUsers;
-    final pendingView = state.statusFilter == 'Pending Approval';
-    final inactiveView = state.statusFilter == 'Inactive';
+    final pendingView = state.statusFilter == AccountStatus.pendingApproval;
+    final inactiveView = state.statusFilter == AccountStatus.inactive;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -130,7 +131,7 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
                                 context,
                                 notifier,
                                 visible,
-                                'Active',
+                                AccountStatus.active,
                                 'Aprobar',
                               ),
                             ),
@@ -149,7 +150,7 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
                                 context,
                                 notifier,
                                 visible,
-                                'Inactive',
+                                AccountStatus.inactive,
                                 'Rechazar',
                               ),
                             ),
@@ -172,7 +173,7 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
                             context,
                             notifier,
                             visible,
-                            'Active',
+                            AccountStatus.active,
                             'Reactivar',
                           ),
                         ),
@@ -198,7 +199,7 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
     );
   }
 
-  int _statusIndex(String? value) {
+  int _statusIndex(AccountStatus? value) {
     final i = _statusValues.indexOf(value);
     return i < 0 ? 0 : i;
   }
@@ -366,10 +367,10 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
     BuildContext context,
     RoleManagementNotifier notifier,
     List<UserEntity> targets,
-    String target,
+    AccountStatus target,
     String verb,
   ) async {
-    final destructive = target == 'Inactive';
+    final destructive = target == AccountStatus.inactive;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AeroAlertDialog(

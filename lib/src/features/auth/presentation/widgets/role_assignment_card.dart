@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
+import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/'
     'user_entity.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/'
@@ -59,7 +60,8 @@ class RoleAssignmentCard extends StatelessWidget {
   final Future<bool> Function(String userId, UserRole newRole) onRoleChanged;
 
   /// Accion solicitada al aprobar o mover el estado de la cuenta.
-  final Future<bool> Function(String userId, String newStatus) onStatusChanged;
+  final Future<bool> Function(String userId, AccountStatus newStatus)
+  onStatusChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -231,29 +233,46 @@ class RoleAssignmentCard extends StatelessWidget {
     return BadgeVariant.destructive;
   }
 
-  ({String label, String target, bool destructive})? get _primaryAction {
+  ({String label, AccountStatus target, bool destructive})? get _primaryAction {
     if (user.isPending) {
-      return (label: 'Aprobar', target: 'Active', destructive: false);
+      return (
+        label: 'Aprobar',
+        target: AccountStatus.active,
+        destructive: false,
+      );
     }
     if (user.isApproved) {
-      return (label: 'Desactivar', target: 'Inactive', destructive: true);
+      return (
+        label: 'Desactivar',
+        target: AccountStatus.inactive,
+        destructive: true,
+      );
     }
     if (user.isInactive) {
-      return (label: 'Reactivar', target: 'Active', destructive: false);
+      return (
+        label: 'Reactivar',
+        target: AccountStatus.active,
+        destructive: false,
+      );
     }
     return null;
   }
 
-  ({String label, String target, bool destructive})? get _secondaryAction {
+  ({String label, AccountStatus target, bool destructive})?
+  get _secondaryAction {
     if (user.isPending) {
-      return (label: 'Rechazar', target: 'Inactive', destructive: true);
+      return (
+        label: 'Rechazar',
+        target: AccountStatus.inactive,
+        destructive: true,
+      );
     }
     return null;
   }
 
   Future<void> _runStatusAction(
     BuildContext context,
-    ({String label, String target, bool destructive}) action,
+    ({String label, AccountStatus target, bool destructive}) action,
   ) async {
     if (action.destructive) {
       final confirmed = await showDialog<bool>(

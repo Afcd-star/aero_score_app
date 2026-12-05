@@ -2,7 +2,8 @@
 import 'dart:async';
 
 import 'package:aero_score_app/src/core/error/failures.dart';
-import 'package:aero_score_app/src/features/auth/data/di/auth_providers.dart';
+import 'package:aero_score_app/src/features/auth/data/di/'
+    'auth_providers.dart';
 import 'package:aero_score_app/src/features/auth/'
     'domain/entities/user_entity.dart';
 import 'package:aero_score_app/src/features/auth/'
@@ -83,8 +84,7 @@ class AuthNotifier extends Notifier<AuthState> {
   /// Expone el estado actual para providers derivados.
   AuthState get currentState => state;
 
-  AuthRepository get _repository =>
-      ref.read(authRepositoryProvider);
+  AuthRepository get _repository => ref.read(authRepositoryProvider);
 
   /// Inicia sesión con nombre de usuario y contraseña.
   Future<void> login(
@@ -96,8 +96,7 @@ class AuthNotifier extends Notifier<AuthState> {
     );
     state = const AuthLoading();
 
-    final result =
-        await _repository.login(username, password);
+    final result = await _repository.login(username, password);
 
     result.fold(
       (failure) {
@@ -105,8 +104,9 @@ class AuthNotifier extends Notifier<AuthState> {
           '🔴 [Auth] Login falló: ${failure.message}',
         );
 
-        final isAuthRuleBlocked = failure.message
-            .contains('pendiente de aprobación');
+        final isAuthRuleBlocked = failure.message.contains(
+          'pendiente de aprobación',
+        );
 
         if (isAuthRuleBlocked) {
           unawaited(
@@ -191,7 +191,7 @@ class AuthNotifier extends Notifier<AuthState> {
       (failure) => (error: failure.message, approved: false),
       (user) {
         state = AuthSuccess(user);
-        return (error: null, approved: user.status == 'Active');
+        return (error: null, approved: user.status.isApproved);
       },
     );
   }
@@ -224,8 +224,7 @@ class AuthNotifier extends Notifier<AuthState> {
     String username,
     Failure failure,
   ) async {
-    final userResult =
-        await _repository.getUserInfo(username);
+    final userResult = await _repository.getUserInfo(username);
 
     userResult.fold(
       (_) => state = AuthError(failure),

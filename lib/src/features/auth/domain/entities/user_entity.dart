@@ -1,4 +1,5 @@
 // lib/src/features/auth/domain/entities/user_entity.dart
+import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_role.dart';
 
 /// Identidad de un usuario del sistema tal como la expone el dominio.
@@ -45,7 +46,7 @@ class UserEntity {
   /// Estado de cuenta según el backend.
   ///
   /// Valores conocidos: `Active`, `Pending Approval` e `Inactive`.
-  final String status;
+  final AccountStatus status;
 
   /// Marca de creación del registro, si el backend la envió.
   final DateTime? created;
@@ -60,11 +61,11 @@ class UserEntity {
   String get fullName => '$firstName $lastName'.trim();
 
   /// Indica si la cuenta está aprobada y puede operar.
-  bool get isApproved => status == 'Active';
+  bool get isApproved => status.isApproved;
 
   /// Indica si la cuenta espera aprobación de un administrador.
-  bool get isPending => status == 'Pending Approval';
+  bool get isPending => status.isPending;
 
   /// Indica si la cuenta fue desactivada.
-  bool get isInactive => status == 'Inactive';
+  bool get isInactive => status.isInactive;
 }

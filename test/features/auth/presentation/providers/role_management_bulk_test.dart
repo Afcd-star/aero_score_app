@@ -1,5 +1,6 @@
 // test/features/auth/presentation/providers/role_management_bulk_test.dart
 import 'package:aero_score_app/src/features/auth/data/di/auth_providers.dart';
+import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_entity.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_role.dart';
 import 'package:aero_score_app/src/features/auth/presentation/providers/role_management_provider.dart';
@@ -8,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_user_repository.dart';
 
-UserEntity _user(String id, String status) => UserEntity(
+UserEntity _user(String id, AccountStatus status) => UserEntity(
   id: id,
   username: 'u$id',
   email: 'u$id@x.cu',
@@ -25,10 +26,10 @@ void main() {
       final written = <String>[];
       final outcome = await applyBulkStatus(
         users: <UserEntity>[
-          _user('a', 'Active'),
-          _user('b', 'Pending Approval'),
+          _user('a', AccountStatus.active),
+          _user('b', AccountStatus.pendingApproval),
         ],
-        target: 'Active',
+        target: AccountStatus.active,
         write: (id, status) async {
           written.add(id);
           return true;
@@ -43,11 +44,11 @@ void main() {
     test('continua ante fallo y cuenta los fallos', () async {
       final outcome = await applyBulkStatus(
         users: <UserEntity>[
-          _user('a', 'Pending Approval'),
-          _user('b', 'Pending Approval'),
-          _user('c', 'Pending Approval'),
+          _user('a', AccountStatus.pendingApproval),
+          _user('b', AccountStatus.pendingApproval),
+          _user('c', AccountStatus.pendingApproval),
         ],
-        target: 'Active',
+        target: AccountStatus.active,
         write: (id, status) async => id != 'b',
       );
       expect(outcome.updated, 2);
@@ -58,7 +59,7 @@ void main() {
     test('lista vacia devuelve conteos en cero', () async {
       final outcome = await applyBulkStatus(
         users: const <UserEntity>[],
-        target: 'Active',
+        target: AccountStatus.active,
         write: (id, status) async => true,
       );
       expect(outcome.updated, 0);
@@ -71,8 +72,8 @@ void main() {
     test('escribe solo los que cambian y recarga la lista', () async {
       final fake = FakeUserRepository(
         users: <UserEntity>[
-          _user('a', 'Active'),
-          _user('b', 'Pending Approval'),
+          _user('a', AccountStatus.active),
+          _user('b', AccountStatus.pendingApproval),
         ],
       );
       final container = ProviderContainer(
@@ -84,7 +85,7 @@ void main() {
       await container.read(roleManagementProvider.notifier).loadUsers();
       final outcome = await container
           .read(roleManagementProvider.notifier)
-          .updateUsersStatus(fake.users, 'Active');
+          .updateUsersStatus(fake.users, AccountStatus.active);
       expect(outcome.updated, 1);
       expect(outcome.skipped, 1);
       expect(fake.written, <String>['b']);

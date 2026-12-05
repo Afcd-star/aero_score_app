@@ -4,6 +4,7 @@ import 'package:aero_score_app/src/'
     'features/admin/presentation/views/admin_dashboard_view.dart';
 import 'package:aero_score_app/src/'
     'features/auth/data/di/auth_providers.dart';
+import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
 import 'package:aero_score_app/src/'
     'features/auth/domain/entities/user_entity.dart';
 import 'package:aero_score_app/src/'
@@ -206,7 +207,7 @@ String? _successRedirect({
     return isUnknownRoleRoute ? null : '/unknownrole';
   }
 
-  if (user.status != 'Active') {
+  if (user.status != AccountStatus.active) {
     return isPendingRoute ? null : '/pending-approval';
   }
 

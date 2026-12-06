@@ -16,6 +16,7 @@ class UserModel extends UserEntity {
     super.profilePhoto,
     super.created,
     super.updated,
+    super.passwordChangeRequired,
   });
 
   /// ✅ Factory desde PocketBase Record (campos camelCase)
@@ -34,6 +35,10 @@ class UserModel extends UserEntity {
       status: AccountStatus.fromStorage(
         record.getStringValue('status'),
       ), // ← "Active", "Pending Approval"
+      // Lectura por comparación explícita del mapa: no depende de un
+      // ayudante del SDK cuya firma no se ha leído, y un valor ausente
+      // o nulo se lee como falso.
+      passwordChangeRequired: record.data['passwordChangeRequired'] == true,
       created: DateTime.parse(record.getStringValue('created')),
       updated: DateTime.parse(record.getStringValue('updated')),
     );
@@ -51,6 +56,7 @@ class UserModel extends UserEntity {
     status: status,
     created: created,
     updated: updated,
+    passwordChangeRequired: passwordChangeRequired,
   );
 
   /// ✅ Convertir a Map para PocketBase (camelCase)

@@ -3985,3 +3985,34 @@ Numeros. Errores 52, avisos 3, informaciones 500, pruebas 135 y censo
 Validacion. Colapsable una vez, barras dos, busqueda conservada,
 perimetro en cero, conteos sin aumento, y commit limitado a la seccion
 mas bitacora.
+
+## F-USERS-d1 la bandera de cambio de contraseña entra al dominio y al modelo
+
+Precondición de backend satisfecha con captura. El campo booleano
+passwordChangeRequired existe en la colección users y la regla de
+actualización con isset está guardada: el dueño no puede enviarse rol ni
+estado, y solo puede tocar la bandera si envía contraseña en la misma
+petición. La regla sigue pendiente de sonda, que es precondición de la
+pantalla de cambio, no de este mapeo.
+
+Trampa cazada antes de escribir. El repositorio lee con
+fromPocketBase(record).toEntity(), así que si toEntity no copia la
+bandera se pierde en cada lectura y la puerta del enrutador nunca vería
+a nadie obligado a cambiar clave. La mitigación entera habría quedado en
+teatro con análisis y pruebas en verde. La copia es explícita y la puerta
+la exige.
+
+Qué se hace. La entidad gana el campo con valor por defecto falso, para
+no romper los constructores existentes ni las pruebas. El modelo lo lee
+por comparación explícita del mapa de datos, sin depender de un ayudante
+del SDK cuya firma no se ha leído, y un valor ausente se lee como falso.
+Dos pruebas fijan el defecto y el valor por defecto. Pruebas de 135 a 137.
+
+Hueco de cobertura declarado. La conversión desde RecordModel no tiene
+prueba propia porque su constructor no se ha leído; se cubre por la
+sonda del backend y quedará para la prueba de repositorio cuando el
+cliente sea inyectable, desviación ya registrada.
+
+Orden de seguridad confirmado. La puerta del enrutador y la pantalla de
+cambio van antes que el botón de crear, porque el productor de la
+bandera no puede existir antes que quien la consume.

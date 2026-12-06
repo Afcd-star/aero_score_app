@@ -20,6 +20,7 @@ class UserEntity {
     this.profilePhoto,
     this.created,
     this.updated,
+    this.passwordChangeRequired = false,
   });
 
   /// Identificador del registro en el backend.
@@ -56,6 +57,14 @@ class UserEntity {
   /// Es del registro, no de la sesión: cambia cuando un administrador
   /// edita al usuario, así que no sirve para medir actividad.
   final DateTime? updated;
+
+  /// Indica si la cuenta debe cambiar su contraseña antes de operar.
+  ///
+  /// La pone el backend al crear una cuenta desde el panel con
+  /// contraseña temporal, y la limpia un cambio de contraseña exitoso.
+  /// Su valor por defecto es falso para no alterar las cuentas
+  /// existentes ni los constructores que ya la ignoran.
+  final bool passwordChangeRequired;
 
   /// Nombre completo listo para mostrar.
   String get fullName => '$firstName $lastName'.trim();

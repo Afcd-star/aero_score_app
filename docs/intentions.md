@@ -3927,3 +3927,34 @@ Validacion. Cabecera viva presente y vencida ausente, anexo intacto,
 marcas de cierre presentes, tres hashes verificados como commit real por
 git, seccion nueva del changelog presente, analisis y pruebas sin
 movimiento, e indice con dos rutas y cero extras.
+
+## F-USERS-a naming de usuarios y del catalogo de secciones, regla de creacion probada
+
+Regla de creacion probada con sondas. La sonda anonima con rol Admin y
+estado Active devuelve 400 con data vacio, rechazo de regla; la de
+espectador pendiente devuelve 200 creando el registro con rol Viewer y
+estado Pending Approval. El publico no puede mintir un Admin activo, asi
+que el nacimiento activo del administrador en F-USERS-c queda seguro.
+La sonda creo pv9385 en desarrollo; se borra en el panel.
+
+Que renombra. role_management_section a users_section con UsersSection,
+role_management_provider a users_provider con UsersState, UsersNotifier
+y usersProvider, y admin_section.dart a admin_section_catalog.dart. El
+sufijo section en este codigo significa vista, asi que un enum con ese
+sufijo mentia por convencion; catalog dice lo que es. El grafo de
+consumidores includo auth_providers, el data di que importa el proveedor
+de presentacion, deuda de layout ya registrada que el renombre arrastra
+sin curar.
+
+Numeros. Errores 52, avisos 3, informaciones 500, una menos que la base
+501 por el renombre, pruebas 135 y censo 0, 6 y 6. Ruta ajena
+admin_grupo_B.txt queda fuera del commit por rutas.
+
+Correccion de promesa. La regla mecanica de marca de plan mas changelog
+aplica al cierre de frente; un subgesto de naming no es cierre de
+F-USERS y un commit no puede llevar su propio hash antes de existir, asi
+que la marca y la entrada de este micro viajan al cierre de F-USERS.
+
+Validacion. Nombres viejos en cero, nuevos presentes, conteos sin
+aumento, pruebas y censo intactos, y commit limitado a las doce rutas del
+renombre mas bitacora.

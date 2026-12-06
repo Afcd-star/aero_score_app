@@ -1,4 +1,4 @@
-// lib/src/features/auth/presentation/providers/role_management_provider.dart
+// lib/src/features/auth/presentation/providers/users_provider.dart
 import 'dart:async';
 
 import 'package:aero_score_app/src/features/auth/data/di/auth_providers.dart';
@@ -9,9 +9,9 @@ import 'package:aero_score_app/src/features/auth/domain/repositories/user_reposi
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Estado de la gestion de usuarios, roles y estados de cuenta.
-class RoleManagementState {
+class UsersState {
   /// Crea el estado con sus datos, su busqueda y sus filtros.
-  const RoleManagementState({
+  const UsersState({
     this.users = const AsyncValue.loading(),
     this.searchQuery = '',
     this.isUpdating = false,
@@ -39,14 +39,14 @@ class RoleManagementState {
   /// No puede devolver los filtros a nulo, porque un argumento nulo
   /// significa no cambiar. Para limpiar un filtro se usan los metodos
   /// del notificador, que construyen estado nuevo.
-  RoleManagementState copyWith({
+  UsersState copyWith({
     AsyncValue<List<UserEntity>>? users,
     String? searchQuery,
     bool? isUpdating,
     AccountStatus? statusFilter,
     UserRole? roleFilter,
   }) {
-    return RoleManagementState(
+    return UsersState(
       users: users ?? this.users,
       searchQuery: searchQuery ?? this.searchQuery,
       isUpdating: isUpdating ?? this.isUpdating,
@@ -74,22 +74,22 @@ class RoleManagementState {
 }
 
 /// Notificador encargado de gestionar usuarios, roles y estados.
-class RoleManagementNotifier extends Notifier<RoleManagementState> {
+class UsersNotifier extends Notifier<UsersState> {
   /// Crea el notificador sin dependencias externas directas.
-  RoleManagementNotifier();
+  UsersNotifier();
 
   /// Temporizador de espera para no consultar en cada tecla.
   Timer? _debounce;
 
   @override
-  RoleManagementState build() {
+  UsersState build() {
     ref.onDispose(() => _debounce?.cancel());
     unawaited(Future<void>.microtask(loadUsers));
-    return const RoleManagementState();
+    return const UsersState();
   }
 
   /// Expone el estado actual para lectura controlada.
-  RoleManagementState get currentState => state;
+  UsersState get currentState => state;
 
   UserRepository get _repository => ref.read(userRepositoryProvider);
 
@@ -126,7 +126,7 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
   /// Construye estado nuevo en lugar de copiar, porque la copia no
   /// puede devolver el filtro a nulo y limpiarlo quedaria imposible.
   void updateStatusFilter(AccountStatus? value) {
-    state = RoleManagementState(
+    state = UsersState(
       users: state.users,
       searchQuery: state.searchQuery,
       isUpdating: state.isUpdating,
@@ -137,7 +137,7 @@ class RoleManagementNotifier extends Notifier<RoleManagementState> {
 
   /// Fija el filtro de rol. Nulo significa todos.
   void updateRoleFilter(UserRole? value) {
-    state = RoleManagementState(
+    state = UsersState(
       users: state.users,
       searchQuery: state.searchQuery,
       isUpdating: state.isUpdating,

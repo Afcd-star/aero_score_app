@@ -3,7 +3,7 @@ import 'dart:async';
 
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
-import 'package:aero_score_app/src/features/admin/domain/admin_section.dart';
+import 'package:aero_score_app/src/features/admin/domain/admin_section_catalog.dart';
 import 'package:aero_score_app/src/features/admin/presentation/'
     'admin_section_ui.dart';
 import 'package:aero_score_app/src/features/admin/presentation/views/'
@@ -17,8 +17,7 @@ import 'package:aero_score_app/src/features/auth/domain/entities/'
     'user_entity.dart';
 import 'package:aero_score_app/src/features/auth/presentation/providers/'
     'auth_notifier.dart';
-import 'package:aero_score_app/src/features/auth/presentation/views/'
-    'sections/role_management_section.dart';
+import 'package:aero_score_app/src/features/auth/presentation/views/sections/users_section.dart';
 import 'package:aero_score_app/src/features/competitors/presentation/views/'
     'competitors_section.dart';
 import 'package:aero_score_app/src/features/events/presentation/views/'
@@ -35,22 +34,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Secciones del menu lateral, en su orden de aparicion.
-const List<AdminSection> _menuSections = <AdminSection>[
-  AdminSection.home,
-  AdminSection.events,
-  AdminSection.teams,
-  AdminSection.competitors,
-  AdminSection.rules,
-  AdminSection.users,
-  AdminSection.settings,
+const List<AdminSectionCatalog> _menuSections = <AdminSectionCatalog>[
+  AdminSectionCatalog.home,
+  AdminSectionCatalog.events,
+  AdminSectionCatalog.teams,
+  AdminSectionCatalog.competitors,
+  AdminSectionCatalog.rules,
+  AdminSectionCatalog.users,
+  AdminSectionCatalog.settings,
 ];
 
 /// Secciones de la barra inferior, en su orden de aparicion.
-const List<AdminSection> _bottomSections = <AdminSection>[
-  AdminSection.home,
-  AdminSection.events,
-  AdminSection.teams,
-  AdminSection.rules,
+const List<AdminSectionCatalog> _bottomSections = <AdminSectionCatalog>[
+  AdminSectionCatalog.home,
+  AdminSectionCatalog.events,
+  AdminSectionCatalog.teams,
+  AdminSectionCatalog.rules,
 ];
 
 /// Vista principal del panel de administracion.
@@ -70,20 +69,20 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
   bool _showMenu = false;
 
   /// Deduce la seccion activa desde la ruta actual.
-  AdminSection _sectionFromRoute(String location) {
+  AdminSectionCatalog _sectionFromRoute(String location) {
     final parts = location.split('/');
     if (parts.length > 2 && parts[1] == 'admin') {
-      for (final section in AdminSection.values) {
+      for (final section in AdminSectionCatalog.values) {
         if (section.pathName == parts[2]) {
           return section;
         }
       }
     }
-    return AdminSection.home;
+    return AdminSectionCatalog.home;
   }
 
   /// Navega a la seccion indicada y cierra el menu si se solicita.
-  void _navigateTo(AdminSection section, {bool closeMenu = false}) {
+  void _navigateTo(AdminSectionCatalog section, {bool closeMenu = false}) {
     if (closeMenu) {
       setState(() => _showMenu = false);
     }
@@ -193,19 +192,19 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
     );
   }
 
-  Widget _buildContent(AdminSection section) {
+  Widget _buildContent(AdminSectionCatalog section) {
     return switch (section) {
-      AdminSection.home => const HomeSection(),
-      AdminSection.teams => const TeamsSection(),
-      AdminSection.events => const EventsSection(),
-      AdminSection.competitors => const CompetitorsSection(),
-      AdminSection.users => const RoleManagementSection(),
-      AdminSection.rules => const RulesSection(),
-      AdminSection.settings => const SettingsSection(),
+      AdminSectionCatalog.home => const HomeSection(),
+      AdminSectionCatalog.teams => const TeamsSection(),
+      AdminSectionCatalog.events => const EventsSection(),
+      AdminSectionCatalog.competitors => const CompetitorsSection(),
+      AdminSectionCatalog.users => const UsersSection(),
+      AdminSectionCatalog.rules => const RulesSection(),
+      AdminSectionCatalog.settings => const SettingsSection(),
     };
   }
 
-  Widget _buildBottomNavigation(AdminSection activeSection) {
+  Widget _buildBottomNavigation(AdminSectionCatalog activeSection) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -233,7 +232,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
   }
 
   Widget _buildBottomNavItem({
-    required AdminSection section,
+    required AdminSectionCatalog section,
     required bool isActive,
   }) {
     final scheme = Theme.of(context).colorScheme;
@@ -257,7 +256,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
     );
   }
 
-  Widget _buildSideMenu(UserEntity? user, AdminSection activeSection) {
+  Widget _buildSideMenu(UserEntity? user, AdminSectionCatalog activeSection) {
     final scheme = Theme.of(context).colorScheme;
     return Stack(
       children: [
@@ -354,7 +353,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
   }
 
   Widget _buildMenuItem({
-    required AdminSection section,
+    required AdminSectionCatalog section,
     required bool isActive,
   }) {
     final scheme = Theme.of(context).colorScheme;

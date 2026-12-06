@@ -2,8 +2,7 @@
 import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_entity.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_role.dart';
-import 'package:aero_score_app/src/features/auth/presentation/providers/'
-    'role_management_provider.dart';
+import 'package:aero_score_app/src/features/auth/presentation/providers/users_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,11 +20,11 @@ UserEntity _user(
   status: status,
 );
 
-RoleManagementState _state(
+UsersState _state(
   List<UserEntity> users, {
   AccountStatus? statusFilter,
   UserRole? roleFilter,
-}) => RoleManagementState(
+}) => UsersState(
   users: AsyncValue<List<UserEntity>>.data(users),
   statusFilter: statusFilter,
   roleFilter: roleFilter,
@@ -33,7 +32,7 @@ RoleManagementState _state(
 
 /// Punto de entrada de la suite del filtrado de usuarios.
 void main() {
-  group('RoleManagementState.filteredUsers', () {
+  group('UsersState.filteredUsers', () {
     final loaded = <UserEntity>[
       _user('a'),
       _user('b', status: AccountStatus.pendingApproval),
@@ -96,7 +95,7 @@ void main() {
     });
 
     test('sin datos cargados devuelve vacio y no lanza', () {
-      const state = RoleManagementState();
+      const state = UsersState();
       expect(state.filteredUsers, isEmpty);
     });
   });

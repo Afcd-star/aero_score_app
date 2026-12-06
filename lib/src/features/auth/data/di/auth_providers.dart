@@ -6,7 +6,7 @@ import 'package:aero_score_app/src/features/auth/domain/entities/user_entity.dar
 import 'package:aero_score_app/src/features/auth/domain/repositories/auth_repository.dart';
 import 'package:aero_score_app/src/features/auth/domain/repositories/user_repository.dart';
 import 'package:aero_score_app/src/features/auth/presentation/providers/auth_notifier.dart';
-import 'package:aero_score_app/src/features/auth/presentation/providers/role_management_provider.dart';
+import 'package:aero_score_app/src/features/auth/presentation/providers/users_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// ✅ Repository provider: UserRepository (scope: auth)
@@ -26,8 +26,8 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) {
 final authProvider = NotifierProvider<AuthNotifier, AuthState>(AuthNotifier.new);
 
 // ✅ SINTAXIS CORRECTA RIVERPOD 3.0: Factory sin parámetros
-final roleManagementProvider = NotifierProvider<RoleManagementNotifier, RoleManagementState>(
-  RoleManagementNotifier.new,
+final usersProvider = NotifierProvider<UsersNotifier, UsersState>(
+  UsersNotifier.new,
 );
 
 /// ✅ Provider derivado: usuario actual

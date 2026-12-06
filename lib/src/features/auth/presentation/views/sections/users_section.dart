@@ -1,4 +1,4 @@
-// lib/src/features/auth/presentation/views/sections/role_management_section.dart
+// lib/src/features/auth/presentation/views/sections/users_section.dart
 import 'dart:async';
 
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
@@ -7,8 +7,7 @@ import 'package:aero_score_app/src/features/auth/data/di/auth_providers.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_entity.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_role.dart';
-import 'package:aero_score_app/src/features/auth/presentation/providers/'
-    'role_management_provider.dart';
+import 'package:aero_score_app/src/features/auth/presentation/providers/users_provider.dart';
 import 'package:aero_score_app/src/features/auth/presentation/widgets/role_assignment_card.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_alert_dialog.dart';
@@ -56,16 +55,16 @@ final List<UserRole?> _roleValues = <UserRole?>[
 /// encabezado, filtros en cliente, busqueda y accion de refrescar. Los
 /// filtros viven en el notificador, no en el widget, para que sobrevivan
 /// a la reconstruccion y se puedan probar sin interfaz.
-class RoleManagementSection extends ConsumerStatefulWidget {
+class UsersSection extends ConsumerStatefulWidget {
   /// Crea la seccion de gestion de usuarios.
-  const RoleManagementSection({super.key});
+  const UsersSection({super.key});
 
   @override
-  ConsumerState<RoleManagementSection> createState() =>
-      _RoleManagementSectionState();
+  ConsumerState<UsersSection> createState() =>
+      _UsersSectionState();
 }
 
-class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
+class _UsersSectionState extends ConsumerState<UsersSection> {
   final TextEditingController _searchCtrl = TextEditingController();
 
   @override
@@ -73,7 +72,7 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
     super.initState();
     _searchCtrl.addListener(() {
       ref
-          .read(roleManagementProvider.notifier)
+          .read(usersProvider.notifier)
           .updateSearchQuery(_searchCtrl.text);
     });
   }
@@ -86,8 +85,8 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(roleManagementProvider);
-    final notifier = ref.read(roleManagementProvider.notifier);
+    final state = ref.watch(usersProvider);
+    final notifier = ref.read(usersProvider.notifier);
     final visible = state.filteredUsers;
     final pendingView = state.statusFilter == AccountStatus.pendingApproval;
     final inactiveView = state.statusFilter == AccountStatus.inactive;
@@ -209,7 +208,7 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
     return i < 0 ? 0 : i;
   }
 
-  Widget _buildHeader(RoleManagementState state, int visibleCount) {
+  Widget _buildHeader(UsersState state, int visibleCount) {
     final scheme = Theme.of(context).colorScheme;
     final total = state.users.value?.length ?? 0;
     final detail = state.users.isLoading
@@ -258,7 +257,7 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
           size: AeroButtonSize.sm,
           variant: AeroButtonVariant.outline,
           onPressed: () => unawaited(
-            ref.read(roleManagementProvider.notifier).loadUsers(),
+            ref.read(usersProvider.notifier).loadUsers(),
           ),
         ),
       ],
@@ -321,7 +320,7 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
   Widget _buildBody({
     required List<UserEntity> loaded,
     required List<UserEntity> visible,
-    required RoleManagementNotifier notifier,
+    required UsersNotifier notifier,
   }) {
     if (loaded.isEmpty) {
       return AeroEmptyState(
@@ -365,7 +364,7 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
 
   Future<void> _runBulk(
     BuildContext context,
-    RoleManagementNotifier notifier,
+    UsersNotifier notifier,
     List<UserEntity> targets,
     AccountStatus target,
     String verb,

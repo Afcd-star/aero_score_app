@@ -3,7 +3,7 @@ import 'package:aero_score_app/src/features/auth/data/di/auth_providers.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_entity.dart';
 import 'package:aero_score_app/src/features/auth/domain/entities/user_role.dart';
-import 'package:aero_score_app/src/features/auth/presentation/providers/role_management_provider.dart';
+import 'package:aero_score_app/src/features/auth/presentation/providers/users_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -68,7 +68,7 @@ void main() {
     });
   });
 
-  group('RoleManagementNotifier.updateUsersStatus', () {
+  group('UsersNotifier.updateUsersStatus', () {
     test('escribe solo los que cambian y recarga la lista', () async {
       final fake = FakeUserRepository(
         users: <UserEntity>[
@@ -82,15 +82,15 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      await container.read(roleManagementProvider.notifier).loadUsers();
+      await container.read(usersProvider.notifier).loadUsers();
       final outcome = await container
-          .read(roleManagementProvider.notifier)
+          .read(usersProvider.notifier)
           .updateUsersStatus(fake.users, AccountStatus.active);
       expect(outcome.updated, 1);
       expect(outcome.skipped, 1);
       expect(fake.written, <String>['b']);
       expect(
-        container.read(roleManagementProvider).users.value?.length,
+        container.read(usersProvider).users.value?.length,
         2,
       );
     });

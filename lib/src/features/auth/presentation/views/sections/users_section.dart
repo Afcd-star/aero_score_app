@@ -4,15 +4,22 @@ import 'dart:async';
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
 import 'package:aero_score_app/src/features/auth/data/di/auth_providers.dart';
-import 'package:aero_score_app/src/features/auth/domain/entities/account_status.dart';
-import 'package:aero_score_app/src/features/auth/domain/entities/user_entity.dart';
-import 'package:aero_score_app/src/features/auth/domain/entities/user_role.dart';
-import 'package:aero_score_app/src/features/auth/presentation/providers/users_provider.dart';
-import 'package:aero_score_app/src/features/auth/presentation/widgets/role_assignment_card.dart';
+import 'package:aero_score_app/src/features/auth/domain/entities/'
+    'account_status.dart';
+import 'package:aero_score_app/src/features/auth/domain/entities/'
+    'user_entity.dart';
+import 'package:aero_score_app/src/features/auth/domain/entities/'
+    'user_role.dart';
+import 'package:aero_score_app/src/features/auth/presentation/'
+    'providers/users_provider.dart';
+import 'package:aero_score_app/src/features/auth/presentation/'
+    'widgets/role_assignment_card.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_alert_dialog.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_button.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_collapsible.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_empty_state.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
@@ -60,20 +67,20 @@ class UsersSection extends ConsumerStatefulWidget {
   const UsersSection({super.key});
 
   @override
-  ConsumerState<UsersSection> createState() =>
-      _UsersSectionState();
+  ConsumerState<UsersSection> createState() => _UsersSectionState();
 }
 
 class _UsersSectionState extends ConsumerState<UsersSection> {
   final TextEditingController _searchCtrl = TextEditingController();
 
+  /// Estado de pliegue de los filtros, poseido por la seccion.
+  bool _filtersOpen = true;
+
   @override
   void initState() {
     super.initState();
     _searchCtrl.addListener(() {
-      ref
-          .read(usersProvider.notifier)
-          .updateSearchQuery(_searchCtrl.text);
+      ref.read(usersProvider.notifier).updateSearchQuery(_searchCtrl.text);
     });
   }
 
@@ -101,19 +108,33 @@ class _UsersSectionState extends ConsumerState<UsersSection> {
             _buildHeader(state, visible.length),
             const SizedBox(height: 20),
             _buildSearchBar(),
-            const SizedBox(height: 16),
-            AeroFilterBar(
-              label: 'Estado de la cuenta',
-              options: _statusLabels,
-              selectedIndex: _statusIndex(state.statusFilter),
-              onChanged: (i) => notifier.updateStatusFilter(_statusValues[i]),
-            ),
-            const SizedBox(height: 12),
-            AeroFilterBar(
-              label: 'Rol',
-              options: _roleValues.map((r) => r?.label ?? 'Todos').toList(),
-              selectedIndex: _roleIndex(state.roleFilter),
-              onChanged: (i) => notifier.updateRoleFilter(_roleValues[i]),
+            const SizedBox(height: 8),
+            AeroCollapsible(
+              expanded: _filtersOpen,
+              onToggle: () => setState(() => _filtersOpen = !_filtersOpen),
+              header: _buildFiltersHeader(state),
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 8),
+                  AeroFilterBar(
+                    label: 'Estado de la cuenta',
+                    options: _statusLabels,
+                    selectedIndex: _statusIndex(state.statusFilter),
+                    onChanged: (i) =>
+                        notifier.updateStatusFilter(_statusValues[i]),
+                  ),
+                  const SizedBox(height: 12),
+                  AeroFilterBar(
+                    label: 'Rol',
+                    options: _roleValues
+                        .map((r) => r?.label ?? 'Todos')
+                        .toList(),
+                    selectedIndex: _roleIndex(state.roleFilter),
+                    onChanged: (i) => notifier.updateRoleFilter(_roleValues[i]),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 20),
             if (pendingView) ...[
@@ -269,6 +290,35 @@ class _UsersSectionState extends ConsumerState<UsersSection> {
       controller: _searchCtrl,
       hintText: 'Buscar por nombre, email o usuario...',
       prefixIcon: const Icon(Icons.search),
+    );
+  }
+
+  Widget _buildFiltersHeader(UsersState state) {
+    final scheme = Theme.of(context).colorScheme;
+    final active =
+        (state.statusFilter != null ? 1 : 0) +
+        (state.roleFilter != null ? 1 : 0);
+    return Row(
+      children: [
+        Icon(Icons.filter_list, size: 18, color: scheme.onSurfaceVariant),
+        const SizedBox(width: 8),
+        Text(
+          'Filtros',
+          style: AppTextStyles.baseTextTheme.titleSmall?.copyWith(
+            color: scheme.onSurface,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        if (active > 0) ...[
+          const SizedBox(width: 8),
+          Text(
+            '$active activo(s)',
+            style: AppTextStyles.baseTextTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ],
     );
   }
 

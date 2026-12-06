@@ -3958,3 +3958,30 @@ que la marca y la entrada de este micro viajan al cierre de F-USERS.
 Validacion. Nombres viejos en cero, nuevos presentes, conteos sin
 aumento, pruebas y censo intactos, y commit limitado a las doce rutas del
 renombre mas bitacora.
+
+## F-USERS-b filtros de usuarios en colapsable controlado
+
+Que se hace. Las dos barras de filtro de estado y de rol entran como
+cuerpo de AeroCollapsible, con el pliegue poseido por la seccion en
+_filtersOpen iniciado en verdadero para no esconder nada por defecto.
+La cabecera resume cuantos filtros hay activos para que plegar sea
+honesto. La busqueda queda fuera del colapsable y el lote tambien,
+porque ninguno depende de la visibilidad de las barras.
+
+Ojo. El video cubre plegar y desplegar, el conteo de activos con filtro
+puesto, el lote con Pendientes y con Inactivos aunque los filtros esten
+plegados, y el estado vacio cuando la interseccion no deja nadie. El
+oscuro de la seccion ya se aprobo en pases previos y el colapsable solo
+anade cabecera con roles del esquema, asi que es no regresion.
+
+Deuda previa declarada, no introducida. Dos cadenas heredadas siguen en
+ASCII sin tilde, Ningun usuario coincide y ver mas usuarios. Viajan al
+frente de idioma y mensajes, no se parchean aqui para no mezclar
+naturalezas.
+
+Numeros. Errores 52, avisos 3, informaciones 500, pruebas 135 y censo
+0, 6 y 6. Ruta ajena admin_grupo_B.txt fuera del commit por rutas.
+
+Validacion. Colapsable una vez, barras dos, busqueda conservada,
+perimetro en cero, conteos sin aumento, y commit limitado a la seccion
+mas bitacora.

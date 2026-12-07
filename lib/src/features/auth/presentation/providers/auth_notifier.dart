@@ -234,4 +234,29 @@ class AuthNotifier extends Notifier<AuthState> {
       ),
     );
   }
+
+  /// Cambia la contraseña del usuario autenticado.
+  ///
+  /// No emite estado de error a propósito: el enrutador manda ese estado
+  /// al acceso y expulsaría a quien sigue autenticado con la bandera
+  /// viva. Al tener éxito deja el estado autenticado con datos frescos y
+  /// la bandera baja, y es el enrutador quien decide el destino.
+  Future<({String? error, bool changed})> changePassword({
+    required String oldPassword,
+    required String newPassword,
+    required String passwordConfirm,
+  }) async {
+    final result = await _repository.changeOwnPassword(
+      oldPassword: oldPassword,
+      newPassword: newPassword,
+      passwordConfirm: passwordConfirm,
+    );
+    return result.fold(
+      (failure) => (error: failure.message, changed: false),
+      (user) {
+        state = AuthSuccess(user);
+        return (error: null, changed: true);
+      },
+    );
+  }
 }

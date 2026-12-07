@@ -30,8 +30,9 @@ class AuthRepositoryImpl implements AuthRepository {
     String password,
   ) async {
     try {
-      final authResult =
-          await _client.collection('users').authWithPassword(
+      final authResult = await _client
+          .collection('users')
+          .authWithPassword(
             username,
             password,
           );
@@ -61,14 +62,12 @@ class AuthRepositoryImpl implements AuthRepository {
         '✅ [Login] AuthStore actualizado',
       );
 
-      final user =
-          UserModel.fromPocketBase(authResult.record).toEntity();
+      final user = UserModel.fromPocketBase(authResult.record).toEntity();
       return Right(user);
     } on ClientException catch (error) {
       final responseData = error.response;
       final rawMessage = responseData['message'];
-      final message =
-          rawMessage is String ? rawMessage : error.toString();
+      final message = rawMessage is String ? rawMessage : error.toString();
       return Left(
         AuthFailure.credentials(
           message: 'Credenciales inválidas: $message',
@@ -94,25 +93,24 @@ class AuthRepositoryImpl implements AuthRepository {
     required String lastName,
   }) async {
     try {
-      await _client.collection('users').create(
-        body: {
-          'username': username,
-          'email': email,
-          'password': password,
-          'passwordConfirm': passwordConfirm,
-          'firstName': firstName,
-          'lastName': lastName,
-          'role': 'Viewer',
-          'status': AccountStatus.pendingApproval.storageValue,
-        },
-      );
+      await _client
+          .collection('users')
+          .create(
+            body: {
+              'username': username,
+              'email': email,
+              'password': password,
+              'passwordConfirm': passwordConfirm,
+              'firstName': firstName,
+              'lastName': lastName,
+              'role': 'Viewer',
+              'status': AccountStatus.pendingApproval.storageValue,
+            },
+          );
       return const Right(null);
     } on ClientException catch (error) {
       final rawMessage = error.response['message'];
-      final message =
-          rawMessage is String
-              ? rawMessage
-              : 'Error al registrar';
+      final message = rawMessage is String ? rawMessage : 'Error al registrar';
       return Left(ServerFailure(message: message));
     }
   }
@@ -127,12 +125,14 @@ class AuthRepositoryImpl implements AuthRepository {
     );
 
     try {
-      final result = await _client.collection('users').getList(
-        filter:
-            'username ~ "$usernameOrEmail" || '
-            'email ~ "$usernameOrEmail"',
-        perPage: 1,
-      );
+      final result = await _client
+          .collection('users')
+          .getList(
+            filter:
+                'username ~ "$usernameOrEmail" || '
+                'email ~ "$usernameOrEmail"',
+            perPage: 1,
+          );
 
       debugPrint(
         '🟢 [Repo] getUserInfo, items: ${result.items.length}',
@@ -143,8 +143,9 @@ class AuthRepositoryImpl implements AuthRepository {
           ' [Repo] búsqueda flexible falló, intento exacta',
         );
 
-        final exactResult =
-            await _client.collection('users').getList(
+        final exactResult = await _client
+            .collection('users')
+            .getList(
               filter:
                   'username = "$usernameOrEmail" || '
                   'email = "$usernameOrEmail"',
@@ -181,10 +182,9 @@ class AuthRepositoryImpl implements AuthRepository {
         '🔴 [Repo] ClientException: $error',
       );
       final rawMessage = error.response['message'];
-      final message =
-          rawMessage is String
-              ? rawMessage
-              : 'Error al buscar usuario';
+      final message = rawMessage is String
+          ? rawMessage
+          : 'Error al buscar usuario';
       return Left(ServerFailure(message: message));
     } on Exception catch (error) {
       debugPrint(
@@ -204,10 +204,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final userId = _prefs.getString('pb_auth_user_id');
       final loginTimestamp = _prefs.getInt('pb_login_timestamp');
 
-      if (token == null ||
-          token.isEmpty ||
-          userId == null ||
-          userId.isEmpty) {
+      if (token == null || token.isEmpty || userId == null || userId.isEmpty) {
         return const Left(
           AuthFailure.sessionExpired(
             message: 'No hay sesión guardada',
@@ -216,8 +213,7 @@ class AuthRepositoryImpl implements AuthRepository {
       }
 
       if (loginTimestamp != null) {
-        final loginTime =
-            DateTime.fromMillisecondsSinceEpoch(loginTimestamp);
+        final loginTime = DateTime.fromMillisecondsSinceEpoch(loginTimestamp);
         final sessionAge = DateTime.now().difference(loginTime);
 
         if (sessionAge > _maxSessionDuration) {
@@ -253,8 +249,7 @@ class AuthRepositoryImpl implements AuthRepository {
         );
       }
 
-      final record =
-          await _client.collection('users').getOne(userId);
+      final record = await _client.collection('users').getOne(userId);
       final user = UserModel.fromPocketBase(record).toEntity();
 
       if (user.status != AccountStatus.active) {
@@ -272,6 +267,81 @@ class AuthRepositoryImpl implements AuthRepository {
         ServerFailure(
           message: 'Error al restaurar sesión: $error',
         ),
+      );
+    }
+  }
+
+  /// Cambia la clave del dueño y renueva la sesión con la clave nueva.
+  @override
+  Future<Either<Failure, UserEntity>> changeOwnPassword({
+    required String oldPassword,
+    required String newPassword,
+    required String passwordConfirm,
+  }) async {
+    final userId = _prefs.getString('pb_auth_user_id');
+    if (userId == null || userId.isEmpty) {
+      return const Left(
+        AuthFailure.sessionExpired(message: 'No hay una sesión que renovar.'),
+      );
+    }
+
+    try {
+      final updated = await _client
+          .collection('users')
+          .update(
+            userId,
+            body: {
+              'oldPassword': oldPassword,
+              'password': newPassword,
+              'passwordConfirm': passwordConfirm,
+              'passwordChangeRequired': false,
+            },
+          );
+      final user = UserModel.fromPocketBase(updated);
+
+      // Cambiar la clave invalida el token vigente, así que la sesión
+      // se renueva con la clave nueva para que lo que sigue vivo sea
+      // lo que el backend reconoce.
+      try {
+        final auth = await _client
+            .collection('users')
+            .authWithPassword(user.username, newPassword);
+        await _prefs.setString('pb_auth_token', auth.token);
+        await _prefs.setString('pb_auth_user_id', auth.record.id);
+        await _prefs.setString(
+          'pb_auth_email',
+          auth.record.getStringValue('email'),
+        );
+        await _prefs.setInt(
+          'pb_login_timestamp',
+          DateTime.now().millisecondsSinceEpoch,
+        );
+        _client.authStore.save(auth.token, auth.record);
+        return Right(UserModel.fromPocketBase(auth.record).toEntity());
+      } on Exception {
+        return const Left(
+          AuthFailure.sessionExpired(
+            message:
+                'La contraseña se cambió, pero no se pudo renovar la '
+                'sesión. Inicia sesión de nuevo.',
+          ),
+        );
+      }
+    } on ClientException catch (error) {
+      final data = error.response['data'];
+      if (data is Map && data.containsKey('oldPassword')) {
+        return const Left(
+          AuthFailure.credentials(
+            message: 'La contraseña actual no es correcta.',
+          ),
+        );
+      }
+      final raw = error.response['message'];
+      final message = raw is String ? raw : 'No se pudo cambiar la clave.';
+      return Left(ServerFailure(message: message));
+    } on Exception catch (error) {
+      return Left(
+        ServerFailure(message: 'Error al cambiar la contraseña: $error'),
       );
     }
   }

@@ -4016,3 +4016,58 @@ cliente sea inyectable, desviación ya registrada.
 Orden de seguridad confirmado. La puerta del enrutador y la pantalla de
 cambio van antes que el botón de crear, porque el productor de la
 bandera no puede existir antes que quien la consume.
+
+## F-USERS-d2 la puerta de rotacion de credencial y su pantalla
+
+Que se hace. El contrato de autenticacion gana el cambio de clave propia
+con reautenticacion obligatoria, porque cambiar la contraseña invalida el
+token vigente y sin renovar la sesion el exito del PATCH dejaria una
+sesion muerta. El notificador devuelve resultado tipado y no muta el
+estado en fallo, porque un estado de error expulsaria al acceso a quien
+sigue autenticado con la bandera viva. El enrutador gana la ruta y la
+puerta, colocada despues del estado no activo y antes del destino por
+rol, con exclusion de su propia ubicacion y suma a las que se redirigen
+al destino cuando la bandera ya esta baja. La pantalla es hermana de la
+de cuenta pendiente y no usa el andamiaje con retorno, porque el cambio
+es obligatorio y un encabezado fijado sin boton seria espacio muerto.
+
+Politica espejada del esquema al nacer. Minimo ocho caracteres,
+confirmacion coincidente y diferencia respecto de la actual. El caso de
+clave anterior incorrecta se traduce a español en el repositorio por la
+clave de validacion del backend, no por coincidencia de texto.
+
+Reglas del backend probadas con sondas. La creacion publica solo admite
+espectador pendiente y el administrador autenticado puede crear cualquier
+combinacion. La actualizacion es consciente de campos: el dueño no puede
+enviarse rol ni estado, y solo puede bajar la bandera si envia contraseña
+en la misma peticion. Y el motor exige la clave anterior para cambiar la
+de otro registro.
+
+Restriccion registrada. La app nunca debe autenticar como superusuario.
+La imposibilidad de fijar clave ajena es una invariante del motor para
+registros normales, y desapareceria con un token de superusuario.
+
+Leccion de instrumento. Un 404 con firma de consulta sin filas es rechazo
+de regla, no inexistencia, porque el motor aplica la regla como
+restriccion de la consulta. La prueba independiente de existencia la dio
+un PATCH exitoso sobre el mismo identificador y el mismo principal en la
+misma ventana. El 400 es validación de campo. Ninguna afirmacion de
+agujero se sostiene sin esas precondiciones.
+
+Ojo cubierto. Claro y oscuro, entrada con bandera viva, minimo ocho,
+confirmacion distinta, nueva igual a la actual, clave actual incorrecta
+con aviso en español sin salir de la pantalla, y exito con aterrizaje en
+el modulo del rol real, juez de dificultad, que es la prueba que faltaba
+y que la cuenta de espectador no podia dar.
+
+Hallazgos que no son de este gesto. La mentira del destino del espectador
+sube de exposicion porque ahora es el final del flujo de credencial: una
+cuenta activa acaba en una pantalla titulada cuenta pendiente que por
+dentro dice estado activo. Su frente destino sigue siendo el de visitante
+y resultados. Y tras verificar estado con cuenta activa el aviso dice
+entrando al modulo y la app acabo en el acceso; observacion con causa sin
+probar, a investigar cuando el espectador tenga destino real.
+
+Numeros. Errores 52, avisos 3, informaciones 499, pruebas 139 y censo
+0, 6 y 6. La cuenta de sonda queda con rol de juez y bandera baja tras el
+cambio; se borra al cerrar el frente junto con las demas sondas.

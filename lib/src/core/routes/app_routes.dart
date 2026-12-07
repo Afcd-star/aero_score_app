@@ -14,6 +14,8 @@ import 'package:aero_score_app/src/'
 import 'package:aero_score_app/src/'
     'features/auth/presentation/views/auth_view.dart';
 import 'package:aero_score_app/src/'
+    'features/auth/presentation/views/change_password_view.dart';
+import 'package:aero_score_app/src/'
     'features/auth/presentation/views/pending_approval_view.dart';
 import 'package:aero_score_app/src/'
     'features/auth/presentation/views/unknown_role_view.dart';
@@ -73,6 +75,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/login',
         builder: (_, _) => const AuthView(),
+      ),
+      GoRoute(
+        path: '/change-password',
+        builder: (_, _) => const ChangePasswordView(),
       ),
       GoRoute(
         path: '/pending-approval',
@@ -197,6 +203,7 @@ String? _successRedirect({
 }) {
   final isAdminRoute = location.startsWith('/admin');
   final isLoginRoute = location == '/login';
+  final isChangePasswordRoute = location == '/change-password';
   final isPendingRoute = location == '/pending-approval';
   final isUnknownRoleRoute = location == '/unknownrole';
   final isJudgeRoute = location.startsWith('/judge');
@@ -209,6 +216,12 @@ String? _successRedirect({
 
   if (user.status != AccountStatus.active) {
     return isPendingRoute ? null : '/pending-approval';
+  }
+
+  // La credencial temporal conocida por el administrador sigue viva
+  // hasta que el dueño la rota. La puerta precede al destino por rol.
+  if (user.passwordChangeRequired) {
+    return isChangePasswordRoute ? null : '/change-password';
   }
 
   if (isAdminRoute) {
@@ -239,7 +252,10 @@ String? _successRedirect({
     return _routeForRole(user.role);
   }
 
-  if (isLoginRoute || isPendingRoute || isUnknownRoleRoute) {
+  if (isLoginRoute ||
+      isPendingRoute ||
+      isUnknownRoleRoute ||
+      isChangePasswordRoute) {
     final target = _routeForRole(user.role);
     return target == location ? null : target;
   }

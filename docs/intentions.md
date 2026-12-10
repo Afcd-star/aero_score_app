@@ -4071,3 +4071,33 @@ probar, a investigar cuando el espectador tenga destino real.
 Numeros. Errores 52, avisos 3, informaciones 499, pruebas 139 y censo
 0, 6 y 6. La cuenta de sonda queda con rol de juez y bandera baja tras el
 cambio; se borra al cerrar el frente junto con las demas sondas.
+
+## F-USERS-e parcheo en sitio tras escritura confirmada
+
+Que se hace. updateUserRole, updateUserStatus y updateUsersStatus dejan de
+recargar la lista completa tras una escritura aceptada y parchean la
+entidad dentro del estado cargado, con _patchLoaded como unico punto de
+edicion. loadUsers queda reservado para el boton de refrescar, la carga
+inicial y la busqueda con espera.
+
+Defecto propio cazado por la prueba y corregido. La primera version del
+lote parcheaba toda entidad cuyo estado difiriera del destino, incluidas
+las escrituras que el repositorio rechazo, porque applyBulkStatus devuelve
+conteos y no identificadores. El cierre del escritor anota ahora los
+identificadores aceptados en una lista local y solo esos se parchean:
+pintar un fallo como exito en la lista seria mentir con datos que el
+servidor no confirmo.
+
+Ojo. El pase visual confirma que la insignia de rol cambia en su tarjeta
+sin parpadeo de esqueletos y sin salto de posicion, que era el motivo del
+frente. El arreglo del lote es de logica y queda cubierto por la prueba
+con failIds, no por el ojo.
+
+Correccion de metodo. Cuarta puerta que fijaba el total de pruebas a mano
+y fallaba por aritmetica mia, no por codigo: la base tras F-USERS-c era
+146 y no 145, asi que el total verdadero de e es 149. Las puertas futuras
+descomponen el conteo en base medida mas delta, con lista por archivo,
+para que una discrepancia se vea como suma y no se acepte por fe.
+
+Numeros. Errores 52, avisos 3, informaciones 499, pruebas 149 y censo
+0, 6 y 6. Dos rutas mas bitacora.

@@ -177,7 +177,30 @@ class UsersNotifier extends Notifier<UsersState> {
     );
   }
 
-  /// Cambia el rol de un usuario y recarga si la operacion es correcta.
+  /// Parchea una entidad confirmada dentro de la lista cargada.
+  ///
+  /// El servidor ya aceptó la escritura, así que volver a preguntar por la
+  /// lista entera solo cuesta un parpadeo de esqueletos y perder la
+  /// posición de trabajo. El botón de refrescar sigue siendo la vía para
+  /// pedir verdad fresca del servidor.
+  void _patchLoaded(String userId, UserEntity Function(UserEntity) edit) {
+    final current = state.users.value;
+    if (current == null) {
+      return;
+    }
+    state = state.copyWith(
+      users: AsyncValue.data(
+        current.map((u) => u.id == userId ? edit(u) : u).toList(),
+      ),
+    );
+  }
+
+  /// Cambia el rol de un usuario y parchea el estado sin recargar.
+  ///
+  /// El servidor ya aceptó la escritura, así que no se pregunta de nuevo
+  /// por la lista entera. La entidad se actualiza en el estado cargado
+  /// con el rol nuevo, y el botón de refrescar sigue siendo la vía para
+  /// pedir verdad fresca del servidor.
   Future<bool> updateUserRole(String userId, UserRole newRole) async {
     state = state.copyWith(isUpdating: true);
 
@@ -192,19 +215,31 @@ class UsersNotifier extends Notifier<UsersState> {
         return false;
       },
       (_) {
+        _patchLoaded(
+          userId,
+          (u) => UserEntity(
+            id: u.id,
+            username: u.username,
+            email: u.email,
+            firstName: u.firstName,
+            lastName: u.lastName,
+            role: newRole,
+            status: u.status,
+            profilePhoto: u.profilePhoto,
+            created: u.created,
+            updated: u.updated,
+            passwordChangeRequired: u.passwordChangeRequired,
+          ),
+        );
         state = state.copyWith(isUpdating: false);
         return true;
       },
     );
 
-    if (success) {
-      unawaited(loadUsers());
-    }
-
     return success;
   }
 
-  /// Cambia el estado de un usuario y recarga si es correcta.
+  /// Cambia el estado de un usuario y parchea el estado sin recargar.
   Future<bool> updateUserStatus(String userId, AccountStatus newStatus) async {
     state = state.copyWith(isUpdating: true);
 
@@ -219,28 +254,44 @@ class UsersNotifier extends Notifier<UsersState> {
         return false;
       },
       (_) {
+        _patchLoaded(
+          userId,
+          (u) => UserEntity(
+            id: u.id,
+            username: u.username,
+            email: u.email,
+            firstName: u.firstName,
+            lastName: u.lastName,
+            role: u.role,
+            status: newStatus,
+            profilePhoto: u.profilePhoto,
+            created: u.created,
+            updated: u.updated,
+            passwordChangeRequired: u.passwordChangeRequired,
+          ),
+        );
         state = state.copyWith(isUpdating: false);
         return true;
       },
     );
 
-    if (success) {
-      unawaited(loadUsers());
-    }
-
     return success;
   }
 
-  /// Cambia el estado de varias cuentas y recarga al terminar.
+  /// Cambia el estado de varias cuentas y parchea sin recargar.
   ///
   /// Aporta el escritor real a la funcion pura de lote y mantiene la
-  /// marca de actualizacion durante todo el recorrido, con una sola
-  /// recarga al final para no reconstruir la lista en cada escritura.
+  /// marca de actualizacion durante todo el recorrido. Solo se parchean
+  /// las escrituras confirmadas: el cierre del escritor anota los
+  /// identificadores que el repositorio acepto, porque la funcion pura
+  /// devuelve conteos y no identificadores. Parchear tambien los fallos
+  /// mentiria en la lista con un estado que el servidor rechazo.
   Future<BulkStatusOutcome> updateUsersStatus(
     List<UserEntity> targets,
     AccountStatus newStatus,
   ) async {
     state = state.copyWith(isUpdating: true);
+    final writtenIds = <String>[];
     final outcome = await applyBulkStatus(
       users: targets,
       target: newStatus,
@@ -249,11 +300,32 @@ class UsersNotifier extends Notifier<UsersState> {
           userId: id,
           newStatus: status,
         );
-        return result.isRight;
+        final ok = result.isRight;
+        if (ok) {
+          writtenIds.add(id);
+        }
+        return ok;
       },
     );
+    for (final id in writtenIds) {
+      _patchLoaded(
+        id,
+        (u) => UserEntity(
+          id: u.id,
+          username: u.username,
+          email: u.email,
+          firstName: u.firstName,
+          lastName: u.lastName,
+          role: u.role,
+          status: newStatus,
+          profilePhoto: u.profilePhoto,
+          created: u.created,
+          updated: u.updated,
+          passwordChangeRequired: u.passwordChangeRequired,
+        ),
+      );
+    }
     state = state.copyWith(isUpdating: false);
-    await loadUsers();
     return outcome;
   }
 }

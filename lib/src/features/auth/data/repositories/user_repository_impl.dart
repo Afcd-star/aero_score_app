@@ -54,6 +54,52 @@ class UserRepositoryImpl implements UserRepository {
   }
 
   @override
+  Future<Either<Failure, UserEntity>> createUser({
+    required String username,
+    required String email,
+    required String firstName,
+    required String lastName,
+    required UserRole role,
+    required String tempPassword,
+  }) async {
+    try {
+      final record = await _client
+          .collection('users')
+          .create(
+            body: {
+              'username': username,
+              'email': email,
+              'firstName': firstName,
+              'lastName': lastName,
+              'role': role.value,
+              'status': AccountStatus.active.storageValue,
+              'password': tempPassword,
+              'passwordConfirm': tempPassword,
+              'passwordChangeRequired': true,
+            },
+          );
+      return Right(UserModel.fromPocketBase(record).toEntity());
+    } on ClientException catch (e) {
+      final data = e.response['data'];
+      if (data is Map && data.containsKey('username')) {
+        return const Left(
+          ServerFailure(message: 'Ya existe una cuenta con ese usuario.'),
+        );
+      }
+      if (data is Map && data.containsKey('email')) {
+        return const Left(
+          ServerFailure(message: 'Ya existe una cuenta con ese correo.'),
+        );
+      }
+      final raw = e.response['message'];
+      final message = raw is String ? raw : 'No se pudo crear la cuenta.';
+      return Left(ServerFailure(message: message));
+    } on Exception catch (e) {
+      return Left(ServerFailure(message: 'Error al crear el usuario: $e'));
+    }
+  }
+
+  @override
   Future<Either<Failure, void>> updateUserRole({
     required String userId,
     required UserRole newRole,

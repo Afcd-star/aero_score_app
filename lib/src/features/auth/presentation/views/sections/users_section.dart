@@ -14,6 +14,8 @@ import 'package:aero_score_app/src/features/auth/presentation/'
     'providers/users_provider.dart';
 import 'package:aero_score_app/src/features/auth/presentation/'
     'widgets/role_assignment_card.dart';
+import 'package:aero_score_app/src/features/auth/presentation/widgets/'
+    'user_form.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_alert_dialog.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
@@ -24,7 +26,8 @@ import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_empty_state.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_filter_bar.dart';
-import 'package:aero_score_app/src/shared/presentation/widgets/aero/aero_input.dart';
+import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
+    'aero_input.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_section_card.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
@@ -32,6 +35,7 @@ import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_toast.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Etiquetas del filtro de estado, en su orden de aparicion.
@@ -62,6 +66,13 @@ final List<UserRole?> _roleValues = <UserRole?>[
 /// encabezado, filtros en cliente, busqueda y accion de refrescar. Los
 /// filtros viven en el notificador, no en el widget, para que sobrevivan
 /// a la reconstruccion y se puedan probar sin interfaz.
+///
+/// Alterna entre la lista y el formulario en linea, igual que la seccion
+/// de competidores. El formulario monta su propio retorno y gestiona su
+/// scroll interno, asi que la seccion lo devuelve directo con el mismo
+/// relleno que la lista. El aviso de error lo emite el formulario y el
+/// dialogo de la contraseña temporal mas el aviso de exito los emite la
+/// seccion, porque solo ella conoce el ciclo de vista.
 class UsersSection extends ConsumerStatefulWidget {
   /// Crea la seccion de gestion de usuarios.
   const UsersSection({super.key});
@@ -74,7 +85,10 @@ class _UsersSectionState extends ConsumerState<UsersSection> {
   final TextEditingController _searchCtrl = TextEditingController();
 
   /// Estado de pliegue de los filtros, poseido por la seccion.
-  bool _filtersOpen = true;
+  bool _filtersOpen = false;
+
+  /// Estado de vista: lista o formulario de creacion.
+  bool _creating = false;
 
   @override
   void initState() {
@@ -90,8 +104,29 @@ class _UsersSectionState extends ConsumerState<UsersSection> {
     super.dispose();
   }
 
+  /// Cierra el ciclo de creacion: muestra la contraseña temporal una sola
+  /// vez, vuelve a la lista y avisa el exito. El notificador ya recargo.
+  Future<void> _onCreated(String temp) async {
+    setState(() => _creating = false);
+    await _showTempDialog(temp);
+    if (!mounted) {
+      return;
+    }
+    AeroToast.success(context, message: 'Cuenta creada y activa.');
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_creating) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        child: UserForm(
+          onSuccess: _onCreated,
+          onCancel: () => setState(() => _creating = false),
+        ),
+      );
+    }
+
     final state = ref.watch(usersProvider);
     final notifier = ref.read(usersProvider.notifier);
     final visible = state.filteredUsers;
@@ -273,6 +308,13 @@ class _UsersSectionState extends ConsumerState<UsersSection> {
           ),
         ),
         AeroButton(
+          label: 'Crear',
+          icon: const Icon(Icons.person_add, size: 18),
+          size: AeroButtonSize.sm,
+          onPressed: () => setState(() => _creating = true),
+        ),
+        const SizedBox(width: 8),
+        AeroButton(
           icon: const Icon(Icons.refresh, size: 20),
           iconOnly: true,
           size: AeroButtonSize.sm,
@@ -379,7 +421,7 @@ class _UsersSectionState extends ConsumerState<UsersSection> {
             ? 'No se encontraron resultados'
             : 'No hay usuarios registrados',
         message: _searchCtrl.text.isNotEmpty
-            ? 'Prueba con otro nombre, correo o usuario.'
+            ? 'Prueba con otro nombre, email o usuario.'
             : 'Los usuarios aparecen aqui al registrarse en la app.',
       );
     }
@@ -464,6 +506,44 @@ class _UsersSectionState extends ConsumerState<UsersSection> {
       message:
           '${outcome.updated} actualizada(s), ${outcome.failed} '
           'fallida(s), ${outcome.skipped} omitida(s).',
+    );
+  }
+
+  /// Muestra el dialogo de la contraseña temporal.
+  ///
+  /// No se cierra tocando fuera porque perder la contraseña deja una
+  /// cuenta activa cuya clave nadie conoce. El administrador debe
+  /// copiarla o confirmar que la guardo antes de cerrar.
+  Future<void> _showTempDialog(String temp) {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AeroAlertDialog(
+        title: 'Cuenta creada',
+        content:
+            'Contraseña temporal: $temp\n\nComparta esta contraseña '
+            'con la persona. No volverá a mostrarse en la aplicación.',
+        icon: Icons.key_rounded,
+        actions: <Widget>[
+          AeroButton(
+            label: 'Copiar',
+            variant: AeroButtonVariant.ghost,
+            size: AeroButtonSize.sm,
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: temp));
+              if (!dialogContext.mounted) {
+                return;
+              }
+              AeroToast.info(dialogContext, message: 'Contraseña copiada.');
+            },
+          ),
+          AeroButton(
+            label: 'Ya la guardé',
+            size: AeroButtonSize.sm,
+            onPressed: () => Navigator.pop(dialogContext),
+          ),
+        ],
+      ),
     );
   }
 }

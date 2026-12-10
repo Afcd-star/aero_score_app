@@ -93,6 +93,37 @@ class UsersNotifier extends Notifier<UsersState> {
 
   UserRepository get _repository => ref.read(userRepositoryProvider);
 
+  /// Crea una cuenta activa con rotación obligatoria y recarga la lista.
+  ///
+  /// Devuelve el fallo tipado como mensaje sin mutar el estado a error,
+  /// porque la sección sigue viva y quien avisa es el formulario.
+  Future<({String? error, bool created})> createUser({
+    required String username,
+    required String email,
+    required String firstName,
+    required String lastName,
+    required UserRole role,
+    required String tempPassword,
+  }) async {
+    state = state.copyWith(isUpdating: true);
+    final result = await _repository.createUser(
+      username: username,
+      email: email,
+      firstName: firstName,
+      lastName: lastName,
+      role: role,
+      tempPassword: tempPassword,
+    );
+    state = state.copyWith(isUpdating: false);
+    return result.fold(
+      (failure) => (error: failure.message, created: false),
+      (_) {
+        unawaited(loadUsers());
+        return (error: null, created: true);
+      },
+    );
+  }
+
   /// Carga la lista de usuarios desde el repositorio.
   Future<void> loadUsers({String? search}) async {
     final query = search ?? state.searchQuery;

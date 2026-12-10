@@ -20,4 +20,21 @@ abstract class UserRepository {
     required String userId,
     required AccountStatus newStatus,
   });
+
+  /// Crea una cuenta desde el panel de administración.
+  ///
+  /// Nace activa y con rotación de contraseña obligatoria, porque la
+  /// aprobación existe para el registro público, no para quien ya está
+  /// autenticado y autorizado. La temporal se genera en el cliente y se
+  /// muestra una sola vez; el estado y la bandera los fija esta
+  /// implementación a propósito, para que ningún llamador pueda crear
+  /// una cuenta activa sin rotación.
+  Future<Either<Failure, UserEntity>> createUser({
+    required String username,
+    required String email,
+    required String firstName,
+    required String lastName,
+    required UserRole role,
+    required String tempPassword,
+  });
 }

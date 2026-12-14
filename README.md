@@ -6,7 +6,7 @@ La bitácora de decisiones y el registro de deuda viven en `docs/intentions.md`.
 
 ## Qué es
 
-Aplicación móvil multiplataforma para la gestión integral de competiciones de acrobacias deportivas. Cubre el ciclo de un evento: registro de usuarios con aprobación administrativa, rechazo y desactivación de cuentas, creación y administración de eventos, gestión de equipos, alta y edición de competidores, asignación de jueces por especialidad, reglamento y consulta de estadísticas y actividad reciente. La captura de puntuación y la consulta de resultados para visitantes están en construcción.
+Aplicación móvil multiplataforma para la gestión integral de competiciones de acrobacias deportivas. Cubre el ciclo de un evento: registro de usuarios con aprobación administrativa, rechazo y desactivación de cuentas, creación administrativa de cuentas con contraseña temporal y rotación obligatoria en el primer acceso, creación y administración de eventos, gestión de equipos, alta y edición de competidores, asignación de jueces por especialidad, reglamento y consulta de estadísticas y actividad reciente. La captura de puntuación y la consulta de resultados para visitantes están en construcción.
 
 Operar con conectividad intermitente y sentirse nativa en cada plataforma son objetivos del producto, no capacidades actuales: la sincronización sin conexión no está iniciada.
 
@@ -14,18 +14,18 @@ Operar con conectividad intermitente y sentirse nativa en cada plataforma son ob
 
 * Administración: cerrada en 0.1.0 y adoptada en el frente de adopción. Panel con siete secciones, métricas y actividad reciente. Cero errores y cero advertencias del analizador. Dieciséis informaciones de documentación pública en sus dos widgets de presentación.
 * Equipos: cerrada en 0.2.0. Validación unificada, modelo tipado contra el esquema vivo y borrado lógico coherente. Cero errores, cero advertencias y cero informaciones.
-* Usuarios y aprobación: cerrada en 0.3.0. Sección propia con filtros, búsqueda y refrescar. Aprobar, rechazar, desactivar y reactivar, con lote sobre el filtro que le da sentido. Cero errores y cero advertencias.
+* Usuarios y aprobación: cerrada en 0.3.0 y ampliada sin salto de versión por F-USERS. Sección renombrada y propia con filtros plegados por defecto, búsqueda y refrescar. Aprobar, rechazar, desactivar y reactivar, con lote sobre el filtro que le da sentido. Creación administrativa con contraseña temporal autogenerada que se muestra una sola vez, cuenta activa con rotación obligatoria impuesta por puerta de enrutador, y parcheo en sitio de las escrituras confirmadas sin recargar la lista. Cero errores y cero advertencias.
 * Autenticación: flujo de aprobación cerrado de extremo a extremo, tarjeta de rol adoptada con selector en hoja. Deuda de raíz: el estado de cuenta es cadena suelta y pide enumerado con conversión desde almacenamiento.
 * Competidores: saneada en análisis estático y adoptada en el frente de adopción de secciones. Sin prueba de repositorio y con el escape de filtro pendiente de adoptar. Cero errores y cero advertencias.
 * Eventos: adoptada en los frentes de adopción de formularios y secciones. Los once errores de presentación que declaraba el retrato de 0.3.0 desaparecieron: el formulario y la lista migraron al catálogo. Queda una advertencia de marcador por hacer en la entidad de estadísticas. Sin prueba de repositorio y con el escape de filtro pendiente.
 * Puntuación: en construcción. Tiene tres modelos, repositorio, notificador, vista y dos widgets en su carpeta de presentación, con cincuenta y dos errores concentrados en lecturas implícitas de dinámico y una advertencia de marcador por hacer. Sus rutas ya no se alcanzan por inicio de sesión: los cuatro roles de juez aterrizan en un marcador.
-* Visitante y resultados: no existe. El rol espectador no tiene destino propio y hoy acaba en la pantalla de cuenta pendiente, que le miente.
+* Visitante y resultados: no existe. El rol espectador no tiene destino propio y hoy acaba en la pantalla de cuenta pendiente, que le miente. Una cuenta de espectador nacida con bandera de rotación pasa primero por la pantalla de cambio obligatorio.
 * Sincronización sin conexión: no iniciada. Precondición de backend: una colección de cola o de estado que hoy no está en ninguna migración.
 
 ## Métricas medidas
 
-* Pruebas automatizadas: ciento treinta y tres, verdes.
-* Errores de análisis estático: cincuenta y dos, todos en puntuación.
+* Pruebas automatizadas: ciento cuarenta y nueve, verdes.
+* Errores de análisis estático: cincuenta y dos, todos en puntuación, más tres avisos que son marcadores de obra declarados.
 * Advertencias: tres, todas marcadores por hacer con estilo Flutter, declarados aparte como deuda. Viven en core (pocketbase_client), eventos (event_stats_entity) y puntuación (scoring_repository_impl).
 * Informaciones del analizador: quinientas tres.
 * Módulos en cero errores y cero advertencias: administración, equipos, usuarios, autenticación, competidores y catálogo compartido. Los tres módulos con advertencia son core, eventos y puntuación.

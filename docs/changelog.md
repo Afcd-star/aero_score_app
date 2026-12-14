@@ -70,6 +70,30 @@ mezclar naturalezas en este gesto.
   desconocido. El registro escribe storageValue y no el objeto enumerado
   (ec24908).
 
+### Gestión de usuarios y credencial administrativa (F-USERS)
+
+* Renombre y catálogo de secciones, e3152cf: la gestión de roles pasa a
+  usuarios y el enum de secciones a catálogo, porque el sufijo section
+  significa vista en este código. Validado con grafo de consumidores y
+  conteos sin aumento.
+* Filtros colapsables, acb61fa: las dos barras de filtro viven en un
+  colapsable con resumen de activos en la cabecera; búsqueda y lote quedan
+  fuera. Validado con ojo en claro y conteos sin aumento.
+* Bandera de rotación en dominio y modelo, 1131837: passwordChangeRequired
+  entra en entidad y modelo con copia explícita en toEntity, que es por
+  donde lee el repositorio. Validado con pruebas de mapeo.
+* Puerta y pantalla de rotación, 46e33ae: el enrutador obliga a cambiar la
+  contraseña temporal antes del módulo y la pantalla la rota con
+  reautenticación, porque cambiarla invalida el token vigente. Validado con
+  sondas de regla y ojo en claro y oscuro.
+* Creación administrativa, 44a6bc9: UserForm crea cuentas activas con
+  temporal autogenerada de una sola vez y diálogo que no se cierra tocando
+  fuera; índices únicos mapeados a español. Validado con puerta de nueve
+  rutas y ojo completo.
+* Parcheo en sitio, 12be535: las escrituras confirmadas se parchean en el
+  estado cargado sin recargar la lista; solo se parchea lo que el
+  repositorio aceptó. Validado con prueba de lote con fallo y ojo sin
+  esqueletos.
 ## 0.3.0 - Gestion de usuarios y aprobacion cerradas
 
 Anadido

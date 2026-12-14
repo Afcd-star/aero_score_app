@@ -4101,3 +4101,43 @@ para que una discrepancia se vea como suma y no se acepte por fe.
 
 Numeros. Errores 52, avisos 3, informaciones 499, pruebas 149 y censo
 0, 6 y 6. Dos rutas mas bitacora.
+
+## Cierre de F-USERS gestion de usuarios y credencial administrativa
+
+Orden real de ejecucion y su razon. a renombre e3152cf, b colapsable
+acb61fa, d1 bandera 1131837, d2 puerta y pantalla 46e33ae, c creacion
+44a6bc9, e parcheo en sitio 12be535. La puerta y su pantalla preceden al
+boton de crear porque el productor de la bandera no puede existir antes
+que quien la consume: sin puerta, una cuenta nueva conservaria la
+contrasena temporal conocida por el administrador sin rotarla nunca, que
+es exactamente la suplantacion que el frente vino a cerrar.
+
+Deudas vivas con destino. La mentira del destino del espectador sigue en
+el frente de visitante y resultados, ahora con la nota de que una cuenta
+de espectador nacida con bandera pasa primero por el cambio obligatorio.
+La observacion del verificar estado que acaba en el acceso tras decir
+entrando al modulo sigue con causa sin probar y se investiga en ese mismo
+frente. El espejado global de restricciones del esquema, usuario de quince
+y politica de contrasena, vive en el frente de validacion y mensajes; los
+formularios nuevos ya lo espejan desde su nacimiento. F-ROLE-VINC, aviso
+consultivo con conteos por tabla al cambiar rol de cuentas vinculadas,
+queda disenada aqui y tendra fila de plan cuando puntuaciones, equipos y
+eventos vinculen usuarios de verdad; hoy bloquearla seria restringir sin
+datos.
+
+Limpieza pendiente con estado. Cuentas de sonda por borrar en el panel:
+Test1 y su reutilizacion como juez, Leo16 y Emanuel56 creadas en los pases
+de ojo, y las cuentas pv y pa de las sondas de regla de creacion. Estado
+pendiente, duenio el autor, sin fecha porque es tarea de panel y no de
+codigo. El residuo admin_grupo_B.txt sigue fuera de todo commit por
+decision del autor hasta la limpieza final.
+
+Metodo corregido en este frente. Las puertas ya no fijan el total de
+pruebas a mano: lo descomponen en base medida mas delta con lista por
+archivo, despues de que cuatro puertas fallaran por aritmetica y no por
+codigo. Y en endpoints con reglas del backend, un 404 es rechazo de regla
+y no inexistencia, salvo prueba independiente de existencia sobre el mismo
+identificador y principal.
+
+Numeros al cierre. Pruebas 149 verdes, errores 52, avisos 3 que son
+marcadores de obra, informaciones 499, censo de deuda visual 0, 6 y 6.

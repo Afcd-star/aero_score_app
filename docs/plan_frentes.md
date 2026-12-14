@@ -70,7 +70,7 @@ procedencia, no este documento.
 | 2 | F-CAT | catálogo interno | grep, prueba y ojo propagado | diálogo, selector, fondo y progreso | material 6 | (Frente completado) 44ec04b |
 | 3 | F-CAT-R | catálogo interno | grep y prueba | los tres consumidores del fondo | cero referencias al nombre viejo | (Frente completado) b900c22 |
 | 4 | F3.3 | dominio | prueba numérica | entidad y modelo de usuario, enrutador, filtro, tarjeta | cero literales de estado | (Frente completado) ec24908 |
-| 5 | F-USERS | presentación de autenticación | grep, prueba y ojo | sección de usuarios, su proveedor, entrada de menú, regla de creación del servidor | crear usuario activo, filtros colapsables, sección renombrada | pendiente |
+| 5 | F-USERS | presentación de autenticación | grep, prueba, sonda y ojo | sección de usuarios, su proveedor, entrada de menú, regla de creación y regla de actualización del servidor | crear usuario activo con temporal y rotación obligatoria, filtros colapsables, puerta y pantalla de cambio, parcheo en sitio, sección y proveedor renombrados | (Frente completado) 12be535 |
 | 6 | F-REG | dominio y datos | prueba y ojo | entidades de equipo y competidor, selector, medidor con datos reales | reglas en tres fronteras | pendiente |
 | 7 | F-EVT-DATOS | datos, bloqueante | prueba de repositorio | repositorio de eventos, proveedores de datos, cliente | eventos crean y leen | pendiente |
 | 8 | F-AUDIT | backend y datos | prueba de repositorio y ojo | proveedor de actividad, entidad, migraciones | auditoría real, inferencia retirada | pendiente, depende de backend |
@@ -157,6 +157,16 @@ procedencia, no este documento.
   pruebas sin movimiento, y ojo de no regresión en los tres consumidores.
 
 ### F-USERS presentación de usuarios
+
+Orden real de ejecución: a renombre, b colapsable, d1 bandera, d2 puerta y
+pantalla, c creación, e parcheo en sitio. La puerta y su pantalla preceden
+al botón de crear porque el productor de la bandera no puede existir antes
+que quien la consume: sin puerta, una cuenta nueva conservaría la
+contraseña temporal conocida por el administrador sin rotarla nunca.
+Queda registrada como deuda con diseño la advertencia de vínculos al
+cambiar rol, F-ROLE-VINC, que tendrá fila propia en la tabla cuando
+puntuaciones, equipos y eventos vinculen usuarios de verdad; hoy vive en
+la bitácora de cierre con su diseño consultivo.
 * Botón de crear usuario en la sección, con el usuario naciendo activo por
   decisión del autor.
 * Filtros de estado y de rol dentro de un colapsable del catálogo, con la

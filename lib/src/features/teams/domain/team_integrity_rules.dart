@@ -1,0 +1,89 @@
+// lib/src/features/teams/domain/team_integrity_rules.dart
+import 'package:aero_score_app/src/features/teams/domain/entities/'
+    'team_entity.dart';
+
+/// Miembro minimo que las reglas de roster necesitan del competidor.
+///
+/// Las reglas viven en el dominio de equipos y no importan el dominio de
+/// competidores: quien consulta mapea sus entidades a esta proyeccion, y
+/// la frontera entre caracteristicas queda intacta.
+typedef RosterMember = ({String id, bool active});
+
+/// R-EQ-1: identificadores de competidor presentes en mas de un roster.
+///
+/// La pertenencia es de uno a uno entre competidor y equipo. Un
+/// identificador repetido entre rosters rompe la regla aunque cada equipo
+/// por separado parezca valido.
+List<String> rosterDuplicates(List<TeamEntity> teams) {
+  final conteo = <String, int>{};
+  for (final team in teams) {
+    for (final id in team.competitorIds) {
+      conteo[id] = (conteo[id] ?? 0) + 1;
+    }
+  }
+  final dups =
+      conteo.entries.where((e) => e.value > 1).map((e) => e.key).toList()
+        ..sort();
+  return dups;
+}
+
+/// R-EQ-2: identificadores de entrenador al frente de mas de un equipo.
+///
+/// Los equipos sin entrenador no cuentan: la ausencia es permitida por el
+/// esquema aunque la validacion de negocio del equipo la exija al guardar.
+List<String> coachDuplicates(List<TeamEntity> teams) {
+  final conteo = <String, int>{};
+  for (final team in teams) {
+    final coach = team.coachId;
+    if (coach == null || coach.trim().isEmpty) {
+      continue;
+    }
+    conteo[coach] = (conteo[coach] ?? 0) + 1;
+  }
+  final dups =
+      conteo.entries.where((e) => e.value > 1).map((e) => e.key).toList()
+        ..sort();
+  return dups;
+}
+
+/// R-EQ-4: error de composicion de un roster, o nulo si es componible.
+///
+/// Exige al menos dos competidores. No se aplica al listar ni al cargar:
+/// un equipo vacio o de un miembro debe poder verse y repararse, asi que
+/// quien llama usa este error solo en el camino de guardado.
+String? teamCompositionError(TeamEntity team) {
+  if (team.competitorIds.length < 2) {
+    return 'El equipo debe tener al menos dos competidores';
+  }
+  return null;
+}
+
+/// Identificadores del roster que no corresponden a ningun miembro conocido.
+///
+/// Es integridad referencial, no regla de negocio: un roster que apunta a
+/// un registro inexistente no puede ni mostrarse bien ni sincronizarse.
+List<String> rosterOrphans(
+  TeamEntity team,
+  Map<String, RosterMember> members,
+) {
+  return team.competitorIds.where((id) => !members.containsKey(id)).toList();
+}
+
+/// R-EQ-5: miembros del roster cuyo estado no les permite competir.
+///
+/// Un competidor inactivo o suspendido no es asignable ni retenible. La
+/// regla informa: retirar a una persona de un roster es decision de quien
+/// administra, no del validador.
+List<String> rosterInactiveMembers(
+  TeamEntity team,
+  Map<String, RosterMember> members,
+) {
+  final out = <String>[];
+  for (final id in team.competitorIds) {
+    final member = members[id];
+    if (member != null && !member.active) {
+      out.add(id);
+    }
+  }
+  return out;
+}

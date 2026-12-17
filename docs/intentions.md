@@ -4141,3 +4141,46 @@ identificador y principal.
 
 Numeros al cierre. Pruebas 149 verdes, errores 52, avisos 3 que son
 marcadores de obra, informaciones 499, censo de deuda visual 0, 6 y 6.
+
+## F-EQ-INTEGRIDAD gesto uno reglas puras de roster y registro de la limpieza
+
+Limpieza de datos ejecutada y cerrada con matriz en cero. Siete duplicados
+resueltos por la regla del autor de guiarse por el roster original, que es
+el lado de la proyeccion, con el caso abierto de Diosmany Fernandez
+resuelto a Estrellas Acrobaticas por equilibrio de rosters. Nueve derivas
+de proyeccion sincronizadas. Rosters resultantes: Estrellas UCi cinco,
+Los Grandes dos, Estrellas Acrobaticas dos y Tejon Furioso cero, aceptado
+como cascaron temporal porque R-EQ-4 aun no se enforce y solo se aplicara
+al guardar, nunca al listar. Los avisos de R-EQ-5 salieron vacios dentro de
+los rosters, asi que el pool asignable real queda en dos liberados activos,
+Dayron Martinez y Mey Sao Lopez, mientras Ana Lucia Perez inactiva y
+Francisco Cuesta Alvarez suspendido no sean elegibles.
+
+Autoridad fijada por decision del autor. teams.competitorIds es la fuente
+de verdad de la pertenencia; teamId y teamName del competidor son
+proyecciones de lectura que el repositorio de equipos refrescara en cada
+escritura de roster a partir del gesto dos. Con dos escrituras
+independientes para una misma relacion ninguna regla era medible, que fue
+exactamente lo que la auditoria de dos lados destapo.
+
+Regla congelada con decision y valoracion. R-EQ-3, cuota y homogeneidad
+por categoria, no aplica a equipos sino a la formacion o inscripcion,
+entidad que no existe todavia. Sus tres preguntas abiertas quedan
+registradas: quienes forman cada agrupacion dentro de un roster de club,
+como se muestran esas agrupaciones a los jueces al calificar, y si un
+competidor puede participar en varias categorias a la vez. Se retoma con
+el frente de eventos y puntuacion.
+
+Que se hace en este gesto. Archivo de reglas puras del dominio de equipos
+con R-EQ-1 duplicados de roster, R-EQ-2 duplicados de entrenador, R-EQ-4
+minimo dos con error solo para el camino de guardado, huercfanos de
+integridad referencial y R-EQ-5 miembros no activos. Las reglas que
+necesitan datos del competidor reciben una proyeccion minima de miembro
+con identificador y estado, para no importar el dominio de competidores
+desde el dominio de equipos. Ocho pruebas nuevas. Pruebas de 149 a 157.
+
+Correccion de propuesta propia. El formulario de competidor no tiene
+selector de equipo, solo conserva el teamId del borrador al editar, asi
+que el paso de insignia de solo lectura no existe y se retira del plan. El
+unico escritor de pertenencia es el formulario de equipo, que es por que
+la sincronia vive en el repositorio y no en la interfaz.

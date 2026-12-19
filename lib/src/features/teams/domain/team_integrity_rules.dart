@@ -9,6 +9,35 @@ import 'package:aero_score_app/src/features/teams/domain/entities/'
 /// la frontera entre caracteristicas queda intacta.
 typedef RosterMember = ({String id, bool active});
 
+/// Calcula los identificadores añadidos y retirados entre dos rosters.
+///
+/// Compara las listas como conjuntos y devuelve cada identificador una sola
+/// vez. `added` conserva el orden de aparicion en [nextIds], mientras que
+/// `removed` conserva el orden de aparicion en [previousIds]. Las listas de
+/// entrada no se modifican.
+({List<String> added, List<String> removed}) rosterMembershipDiff(
+  List<String> previousIds,
+  List<String> nextIds,
+) {
+  final previous = previousIds.toSet();
+  final next = nextIds.toSet();
+  final added = <String>[];
+  final seenAdded = <String>{};
+  for (final id in nextIds) {
+    if (!previous.contains(id) && seenAdded.add(id)) {
+      added.add(id);
+    }
+  }
+  final removed = <String>[];
+  final seenRemoved = <String>{};
+  for (final id in previousIds) {
+    if (!next.contains(id) && seenRemoved.add(id)) {
+      removed.add(id);
+    }
+  }
+  return (added: added, removed: removed);
+}
+
 /// R-EQ-1: identificadores de competidor presentes en mas de un roster.
 ///
 /// La pertenencia es de uno a uno entre competidor y equipo. Un

@@ -21,6 +21,48 @@ TeamEntity _team(
 
 /// Punto de entrada de la suite de reglas de integridad de roster.
 void main() {
+  group('rosterMembershipDiff', () {
+    test('rosters iguales no producen cambios', () {
+      final diff = rosterMembershipDiff(
+        <String>['m1', 'm2'],
+        <String>['m1', 'm2'],
+      );
+
+      expect(diff.added, isEmpty);
+      expect(diff.removed, isEmpty);
+    });
+
+    test('solo altas conservan el orden y eliminan duplicados', () {
+      final diff = rosterMembershipDiff(
+        <String>['m1'],
+        <String>['m1', 'm3', 'm2', 'm3'],
+      );
+
+      expect(diff.added, <String>['m3', 'm2']);
+      expect(diff.removed, isEmpty);
+    });
+
+    test('solo bajas conservan el orden y eliminan duplicados', () {
+      final diff = rosterMembershipDiff(
+        <String>['m1', 'm4', 'm2', 'm4'],
+        <String>['m1'],
+      );
+
+      expect(diff.added, isEmpty);
+      expect(diff.removed, <String>['m4', 'm2']);
+    });
+
+    test('cambio mixto conserva el orden de cada roster', () {
+      final diff = rosterMembershipDiff(
+        <String>['m4', 'm1', 'm3'],
+        <String>['m5', 'm1', 'm2'],
+      );
+
+      expect(diff.added, <String>['m5', 'm2']);
+      expect(diff.removed, <String>['m4', 'm3']);
+    });
+  });
+
   group('rosterDuplicates (R-EQ-1)', () {
     test('sin solapamiento no reporta nada', () {
       final teams = <TeamEntity>[

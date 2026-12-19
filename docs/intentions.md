@@ -4217,3 +4217,58 @@ dormida del mensaje viejo.
 Numeros. Errores 52, avisos 3, informaciones por debajo de 485, pruebas de
 157 a 166 con cinco de disponibilidad y cuatro de hoja, y censo 0, 6 y 6.
 Nueve rutas mas bitacora.
+
+## F-EQ-INTEGRIDAD-2b sincronizacion de proyecciones desde el repositorio
+
+Autoridad y frontera. teams.competitorIds sigue siendo la unica fuente de
+verdad de pertenencia. teamId y teamName del competidor son proyecciones de
+lectura: no autorizan la relacion ni sustituyen el roster. La sincronizacion
+vive en TeamRepositoryImpl porque el formulario de equipo sigue siendo el
+unico escritor de pertenencia.
+
+Validacion previa. createTeam y updateTeam cargan todas las paginas de equipos,
+incluidos los inactivos, antes de escribir. Se construye el roster candidato
+con el equipo editado excluido, y se aplican rosterDuplicates y
+coachDuplicates. Un duplicado devuelve ValidationFailure en espanol; una falla
+al leer los rosters devuelve ServerFailure. En ambos casos no se escribe ni el
+equipo ni proyeccion alguna. Esta comprobacion reduce errores ordinarios, pero
+no es una transaccion ni una garantia frente a escrituras concurrentes.
+
+Orden y sincronizacion. Primero se confirma la escritura autoritativa del
+equipo; despues se calcula el diff puro rosterMembershipDiff. Las altas
+escriben teamId y teamName. Los miembros retenidos se leen y solo se actualizan
+si alguno de esos campos deriva. Las bajas limpian ambos campos. La funcion
+publica nueva tiene doc comment completo; el diff compara como conjuntos,
+devuelve identificadores unicos y conserva el orden de cada lista de origen.
+
+Falla parcial y diagnostico. Una falla individual de lectura o escritura de
+proyeccion se registra con nivel de error, identificador del competidor y
+detalle de la excepcion en el canal dart:developer; se continua con los demas
+miembros y se conserva el exito del guardado autoritativo en
+Either<Failure, TeamEntity>. El resultado puede quedar temporalmente desfasado:
+el registro diagnostico no es una cola ni una reparacion durable.
+
+Deuda no transaccional y destino. Dos clientes concurrentes aun pueden pasar
+la validacion previa y competir por el mismo roster; las escrituras separadas
+tambien pueden dejar proyecciones desfasadas. Esta limitacion es deuda
+registrada, no olvido. Su destino es implementar en ganchos/reglas del backend
+la validacion y sincronizacion atomicas, y una reparacion durable de
+proyecciones. Ese trabajo queda fuera de 2b. La validacion global tambien
+puede rechazar un candidato por duplicados historicos entre equipos ajenos;
+se conserva porque las reglas se ejecutan sobre todos los rosters.
+
+Verificacion medida. La funcion pura se cubrio con cuatro casos: sin cambios,
+solo altas, solo bajas y cambio mixto con orden estable; las reglas quedaron
+en 17 pruebas verdes desde una base de 13. Las siete pruebas nuevas de
+repositorio cubren creacion, actualizacion y reparacion de deriva, duplicados
+de roster y entrenador sin escrituras, duplicado en pagina posterior, fallo de
+lectura sin escrituras y falla parcial con exito autoritativo. Suite teams:
+39 + 11 = 50 pruebas verdes. Suite global: 166 + 11 = 177 pruebas verdes.
+Dart analyze mantuvo 537 diagnosticos unicos frente a la base (52 errores,
+3 avisos, 482 informaciones), sin diagnosticos en las hojas tocadas. Censo
+visual sin cambio: 0 hex, 6 Material, 6 crudos.
+
+Regla de entrega. Un unico commit atomico reunira las rutas de codigo de este
+gesto y esta bitacora, sin incorporar rutas ajenas ni mezclar otro frente.
+No se ha creado commit; su creacion requiere la puerta humana y aprobacion
+expresa del autor.

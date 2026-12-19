@@ -120,12 +120,17 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         builder: (context) => CompetitorSelectorSheet(
-          initialSelectedIds: _selectedCompetitorIds,
+          alreadyInRosterIds: List<String>.from(_selectedCompetitorIds),
+          currentTeamId: widget.initialTeam?.id,
           onConfirm: (selectedIds) {
+            final mergedIds = <String>{
+              ..._selectedCompetitorIds,
+              ...selectedIds,
+            };
             setState(() {
               _selectedCompetitorIds
                 ..clear()
-                ..addAll(selectedIds);
+                ..addAll(mergedIds);
             });
             if (context.mounted) Navigator.pop(context);
           },
@@ -208,14 +213,6 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
               competitorIds: _selectedCompetitorIds,
             );
       }
-
-      if (!mounted) return;
-      _showSuccess(
-        state.isEditing
-            ? 'Equipo actualizado correctamente'
-            : 'Equipo creado correctamente',
-      );
-      widget.onSuccess?.call();
     } on Exception catch (e) {
       if (!mounted) return;
       _showError('Error al guardar: $e');
@@ -247,6 +244,11 @@ class _AeroTeamFormState extends ConsumerState<AeroTeamForm> {
         if (next.error != null) {
           _showError(next.error!);
         } else if (next.draft != null && next.isSuccess) {
+          _showSuccess(
+            next.isEditing
+                ? 'Equipo actualizado correctamente'
+                : 'Equipo creado correctamente',
+          );
           ref.read(teamFormProvider.notifier).clearSuccess();
           widget.onSuccess?.call();
         }

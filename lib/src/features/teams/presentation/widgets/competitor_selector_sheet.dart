@@ -1,8 +1,8 @@
 // lib/src/features/teams/presentation/widgets/competitor_selector_sheet.dart
 import 'package:aero_score_app/src/core/theme/app_colors.dart';
 import 'package:aero_score_app/src/core/theme/text_styles.dart';
-import 'package:aero_score_app/src/features/competitors/presentation/providers/'
-    'competitor_selector_provider.dart';
+import 'package:aero_score_app/src/features/teams/presentation/providers/'
+    'roster_availability_provider.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
     'aero_avatar.dart';
 import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
@@ -16,24 +16,27 @@ import 'package:aero_score_app/src/shared/presentation/widgets/aero/'
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Hoja independiente para selección de competidores.
+/// Hoja de seleccion de nuevos competidores para el roster de un equipo.
 ///
-/// Maneja su propio estado de selección temporal y emite el resultado final
-/// al confirmar. Adopta el catálogo: AeroSheet con encabezado de degradado,
-/// AeroAvatar de dos iniciales, AeroEmptyState cuando no hay competidores,
-/// AeroSkeleton durante la carga, y AeroButton en el pie de confirmación.
+/// Lista solo competidores disponibles derivados de autoridad: los que no
+/// estan en ningun roster y los del propio equipo que se edita. Los miembros
+/// actuales se excluyen porque se gestionan desde los chips del formulario.
 class CompetitorSelectorSheet extends ConsumerStatefulWidget {
-  /// Crea la hoja con la selección inicial y la función de confirmación.
+  /// Crea la hoja excluyendo miembros existentes y emitiendo nuevas altas.
   const CompetitorSelectorSheet({
-    required this.initialSelectedIds,
+    required this.alreadyInRosterIds,
+    required this.currentTeamId,
     required this.onConfirm,
     super.key,
   });
 
-  /// Identificadores de competidores ya seleccionados al abrir.
-  final List<String> initialSelectedIds;
+  /// Identificadores que ya aparecen en el roster del formulario.
+  final List<String> alreadyInRosterIds;
 
-  /// Función que emite la lista confirmada al cerrar la hoja.
+  /// Identificador del equipo en edicion, nulo al crear uno nuevo.
+  final String? currentTeamId;
+
+  /// Funcion que emite solo los identificadores nuevos seleccionados.
   final void Function(List<String>) onConfirm;
 
   @override
@@ -43,13 +46,7 @@ class CompetitorSelectorSheet extends ConsumerStatefulWidget {
 
 class _CompetitorSelectorSheetState
     extends ConsumerState<CompetitorSelectorSheet> {
-  late List<String> _tempSelectedIds;
-
-  @override
-  void initState() {
-    super.initState();
-    _tempSelectedIds = List<String>.from(widget.initialSelectedIds);
-  }
+  final List<String> _tempSelectedIds = <String>[];
 
   void _toggleCompetitor(String id) {
     setState(() {
@@ -64,7 +61,9 @@ class _CompetitorSelectorSheetState
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final competitorsAsync = ref.watch(competitorSelectionProvider);
+    final competitorsAsync = ref.watch(
+      rosterAvailabilityProvider(widget.currentTeamId),
+    );
 
     return AeroSheet(
       title: 'Seleccionar Competidores',
@@ -87,7 +86,9 @@ class _CompetitorSelectorSheetState
             label: 'Confirmar',
             onPressed: _tempSelectedIds.isEmpty
                 ? null
-                : () => widget.onConfirm(_tempSelectedIds),
+                : () => widget.onConfirm(
+                    List<String>.from(_tempSelectedIds),
+                  ),
           ),
         ),
       ],
@@ -110,24 +111,42 @@ class _CompetitorSelectorSheetState
           message: err.toString(),
           action: AeroButton(
             label: 'Reintentar',
-            onPressed: () => ref.invalidate(competitorSelectionProvider),
+            onPressed: () => ref.invalidate(
+              rosterAvailabilityProvider(widget.currentTeamId),
+            ),
             variant: AeroButtonVariant.outline,
           ),
         ),
         data: (competitors) {
-          if (competitors.isEmpty) {
-            return const AeroEmptyState(
-              icon: Icons.people_outline,
-              title: 'No hay competidores disponibles',
-              message: 'Crea un competidor primero',
+          final candidates = competitors
+              .where((c) => !widget.alreadyInRosterIds.contains(c.id))
+              .toList();
+          if (candidates.isEmpty) {
+            // El cuerpo del AeroSheet ya es un Expanded, asi que Center
+            // centra vertical sin alturas magicas. La tarjeta con borde
+            // es AeroEmptyState del catalogo, no una caja ajena al modal.
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Center(
+                child: AeroEmptyState(
+                  icon: Icons.people_outline,
+                  title: 'No hay competidores para agregar',
+                  message: widget.currentTeamId == null
+                      ? 'No hay competidores libres; crea uno o libera uno '
+                            'de otro equipo'
+                      : 'No hay competidores adicionales disponibles. '
+                            'Los miembros actuales se gestionan desde el '
+                            'roster del formulario.',
+                ),
+              ),
             );
           }
 
           return ListView.builder(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            itemCount: competitors.length,
+            itemCount: candidates.length,
             itemBuilder: (context, index) {
-              final comp = competitors[index];
+              final comp = candidates[index];
               final isSelected = _tempSelectedIds.contains(comp.id);
 
               return Container(

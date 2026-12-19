@@ -61,6 +61,14 @@ class TeamEntity {
   /// Identificadores de los competidores del roster.
   final List<String> competitorIds;
 
+  /// Tamano minimo del roster exigido por R-EQ-4.
+  ///
+  /// Vive en la entidad porque es la fuente unica del umbral: la
+  /// validacion de guardado y teamCompositionError del archivo de reglas
+  /// leen este mismo constante, sin ciclo de imports entre dominio y
+  /// reglas.
+  static const int minRosterSize = 2;
+
   /// Copia el equipo sobrescribiendo solo los campos indicados.
   TeamEntity copyWith({
     String? id,
@@ -111,8 +119,10 @@ class TeamEntity {
   /// Validacion de negocio centralizada, unica fuente para el repositorio.
   ///
   /// Exige la relacion de entrenador `coachId`, no la proyeccion
-  /// `coachName`, y al menos un competidor, que es la regla que antes
-  /// solo vivia en el formulario.
+  /// `coachName`, y al menos [minRosterSize] competidores conforme a
+  /// R-EQ-4, que es la regla que antes solo vivia en el formulario y que
+  /// `teamCompositionError` del archivo de reglas lee de esta misma
+  /// constante para que el umbral tenga una sola fuente.
   String? validate() {
     if (name.trim().length < 3) {
       return 'El nombre del equipo debe tener al menos 3 caracteres';
@@ -129,8 +139,8 @@ class TeamEntity {
     if (coachId == null || coachId!.trim().isEmpty) {
       return 'El entrenador es requerido';
     }
-    if (competitorIds.isEmpty) {
-      return 'El equipo debe tener al menos un competidor';
+    if (competitorIds.length < minRosterSize) {
+      return 'El equipo debe tener al menos dos competidores';
     }
     return null;
   }

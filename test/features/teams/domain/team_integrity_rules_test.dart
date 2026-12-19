@@ -87,4 +87,60 @@ void main() {
       expect(rosterInactiveMembers(team, members), <String>['m2']);
     });
   });
+
+  group('availableIdsByAuthority (disponibilidad por autoridad)', () {
+    final teams = <TeamEntity>[
+      _team('a', members: <String>['m1', 'm2']),
+      _team('b', members: <String>['m3']),
+    ];
+
+    test('un id en roster de otro equipo no esta disponible', () {
+      final avail = availableIdsByAuthority(
+        candidateIds: <String>['m1', 'm4'],
+        teams: teams,
+        editingTeamId: 'b',
+      );
+      expect(avail, <String>{'m4'});
+    });
+
+    test('un id en roster del equipo en edicion sigue disponible', () {
+      final avail = availableIdsByAuthority(
+        candidateIds: <String>['m3', 'm4'],
+        teams: teams,
+        editingTeamId: 'b',
+      );
+      expect(avail, <String>{'m3', 'm4'});
+    });
+
+    test('con editingTeamId nulo cualquier id en cualquier roster ocupa', () {
+      final avail = availableIdsByAuthority(
+        candidateIds: <String>['m1', 'm3', 'm4'],
+        teams: teams,
+        editingTeamId: null,
+      );
+      expect(avail, <String>{'m4'});
+    });
+
+    test('un id duplicado en dos rosters no se ofrece como disponible', () {
+      final sucio = <TeamEntity>[
+        _team('a', members: <String>['m1']),
+        _team('b', members: <String>['m1']),
+      ];
+      final avail = availableIdsByAuthority(
+        candidateIds: <String>['m1', 'm2'],
+        teams: sucio,
+        editingTeamId: null,
+      );
+      expect(avail, <String>{'m2'});
+    });
+
+    test('sin rosters todos los candidatos estan disponibles', () {
+      final avail = availableIdsByAuthority(
+        candidateIds: <String>['m1', 'm2'],
+        teams: <TeamEntity>[],
+        editingTeamId: null,
+      );
+      expect(avail, <String>{'m1', 'm2'});
+    });
+  });
 }

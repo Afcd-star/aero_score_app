@@ -4184,3 +4184,36 @@ selector de equipo, solo conserva el teamId del borrador al editar, asi
 que el paso de insignia de solo lectura no existe y se retira del plan. El
 unico escritor de pertenencia es el formulario de equipo, que es por que
 la sincronia vive en el repositorio y no en la interfaz.
+
+## F-EQ-INTEGRIDAD-2a disponibilidad por autoridad y hoja que solo anade
+
+Que se hace. El selector de roster deriva disponibles por autoridad, con
+availableIdsByAuthority como funcion pura del dominio de equipos que cruza
+candidatos activos contra todos los rosters menos el que se edita. La hoja
+de seleccion pasa a ser de solo altas: recibe alreadyInRosterIds, los
+excluye del listado y emite unicamente los marcados en esa apertura, que el
+formulario une a sus chips con un conjunto. Quitar sigue siendo trabajo del
+chip con su equis, y un miembro retirado vuelve a ofrecerse como candidato
+al reabrir la hoja, ciclo que el ojo confirmo en vivo.
+
+Composicion leida del catalogo. El cuerpo de AeroSheet ya es un Expanded,
+asi que el estado vacio se centra con Padding y Center sin alturas magicas;
+el SizedBox de 320 y su ValueKey de prueba se retiran como muletas que el
+plan escribio por no leer el catalogo antes. AeroEmptyState es tarjeta con
+borde por diseno y asi se ve correcta dentro del cuerpo blanco de la hoja.
+
+Defectos propios declarados. Una expectativa fosil de 145 pruebas llego
+viva a una puerta de teams cuando el arbol ya vivia en 162, y un barrido de
+cadena truncada con mirada adelante mal escrita marco como truncadas cinco
+lineas correctas porque solo excluia la ese suelta y no el sufijo completo.
+Ambos eran instrumentos rotos, no codigo roto, y se corrigieron midiendo de
+nuevo.
+
+Umbral con una sola fuente. TeamEntity.minRosterSize es la constante que
+leen validate y teamCompositionError, sin ciclo de imports, y el nombre de
+test que decia competidor sin ese final quedo corregido como ultima copia
+dormida del mensaje viejo.
+
+Numeros. Errores 52, avisos 3, informaciones por debajo de 485, pruebas de
+157 a 166 con cinco de disponibilidad y cuatro de hoja, y censo 0, 6 y 6.
+Nueve rutas mas bitacora.

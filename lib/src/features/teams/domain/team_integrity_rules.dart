@@ -52,7 +52,7 @@ List<String> coachDuplicates(List<TeamEntity> teams) {
 /// un equipo vacio o de un miembro debe poder verse y repararse, asi que
 /// quien llama usa este error solo en el camino de guardado.
 String? teamCompositionError(TeamEntity team) {
-  if (team.competitorIds.length < 2) {
+  if (team.competitorIds.length < TeamEntity.minRosterSize) {
     return 'El equipo debe tener al menos dos competidores';
   }
   return null;
@@ -86,4 +86,33 @@ List<String> rosterInactiveMembers(
     }
   }
   return out;
+}
+
+/// Identificadores disponibles para el roster de un equipo, derivados de
+/// autoridad y no de proyeccion.
+///
+/// Disponible significa que el identificador no figura en el roster de
+/// ningun equipo, o que figura en el roster del equipo que se edita. La
+/// proyeccion teamId del competidor no se consulta: es justamente el dato
+/// que se pudre cuando hay dos escrituras independientes para una misma
+/// relacion, que fue lo que la auditoria de dos lados destapo.
+///
+/// Con editingTeamId nulo, que es el caso de creacion, cualquier id que
+/// este en cualquier roster queda ocupado. Un id duplicado en dos rosters,
+/// que es dato sucio, queda ocupado por al menos uno de ellos y por tanto
+/// no se ofrece como disponible: la funcion es defensiva ante datos que
+/// aun no fueron limpiados.
+Set<String> availableIdsByAuthority({
+  required Iterable<String> candidateIds,
+  required List<TeamEntity> teams,
+  required String? editingTeamId,
+}) {
+  final occupiedElsewhere = <String>{};
+  for (final team in teams) {
+    if (editingTeamId != null && team.id == editingTeamId) {
+      continue;
+    }
+    occupiedElsewhere.addAll(team.competitorIds);
+  }
+  return candidateIds.where((id) => !occupiedElsewhere.contains(id)).toSet();
 }

@@ -47,9 +47,12 @@ void main() {
       expect(sinNombre.validate(), isNull);
     });
 
-    test('exige al menos un competidor', () {
+    test('exige al menos dos competidores', () {
       final vacio = valid().copyWith(competitorIds: const <String>[]);
-      expect(vacio.validate(), 'El equipo debe tener al menos un competidor');
+      expect(
+        vacio.validate(),
+        'El equipo debe tener al menos dos competidores',
+      );
     });
 
     test('rechaza facultad en blanco', () {

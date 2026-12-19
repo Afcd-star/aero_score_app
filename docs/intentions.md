@@ -4336,3 +4336,34 @@ no de arbol.
 
 Numeros. Trackeados .txt de 18 a 8, indice con doce movimientos, pruebas
 177 sin cambio, censo 0, 6 y 6 y analisis sin delta.
+
+## Limpieza de cuentas de sonda cerrada con verificacion por consulta
+
+Que se hizo. Las cuatro cuentas borradas en el panel en dos tandas,
+Emanuel56, Leo16 y FredY en la primera y Prueba1 en la segunda, quedan
+confirmadas como ausentes por consulta de solo lectura a la coleccion
+users, junto con Test1 que ya no existia al momento de la consulta. FredY
+se anadio a la lista durante la ejecucion porque nacio como cuenta de pase
+visual del cambio de rol; se declara aqui para que la bitacora no mienta
+por omision.
+
+Defecto de instrumento propio corregido. La primera puerta de verificacion
+usaba un regex de prefijos con bandera de mayusculas y minusculas que marco
+Patry123 como sonda por empezar con Pa. Patry123 es cuenta legitima por
+decision del autor, y la puerta pasa a comparar por igualdad exacta contra
+la lista declarada, que es la unica forma de no cazar nombres inocentes.
+
+Correccion de una afirmacion mia falsa. En el turno de la consulta declare
+que vivia una cuenta con username vacio; la consulta decia username
+megarcia para ese identificador y cero vacios. Retiro la afirmacion y dejo
+constancia de que el error fue de lectura mia, no del instrumento.
+
+Observacion no accionable. El toast del panel de PocketBase dice que se
+seleccionaron cero registros mientras hay checkboxes marcados; es defecto
+del admin UI de PocketBase y no de la aplicacion. Se registra como
+observacion externa y no como deuda propia.
+
+Estado. La tarea de limpieza de cuentas declarada en el cierre de F-USERS
+queda cerrada con este gesto; la limpieza de residuos de arbol cerro antes
+en 2788644. El panel queda con quince cuentas, todas con username visible
+y rol asignado.

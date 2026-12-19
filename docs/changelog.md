@@ -70,6 +70,24 @@ mezclar naturalezas en este gesto.
   desconocido. El registro escribe storageValue y no el objeto enumerado
   (ec24908).
 
+### Integridad de rosters de equipos (F-EQ-INTEGRIDAD)
+
+* Reglas puras de integridad, 5e41048: rosterDuplicates, coachDuplicates,
+  teamCompositionError, rosterOrphans y rosterInactiveMembers como funciones
+  puras con ocho pruebas, mas el registro de la limpieza de datos que cerro
+  con cero duplicados y cero derivas. Validado con matriz de auditoria de dos
+  lados y limpieza confirmada por script con verificacion posterior.
+* Disponibilidad por autoridad y hoja de solo altas, a4ce3e7:
+  availableIdsByAuthority cruza candidatos activos contra todos los rosters
+  menos el editado, el provider propaga el fallo de carga como error visible
+  con reintento, y la hoja excluye a los miembros actuales y emite solo
+  anadidos que el formulario une a sus chips. Validado con nueve pruebas
+  nuevas y ojo completo de alta, baja y reposicion de un miembro.
+* Sincronia de proyecciones, 4fdabf5: el repositorio valida duplicados de
+  roster y entrenador sobre todos los rosters antes de escribir, y tras el
+  guardado autoritativo sincroniza teamId y teamName con diff puro y fallo
+  parcial aislado que no convierte el guardado en fracaso. Validado con siete
+  pruebas de repositorio con mocktail y suite global en ciento setenta y siete.
 ### Gestión de usuarios y credencial administrativa (F-USERS)
 
 * Renombre y catálogo de secciones, e3152cf: la gestión de roles pasa a

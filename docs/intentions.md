@@ -4272,3 +4272,39 @@ Regla de entrega. Un unico commit atomico reunira las rutas de codigo de este
 gesto y esta bitacora, sin incorporar rutas ajenas ni mezclar otro frente.
 No se ha creado commit; su creacion requiere la puerta humana y aprobacion
 expresa del autor.
+
+## Cierre de F-EQ-INTEGRIDAD integridad de rosters con autoridad unica
+
+Orden real y hashes. Gesto uno 5e41048 con las reglas puras y el registro de
+la limpieza, 2a a4ce3e7 con disponibilidad por autoridad y hoja de solo
+altas, 2b 4fdabf5 con sincronia de proyecciones y prevalidacion de
+duplicados. La fila seis del plan nacio como F-REG y se renombra en este
+cierre a F-EQ-INTEGRIDAD porque el medidor con datos reales que esa fila
+prometia es naturaleza de puntuacion y no de integridad.
+
+Deudas vivas con destino. R-EQ-3, cuota y homogeneidad por categoria, queda
+congelada con sus tres preguntas abiertas: quienes forman cada agrupacion
+dentro de un roster de club, como se muestran esas agrupaciones a los jueces
+al calificar, y si un competidor puede participar en varias categorias a la
+vez. Su entidad es la formacion o inscripcion y se disena con el frente de
+eventos y puntuacion. La consistencia concurrente de la prevalidacion y la
+reparacion automatica de derivas viven en ganchos del backend, declaradas
+como deuda y no como olvido. El micro de catalogo del contenedor con borde
+de AeroSheet queda registrado: el cuerpo ya es un Expanded y centra sin
+alturas magicas, asi que el parche de centrado se retiro y la tarjeta con
+borde es el diseno correcto de AeroEmptyState.
+
+Frentes sin fila hasta agendarse. F-SCORE-REG hereda el medidor con datos
+reales de la vieja fila seis y las reglas de puntuacion; F-ROLE-VINC hereda
+el aviso consultivo de vinculos al cambiar rol. Ambos tienen diseno en
+bitacora y tendran fila de plan cuando puntuaciones, equipos y eventos
+vinculen usuarios de verdad.
+
+Limpieza pendiente que abre el gesto siguiente. Ocho volcados raw y
+auditorias de texto en la raiz del repo que no pertenecen al proyecto, las
+cuentas de sonda del panel declaradas en el cierre de F-USERS, y el residuo
+admin_grupo_B.txt. Se tratan en un commit atomico de limpieza con bitacora,
+separado de este cierre documental.
+
+Numeros al cierre. Pruebas 177 verdes, errores 52, avisos 3 que son
+marcadores de obra, informaciones 482, censo de deuda visual 0, 6 y 6.

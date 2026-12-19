@@ -71,7 +71,7 @@ procedencia, no este documento.
 | 3 | F-CAT-R | catálogo interno | grep y prueba | los tres consumidores del fondo | cero referencias al nombre viejo | (Frente completado) b900c22 |
 | 4 | F3.3 | dominio | prueba numérica | entidad y modelo de usuario, enrutador, filtro, tarjeta | cero literales de estado | (Frente completado) ec24908 |
 | 5 | F-USERS | presentación de autenticación | grep, prueba, sonda y ojo | sección de usuarios, su proveedor, entrada de menú, regla de creación y regla de actualización del servidor | crear usuario activo con temporal y rotación obligatoria, filtros colapsables, puerta y pantalla de cambio, parcheo en sitio, sección y proveedor renombrados | (Frente completado) 12be535 |
-| 6 | F-REG | dominio y datos | prueba y ojo | entidades de equipo y competidor, selector, medidor con datos reales | reglas en tres fronteras | pendiente |
+| 6 | F-EQ-INTEGRIDAD | dominio y datos | grep, prueba y ojo | reglas puras de roster, disponibilidad por autoridad, hoja de solo altas, sincronia de proyecciones | integridad de pertenencia con autoridad unica en competitorIds y umbral minimo de una sola fuente | (Frente completado) 4fdabf5 |
 | 7 | F-EVT-DATOS | datos, bloqueante | prueba de repositorio | repositorio de eventos, proveedores de datos, cliente | eventos crean y leen | pendiente |
 | 8 | F-AUDIT | backend y datos | prueba de repositorio y ojo | proveedor de actividad, entidad, migraciones | auditoría real, inferencia retirada | pendiente, depende de backend |
 | 9 | F-ROLES-SEED | backend y datos | prueba de lectura y ojo del guard | esquema de Roles, sembrado, consumidor del permiso | roles con permisos reales | pendiente, depende de backend |

@@ -13,7 +13,7 @@ Operar con conectividad intermitente y sentirse nativa en cada plataforma son ob
 ## Estado por módulo
 
 * Administración: cerrada en 0.1.0 y adoptada en el frente de adopción. Panel con siete secciones, métricas y actividad reciente. Cero errores y cero advertencias del analizador. Dieciséis informaciones de documentación pública en sus dos widgets de presentación.
-* Equipos: cerrada en 0.2.0. Validación unificada, modelo tipado contra el esquema vivo y borrado lógico coherente. Cero errores, cero advertencias y cero informaciones.
+* Integridad de rosters de equipos: cerrada sin salto de version por F-EQ-INTEGRIDAD. Autoridad en teams.competitorIds con proyecciones sincronizadas tras cada escritura, selector derivado de autoridad que solo ofrece activos y liberados, hoja de solo altas, umbral minimo de dos con una sola fuente, y reglas puras de duplicados de roster y de entrenador. R-EQ-3 de cuota y homogeneidad queda congelada hasta que exista la formacion o inscripcion.
 * Usuarios y aprobación: cerrada en 0.3.0 y ampliada sin salto de versión por F-USERS. Sección renombrada y propia con filtros plegados por defecto, búsqueda y refrescar. Aprobar, rechazar, desactivar y reactivar, con lote sobre el filtro que le da sentido. Creación administrativa con contraseña temporal autogenerada que se muestra una sola vez, cuenta activa con rotación obligatoria impuesta por puerta de enrutador, y parcheo en sitio de las escrituras confirmadas sin recargar la lista. Cero errores y cero advertencias.
 * Autenticación: flujo de aprobación cerrado de extremo a extremo, tarjeta de rol adoptada con selector en hoja. Deuda de raíz: el estado de cuenta es cadena suelta y pide enumerado con conversión desde almacenamiento.
 * Competidores: saneada en análisis estático y adoptada en el frente de adopción de secciones. Sin prueba de repositorio y con el escape de filtro pendiente de adoptar. Cero errores y cero advertencias.
@@ -24,7 +24,7 @@ Operar con conectividad intermitente y sentirse nativa en cada plataforma son ob
 
 ## Métricas medidas
 
-* Pruebas automatizadas: ciento cuarenta y nueve, verdes.
+* Pruebas automatizadas: ciento setenta y siete, verdes.
 * Errores de análisis estático: cincuenta y dos, todos en puntuación, más tres avisos que son marcadores de obra declarados.
 * Advertencias: tres, todas marcadores por hacer con estilo Flutter, declarados aparte como deuda. Viven en core (pocketbase_client), eventos (event_stats_entity) y puntuación (scoring_repository_impl).
 * Informaciones del analizador: quinientas tres.

@@ -119,9 +119,9 @@ class RoleManagementState {
 }
 
 /// Notificador encargado de gestionar usuarios y roles.
-class RoleManagementNotifier extends Notifier<RoleManagementState> {
+class UsersNotifier extends Notifier<RoleManagementState> {
   /// Crea el notificador sin dependencias externas directas.
-  RoleManagementNotifier();
+  UsersNotifier();
 
   @override
   RoleManagementState build() {
@@ -343,7 +343,7 @@ class _RoleManagementSectionState extends ConsumerState<RoleManagementSection> {
     );
   }
 
-  Widget _buildSearchBar(RoleManagementNotifier notifier) {
+  Widget _buildSearchBar(UsersNotifier notifier) {
     return TextField(
       controller: _searchCtrl,
       style: AppTextStyles.baseTextTheme.bodyMedium?.copyWith(color: AppColors.textPrimary),

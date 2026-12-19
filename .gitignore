@@ -66,3 +66,15 @@ app.*.map.json
 # contiene credenciales de prueba.
 # Archivo temporal de mensaje de commit, no versionar
 commitmsg.txt
+
+# Volcados de auditoria y residuos de configuracion, des-trackeados en el gesto de limpieza
+/admin_grupo_A.txt
+/admin_grupo_B.txt
+/analyze_dump.txt
+/app_raw.txt
+/gradle_props_raw.txt
+/kotlin_source_audit.txt
+/local_props_raw.txt
+/root_build_raw.txt
+/settings_raw.txt
+/wrapper_props_raw.txt

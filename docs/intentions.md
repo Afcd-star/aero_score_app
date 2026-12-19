@@ -4308,3 +4308,31 @@ separado de este cierre documental.
 
 Numeros al cierre. Pruebas 177 verdes, errores 52, avisos 3 que son
 marcadores de obra, informaciones 482, censo de deuda visual 0, 6 y 6.
+
+## Gesto de limpieza des-trackeo de volcados y residuos de configuracion
+
+Que se hace. Diez archivos .txt de la raiz salen del indice con git rm
+--cached y se conservan en disco, porque admin_grupo_A y admin_grupo_B son
+notas del autor con contenido que no se borra, y los ocho volcados no
+estorban una vez ignorados. El gitignore gana diez patrones con ancla de
+raiz para que no vuelvan a entrar, sin usar un patron global que romperia
+licencias y scaffold.
+
+Reclasificacion declarada como defecto propio de calibracion. La
+expectativa previa de cero trackeados fuera de la lista de residuos estaba
+mal: los ocho restantes son legitimos. Dos son licencias SIL Open Font
+License que deben acompanar a las fuentes Manrope y Sora distribuidas en
+assets, y seis son CMakeLists.txt del scaffold de Flutter para linux y
+windows. Ninguno se toca y queda prohibido tratarlos como residuo en
+gestos futuros.
+
+Ignorados sin cambio. Los 107 .txt bajo build y .dart_tool ya estaban bien
+ignorados por el gitignore existente y no se tocan.
+
+Pendiente que este gesto no cubre. Las cuentas de sonda del panel, Test1,
+Leo16, Emanuel56 y las pv y pa declaradas en el cierre de F-USERS, siguen
+como tarea de backend con estado, porque su borrado es operacion de panel y
+no de arbol.
+
+Numeros. Trackeados .txt de 18 a 8, indice con doce movimientos, pruebas
+177 sin cambio, censo 0, 6 y 6 y analisis sin delta.
